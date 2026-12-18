@@ -11,11 +11,13 @@ export function DriveMediaGallery({
   title,
   description,
   emptyMessage = "No media files found in this Drive folder yet.",
+  standalone = false,
 }: {
   result: DriveFolderResult;
   title: string;
   description: string;
   emptyMessage?: string;
+  standalone?: boolean;
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
@@ -41,7 +43,7 @@ export function DriveMediaGallery({
   }, [activeItem]);
 
   return (
-    <section className="mt-14 border-t border-border pt-10">
+    <section className={standalone ? "" : "mt-14 border-t border-border pt-10"}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-[700px]">
           <p className="overline-label text-primary">Google Drive media</p>

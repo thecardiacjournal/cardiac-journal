@@ -21,7 +21,7 @@ const HUB_SECTIONS = [
     overline: "Revision",
     title: "Exam Preparation",
     description:
-      "Previous year questions (PYQs) and most repeated examination topics organized separately for Second Year and Third Year.",
+      "Previous year questions (PYQs) and most repeated exam papers synced live from Google Drive for Second Year and Third Year.",
     href: "/cardiology-notes/second-year-exam-preparation",
     ctaLabel: "Explore exam preparation",
   },
@@ -29,7 +29,7 @@ const HUB_SECTIONS = [
     overline: "Diagnostics",
     title: "ECG Library",
     description:
-      "Filterable electrocardiogram (ECG) reference strips with calibration markers, key findings, and systematic interpretation steps.",
+      "Anonymized electrocardiogram (ECG) cases loaded directly from your Google Drive ECG Library folder.",
     href: "/ecg-library",
     ctaLabel: "Browse the ECG Library",
   },
@@ -37,7 +37,7 @@ const HUB_SECTIONS = [
     overline: "Cardiac imaging",
     title: "Echo Library",
     description:
-      "Standard transthoracic echocardiography (echo) views, Doppler schematics, and normal reference measurement tables.",
+      "Echocardiography videos hosted on YouTube (playable right on this site) alongside still images from Google Drive.",
     href: "/echo-library",
     ctaLabel: "Browse the Echo Library",
   },
@@ -53,7 +53,7 @@ const HUB_SECTIONS = [
     overline: "Visual learning",
     title: "Animation Lab",
     description:
-      "Step-by-step interactive schematics explaining the cardiac cycle, electrical conduction, and coronary artery supply.",
+      "Cardiology animations and teaching videos hosted on your YouTube channel and played directly inside the website.",
     href: "/animation-lab",
     ctaLabel: "Open Animation Lab",
   },
@@ -102,10 +102,10 @@ export function HomeView() {
                 <figcaption className="mt-3 flex items-center justify-between gap-2 text-xs text-text-secondary">
                   <span>Baseline reference: Normal sinus rhythm (72 beats/min)</span>
                   <Link
-                    href="/ecg-library/normal-sinus-rhythm"
+                    href="/ecg-library"
                     className="prose-link whitespace-nowrap font-semibold"
                   >
-                    Inspect strip
+                    Open ECG Library
                   </Link>
                 </figcaption>
               </figure>

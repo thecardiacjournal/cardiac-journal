@@ -5,13 +5,13 @@ import { Callout } from "@/components/Callout";
 import {
   DriveLoadingSkeleton,
   EchoDriveSection,
+  YouTubeVideosSection,
 } from "@/components/DriveSections";
-import { EchoLibraryClient } from "@/components/EchoLibraryClient";
 
 export const metadata: Metadata = {
   title: "Echo Library",
   description:
-    "Explore standard transthoracic echocardiography (echo) views, M-mode tracings, Doppler schematics, and normal reference ranges.",
+    "Live echocardiography images from Google Drive and YouTube video loops playable directly on the website.",
 };
 
 export default function EchoLibraryPage() {
@@ -23,28 +23,43 @@ export default function EchoLibraryPage() {
         <p className="overline-label text-primary">Cardiac imaging</p>
         <h1 className="mt-3">Echo Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Directly labeled transthoracic echocardiography (echo) schematics
-          covering acoustic windows, anatomical landmarks, tabular reference
-          measurements, and Doppler interpretation steps.
+          Echocardiography video loops hosted on your YouTube channel and played
+          right on this website, paired with still frames and files pulled live
+          from Google Drive.
         </p>
       </header>
 
-      <EchoLibraryClient />
+      <Suspense
+        fallback={
+          <DriveLoadingSkeleton label="Loading Echo videos from Google Sheets…" />
+        }
+      >
+        <YouTubeVideosSection
+          standalone
+          title="Echo videos"
+          description="Videos stay hosted on your main YouTube channel and play embedded directly here. Add rows with Section set to Echo in your Videos sheet."
+          sectionFilter="echo"
+          emptyMessage="No Echo videos added yet. Add YouTube links with Section = Echo in your Videos Google Sheet."
+        />
+      </Suspense>
 
       <Suspense
         fallback={
           <div className="mt-14">
-            <DriveLoadingSkeleton label="Loading Echo loops and images from Google Drive…" />
+            <DriveLoadingSkeleton label="Loading Echo images from Google Drive…" />
           </div>
         }
       >
         <EchoDriveSection />
       </Suspense>
 
-      <Callout type="clinical-note" title="Anonymized educational media" className="mt-12 max-w-[720px]">
-        Reference diagrams contain zero patient identifiers. When uploading Echo
-        videos or stills to Google Drive, verify all patient identifiers are
-        removed before publishing.
+      <Callout
+        type="clinical-note"
+        title="Anonymized educational media"
+        className="mt-12 max-w-[720px]"
+      >
+        When uploading Echo videos to YouTube or still frames to Google Drive,
+        verify all patient identifiers are removed before publishing.
       </Callout>
     </div>
   );

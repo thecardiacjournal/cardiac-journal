@@ -33,10 +33,10 @@ interface ChatMessage {
 }
 
 const STARTER_PROMPTS = [
-  "Normal PR interval?",
-  "Atrial fibrillation",
-  "Parasternal long axis",
   "Pharmacology",
+  "ECG Library",
+  "Echo Library",
+  "Animation Lab",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {

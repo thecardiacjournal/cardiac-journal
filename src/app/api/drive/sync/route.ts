@@ -1,11 +1,16 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDriveApiKey } from "@/lib/drive";
+import {
+  getQuizSheetSource,
+  getSheetsApiKey,
+  getVideosSheetSource,
+} from "@/lib/sheets";
 
 /**
- * On-demand cache invalidation endpoint for Google Drive content.
- * Call after uploading new files to Drive if you want them live immediately
- * instead of waiting for the automatic background revalidation window.
+ * On-demand cache invalidation endpoint for Google Drive & Google Sheets content.
+ * Call after uploading new files to Drive or adding rows to Sheets if you want
+ * them live immediately instead of waiting for the automatic 1-minute revalidation.
  *
  * Example:
  *   POST /api/drive/sync
@@ -39,7 +44,7 @@ export async function POST(request: Request) {
       folderId = body.folderId.trim();
     }
   } catch {
-    // Empty body is fine — revalidate all Drive content.
+    // Empty body is fine — revalidate all Drive and Sheets content.
   }
 
   const tag = folderId ? `drive-folder-${folderId}` : "drive-content";
@@ -56,6 +61,9 @@ export function GET() {
   return NextResponse.json({
     status: "ready",
     configured: Boolean(getDriveApiKey()),
+    sheetsApiConfigured: Boolean(getSheetsApiKey()),
+    quizSheetConfigured: Boolean(getQuizSheetSource()),
+    videosSheetConfigured: Boolean(getVideosSheetSource()),
     syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
   });
 }

@@ -1,6 +1,3 @@
-import { ANIMATION_MODULES } from "@/content/animations";
-import { ECG_CASES } from "@/content/ecg";
-import { ECHO_CASES } from "@/content/echo";
 import { SUBJECT_NOTES } from "@/content/notes";
 
 export interface StudySourceHit {
@@ -39,38 +36,36 @@ function buildIndex(): SearchEntry[] {
     });
   }
 
-  for (const ecg of ECG_CASES) {
-    const snippet = `${ecg.summary} Rate: ${ecg.rate}. PR: ${ecg.prInterval}. QRS: ${ecg.qrsDuration}.`;
-    entries.push({
-      title: ecg.title,
-      category: "ECG Library",
-      href: `/ecg-library/${ecg.slug}`,
-      snippet,
-      searchText: `${ecg.title} ${ecg.category} ${ecg.rhythmType} ${ecg.summary} ${ecg.keyFindings.join(" ")} ${ecg.clinicalContext} ecg`.toLowerCase(),
-    });
-  }
-
-  for (const echo of ECHO_CASES) {
-    const meas = echo.measurements.map((m) => `${m.parameter}: ${m.value} (ref ${m.reference})`).join("; ");
-    const snippet = `${echo.summary} ${meas}`.slice(0, 280);
-    entries.push({
-      title: echo.title,
-      category: "Echo Library",
-      href: `/echo-library/${echo.slug}`,
-      snippet,
-      searchText: `${echo.title} ${echo.viewType} ${echo.pathology} ${echo.acousticWindow} ${echo.summary} ${meas} echo`.toLowerCase(),
-    });
-  }
-
-  for (const anim of ANIMATION_MODULES) {
-    entries.push({
-      title: anim.title,
-      category: "Animation Lab",
+  entries.push(
+    {
+      title: "ECG Library",
+      category: "Diagnostics",
+      href: "/ecg-library",
+      snippet: "Live electrocardiogram (ECG) images pulled from Google Drive.",
+      searchText: "ecg electrocardiogram rhythm strip library drive".toLowerCase(),
+    },
+    {
+      title: "Echo Library",
+      category: "Cardiac Imaging",
+      href: "/echo-library",
+      snippet: "Echo video loops from YouTube and still frames from Google Drive.",
+      searchText: "echo echocardiography video loop doppler library youtube drive".toLowerCase(),
+    },
+    {
+      title: "Animation Lab & Videos",
+      category: "Visual Learning",
       href: "/animation-lab",
-      snippet: anim.summary,
-      searchText: `${anim.title} ${anim.category} ${anim.summary} ${anim.learningObjectives.join(" ")} animation`.toLowerCase(),
-    });
-  }
+      snippet: "Cardiology animations and teaching videos played directly on the site.",
+      searchText: "animation video lecture youtube learning lab".toLowerCase(),
+    },
+    {
+      title: "AI Mock Tests",
+      category: "Practice",
+      href: "/ai-mock-tests",
+      snippet: "Randomized MCQ mock tests loaded from your connected Google Sheet.",
+      searchText: "mock test mcq quiz exam practice google sheet".toLowerCase(),
+    }
+  );
 
   return entries;
 }
@@ -91,7 +86,6 @@ export function searchStudyLibrary(
 ): StudySourceHit[] {
   const lower = query.toLowerCase();
   const tokens = tokenize(query);
-  // Keep "normal" when asking about specific normal ranges (e.g. normal pr interval)
   if (lower.includes("normal") && !tokens.includes("normal")) {
     tokens.push("normal");
   }

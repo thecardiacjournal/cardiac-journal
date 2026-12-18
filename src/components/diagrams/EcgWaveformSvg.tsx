@@ -1,4 +1,12 @@
-import type { EcgWaveformId } from "@/content/ecg";
+export type EcgWaveformId =
+  | "nsr"
+  | "brady"
+  | "first-degree-avb"
+  | "afib"
+  | "aflutter"
+  | "stemi"
+  | "vt"
+  | "lbbb";
 
 function buildPath(id: EcgWaveformId): string {
   const baseline = 152;

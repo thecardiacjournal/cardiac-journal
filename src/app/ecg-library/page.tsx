@@ -6,12 +6,11 @@ import {
   DriveLoadingSkeleton,
   EcgDriveSection,
 } from "@/components/DriveSections";
-import { EcgLibraryClient } from "@/components/EcgLibraryClient";
 
 export const metadata: Metadata = {
   title: "ECG Library",
   description:
-    "Explore calibrated electrocardiogram (ECG) reference strips with key findings, intervals, and step-by-step interpretation guides.",
+    "Live Google Drive library of anonymized electrocardiogram (ECG) reference strips and uploaded cases.",
 };
 
 export default function EcgLibraryPage() {
@@ -23,27 +22,26 @@ export default function EcgLibraryPage() {
         <p className="overline-label text-primary">Diagnostic library</p>
         <h1 className="mt-3">ECG Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Synthetic, anonymized electrocardiogram (ECG) rhythm strips designed
-          for systematic study. Filter by category or difficulty, then inspect
-          each strip with zoom and step-by-step interpretation notes.
+          Electrocardiogram (ECG) cases loaded directly from Google Drive. Every
+          new image uploaded to the ECG Library folder appears here
+          automatically.
         </p>
       </header>
 
-      <EcgLibraryClient />
-
       <Suspense
         fallback={
-          <div className="mt-14">
-            <DriveLoadingSkeleton label="Loading ECG cases from Google Drive…" />
-          </div>
+          <DriveLoadingSkeleton label="Loading ECG cases from Google Drive…" />
         }
       >
-        <EcgDriveSection />
+        <EcgDriveSection standalone />
       </Suspense>
 
-      <Callout type="clinical-note" title="Privacy and educational notice" className="mt-12 max-w-[720px]">
-        Every reference schematic is synthetic with no patient identifiers.
-        When uploading real educational ECG images to Google Drive, confirm all
+      <Callout
+        type="clinical-note"
+        title="Privacy and educational notice"
+        className="mt-12 max-w-[720px]"
+      >
+        When uploading educational ECG images to Google Drive, confirm all
         patient names, dates of birth, and hospital numbers are cropped or
         anonymized.
       </Callout>

@@ -1,5 +1,11 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { MOCK_TESTS, type QuizQuestion } from "@/content/quizzes";
+import {
+  extractSpreadsheetId,
+  fetchSheetValuesApi,
+  getQuizSheetSource,
+  getSheetsApiKey,
+} from "./sheets";
 
 export interface BankQuestion extends QuizQuestion {
   year: string;
@@ -173,16 +179,15 @@ function uniqueSorted(values: string[]): string[] {
 export async function getQuestionBank(): Promise<QuestionBankResult> {
   "use cache";
   cacheLife("minutes");
-  cacheTag("sheet-questions", "drive-content");
+  cacheTag("sheet-questions", "sheet-data", "drive-content");
 
-  const rawSource =
-    process.env.GOOGLE_SHEET_QUIZ_URL?.trim() ||
-    process.env.GOOGLE_SHEET_QUIZ_ID?.trim() ||
-    "";
-
+  const rawSource = getQuizSheetSource();
+  const spreadsheetId = extractSpreadsheetId(rawSource);
+  const apiKey = getSheetsApiKey();
+  const tabName = process.env.GOOGLE_SHEET_QUIZ_TAB?.trim() || "Questions";
   const csvUrl = resolveCsvUrl(rawSource);
 
-  if (!csvUrl) {
+  if (!rawSource) {
     const builtin = getBuiltinBank();
     return {
       configured: false,
@@ -196,15 +201,35 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
   }
 
   try {
-    const res = await fetch(csvUrl);
-    if (!res.ok) {
-      throw new Error(
-        `Google Sheet returned HTTP ${res.status}. Ensure sharing is set to "Anyone with the link can view" or published to web as CSV.`
-      );
+    let rows: string[][] = [];
+    let usedApi = false;
+
+    if (apiKey && spreadsheetId) {
+      try {
+        rows = await fetchSheetValuesApi(
+          spreadsheetId,
+          `${tabName}!A1:Z2000`,
+          apiKey
+        );
+        usedApi = true;
+      } catch {
+        // Fallback to first sheet range if user hasn't renamed the tab to "Questions"
+        rows = await fetchSheetValuesApi(spreadsheetId, "A1:Z2000", apiKey);
+        usedApi = true;
+      }
+    } else if (csvUrl) {
+      const res = await fetch(csvUrl);
+      if (!res.ok) {
+        throw new Error(
+          `Google Sheet returned HTTP ${res.status}. Ensure sharing is set to "Anyone with the link can view" or published to web as CSV.`
+        );
+      }
+      const csv = await res.text();
+      rows = parseCsv(csv);
+    } else {
+      throw new Error("Invalid GOOGLE_SHEET_QUIZ_URL / GOOGLE_SHEET_ID value.");
     }
 
-    const csv = await res.text();
-    const rows = parseCsv(csv);
     if (rows.length < 2) {
       throw new Error("Spreadsheet appears empty (expected a header row and question rows).");
     }
@@ -273,7 +298,9 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
 
     return {
       configured: true,
-      sourceLabel: `Google Sheet (${parsed.length} questions)`,
+      sourceLabel: usedApi
+        ? `Google Sheets API (${parsed.length} questions)`
+        : `Google Sheet (${parsed.length} questions)`,
       totalQuestions: parsed.length,
       years: uniqueSorted(parsed.map((q) => q.year)),
       subjects: uniqueSorted(parsed.map((q) => q.subject)),
