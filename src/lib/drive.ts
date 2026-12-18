@@ -27,8 +27,10 @@ interface RawDriveFile {
   webViewLink?: string;
 }
 
-function getApiKey(): string | null {
-  const key = process.env.GOOGLE_DRIVE_API_KEY?.trim();
+export function getDriveApiKey(): string | null {
+  const key =
+    process.env.GOOGLE_DRIVE_API_KEY?.trim() ||
+    process.env.drivelink?.trim();
   return key ? key : null;
 }
 
@@ -281,7 +283,7 @@ export async function getDriveFolderContents(
   cacheLife("minutes");
   cacheTag("drive-content", `drive-folder-${folderId}`);
 
-  const apiKey = getApiKey();
+  const apiKey = getDriveApiKey();
   const fetchedAt = new Date().toISOString();
 
   if (!apiKey) {

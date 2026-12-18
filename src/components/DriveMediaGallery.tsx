@@ -62,23 +62,30 @@ export function DriveMediaGallery({
       </div>
 
       {!result.configured ? (
-        <Callout type="clinical-note" title="Connect Google Drive API key to show live uploads">
-          <p>
-            This gallery is connected to your public Drive folder (ID:{" "}
-            <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-              {result.folderId}
-            </code>
-            ). Add{" "}
-            <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+        <div className="space-y-4">
+          <div className="border border-border bg-white">
+            <iframe
+              src={`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(result.folderId)}#grid`}
+              title={title}
+              loading="lazy"
+              className="h-[520px] w-full border-0"
+            />
+          </div>
+          <p className="text-xs text-text-secondary">
+            Showing live Google Drive folder directly — any new image or video
+            you upload appears automatically (no seed data, no API key needed).
+            Add a free read-only{" "}
+            <code className="border border-border bg-surface px-1 py-0.5">
               GOOGLE_DRIVE_API_KEY
             </code>{" "}
-            to{" "}
-            <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+            in{" "}
+            <code className="border border-border bg-surface px-1 py-0.5">
               .env.local
             </code>{" "}
-            to render all uploaded images and videos automatically.
+            or Vercel to enable the custom thumbnail grid, search, and built-in
+            modal player.
           </p>
-        </Callout>
+        </div>
       ) : result.error ? (
         <Callout type="caution" title="Unable to load Drive media">
           <p>{result.error}</p>

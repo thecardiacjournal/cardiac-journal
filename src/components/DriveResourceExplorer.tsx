@@ -98,35 +98,55 @@ export function DriveResourceExplorer({
   }, [previewItem]);
 
   if (!result.configured) {
+    const folderUrl = `https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`;
+    const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(result.folderId)}#list`;
+
     return (
-      <Callout type="clinical-note" title="Connect Google Drive API key to enable live sync">
-        <p>
-          This folder is mapped to Google Drive (ID:{" "}
-          <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-            {result.folderId}
-          </code>
-          ). Add your read-only{" "}
-          <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-lg font-bold text-text-primary">
+              {heading}
+            </h3>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Live Google Drive view · Any new file uploaded appears here
+              automatically (no API key needed)
+            </p>
+          </div>
+          <a
+            href={folderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="prose-link inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold"
+          >
+            <span>Open in Google Drive</span>
+            <ArrowUpRightIcon width={14} height={14} />
+          </a>
+        </div>
+
+        <div className="border border-border bg-white">
+          <iframe
+            src={embedUrl}
+            title={heading}
+            loading="lazy"
+            className="h-[460px] w-full border-0"
+          />
+        </div>
+
+        <p className="text-xs text-text-secondary">
+          Want automatic note-type filter tabs (Lecture Presentations,
+          Handwritten Notes, Typed Notes, PYQs) and built-in preview modals? Add
+          a free read-only{" "}
+          <code className="border border-border bg-surface px-1 py-0.5">
             GOOGLE_DRIVE_API_KEY
           </code>{" "}
-          to{" "}
-          <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+          in Vercel or{" "}
+          <code className="border border-border bg-surface px-1 py-0.5">
             .env.local
-          </code>{" "}
-          (or Vercel Environment Variables) so uploaded files are automatically
-          classified into Lecture Presentations, Handwritten Notes, Typed Notes,
-          PYQs, and Most Repeated Questions.
+          </code>
+          .
         </p>
-        <a
-          href={`https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="prose-link mt-3 inline-flex items-center gap-1.5 text-sm font-semibold"
-        >
-          <span>Open this folder in Google Drive</span>
-          <ArrowUpRightIcon width={14} height={14} />
-        </a>
-      </Callout>
+      </div>
     );
   }
 

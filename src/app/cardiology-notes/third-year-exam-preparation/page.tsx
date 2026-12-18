@@ -5,12 +5,11 @@ import {
   ExamPrepDriveSection,
 } from "@/components/DriveSections";
 import { ExamPrepView } from "@/components/ExamPrepView";
-import { THIRD_YEAR_EXAM_PREP } from "@/content/notes";
 
 export const metadata: Metadata = {
   title: "Third Year Exam Preparation",
   description:
-    "Previous year questions (PYQs) and most repeated topics for Third Year Advance, Applied, and Clinical Cardiac Care Technology papers.",
+    "Live Google Drive archive of previous year questions (PYQs) and most repeated topics for Third Year Advance, Applied, and Clinical Cardiac Care Technology papers.",
 };
 
 export default function ThirdYearExamPrepPage() {
@@ -18,8 +17,7 @@ export default function ThirdYearExamPrepPage() {
     <ExamPrepView
       year="Third Year"
       title="Third Year Exam Preparation"
-      description="Focused examination revision covering Advance, Applied, and Clinical Cardiology papers with high-yield hemodynamics, Doppler physics, and valvular grading topics."
-      topics={THIRD_YEAR_EXAM_PREP}
+      description="Previous year questions (PYQs) and most repeated exam papers pulled live from Google Drive for Advance, Applied, and Clinical Cardiology."
       notesHref="/cardiology-notes/third-year"
       siblingHref="/cardiology-notes/second-year-exam-preparation"
       siblingLabel="Second Year Exam Preparation"

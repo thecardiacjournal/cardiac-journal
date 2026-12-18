@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDriveFolderContents } from "@/lib/drive";
+import { getDriveApiKey, getDriveFolderContents } from "@/lib/drive";
 import { SUBJECT_DRIVE_FOLDERS } from "@/lib/drive-config";
 import { searchStudyLibrary } from "@/lib/study-search";
 
@@ -13,7 +13,7 @@ interface ChatSource {
 async function searchDriveFilesIfConfigured(
   query: string
 ): Promise<ChatSource[]> {
-  if (!process.env.GOOGLE_DRIVE_API_KEY?.trim()) return [];
+  if (!getDriveApiKey()) return [];
   const terms = query
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
@@ -50,8 +50,8 @@ async function searchDriveFilesIfConfigured(
 
 /**
  * 100% free study assistant endpoint — ZERO paid API keys or Gemini keys required.
- * Searches all built-in Cardiology Notes, ECG strips, Echo views, Exam Prep PYQs,
- * Animation Lab modules, and live Google Drive files (when configured).
+ * Searches live Google Drive files (when GOOGLE_DRIVE_API_KEY is configured),
+ * subject directories, ECG strips, Echo views, and Animation Lab modules.
  */
 export async function POST(request: Request) {
   let rawMessage = "";
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   if (hits.length === 0 && driveSources.length === 0) {
     return NextResponse.json({
       answer:
-        "I did not find a direct match for that phrase in the journal library yet. Try asking about a specific topic such as PR interval, atrial fibrillation, Vaughan Williams classes, aortic stenosis, Bruce protocol, or Second Year / Third Year PYQs.",
+        "I did not find a direct match for that phrase in the journal library or uploaded Google Drive files yet. Try asking about a subject name, uploaded file title, ECG rhythm, Echo view, or browse the subject libraries below.",
       mode: "library",
       sources: [
         {

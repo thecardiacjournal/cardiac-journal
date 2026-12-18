@@ -45,9 +45,7 @@ export function YearLibraryView({
             overline={year}
             title={subject.title}
             badge={
-              <Badge variant="neutral">
-                {subject.estimatedReadMinutes} min read
-              </Badge>
+              <Badge variant="brand">Google Drive</Badge>
             }
             description={subject.summary}
             ctaLabel="Open notes"
@@ -71,8 +69,8 @@ export function YearLibraryView({
         <div className="border border-border bg-surface p-5 lg:col-span-5">
           <p className="overline-label text-text-secondary">Resource formats</p>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            Each subject page tracks availability of lecture presentation
-            outlines, handwritten note summaries, and typed reading guides.
+            Each subject page pulls lecture presentations, handwritten notes,
+            and typed notes directly from Google Drive.
           </p>
         </div>
       </div>

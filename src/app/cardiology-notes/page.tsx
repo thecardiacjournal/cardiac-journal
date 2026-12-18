@@ -20,9 +20,9 @@ export default function CardiologyNotesPage() {
         <p className="overline-label text-primary">Academic libraries</p>
         <h1 className="mt-3">Cardiology Notes</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Choose your study year to access subject-wise reading guides, clinical
-          reference tables, lecture presentation outlines, and examination
-          preparation material.
+          Choose your study year to access subject-wise lecture presentations,
+          handwritten notes, typed notes, and examination preparation files
+          loaded live from Google Drive.
         </p>
       </header>
 

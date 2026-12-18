@@ -13,7 +13,7 @@ const HUB_SECTIONS = [
     overline: "Study library",
     title: "Cardiology Notes",
     description:
-      "Structured Second Year and Third Year subject libraries with reading guides, reference tables, and learning objectives.",
+      "Second Year and Third Year subject libraries synced live with Google Drive for slides, handwritten notes, and typed notes.",
     href: "/cardiology-notes",
     ctaLabel: "Open notes",
   },

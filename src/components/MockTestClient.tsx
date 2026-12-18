@@ -208,11 +208,11 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
         </div>
 
         {!bank.configured && (
-          <Callout type="clinical-note" title="Connect your 300-question Google Spreadsheet (free, zero API keys)">
+          <Callout type="clinical-note" title="Phase 2: 300-question Google Sheet bank">
             <p>
-              Currently using the built-in starter bank ({bank.totalQuestions}{" "}
-              sample questions). To connect your real Google Sheet with 300+
-              questions, share the sheet as{" "}
+              Currently running on the built-in starter bank (
+              {bank.totalQuestions} sample questions). When you are ready for
+              Phase 2, share your 300-question Google Sheet as{" "}
               <strong>&ldquo;Anyone with the link can view&rdquo;</strong> and
               add its URL to{" "}
               <code className="border border-border bg-surface px-1 py-0.5 text-xs">
@@ -222,18 +222,7 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
               <code className="border border-border bg-surface px-1 py-0.5 text-xs">
                 .env.local
               </code>{" "}
-              or Vercel Environment Variables.
-            </p>
-            <p className="mt-2 text-sm">
-              Supported columns:{" "}
-              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-                Question, Option A, Option B, Option C, Option D, Answer
-              </code>{" "}
-              (plus optional{" "}
-              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-                Subject, Topic, Year, Difficulty, Explanation
-              </code>
-              ).
+              or Vercel Environment Variables — zero API key required.
             </p>
           </Callout>
         )}

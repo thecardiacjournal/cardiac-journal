@@ -34,9 +34,9 @@ interface ChatMessage {
 
 const STARTER_PROMPTS = [
   "Normal PR interval?",
-  "Vaughan Williams classes",
-  "Severe aortic stenosis criteria",
-  "Second Year PYQs",
+  "Atrial fibrillation",
+  "Parasternal long axis",
+  "Pharmacology",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {

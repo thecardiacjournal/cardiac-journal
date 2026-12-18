@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { getDriveApiKey } from "@/lib/drive";
 
 /**
  * On-demand cache invalidation endpoint for Google Drive content.
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
 export function GET() {
   return NextResponse.json({
     status: "ready",
-    configured: Boolean(process.env.GOOGLE_DRIVE_API_KEY?.trim()),
+    configured: Boolean(getDriveApiKey()),
     syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
   });
 }
