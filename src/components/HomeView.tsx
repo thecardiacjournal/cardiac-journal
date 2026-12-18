@@ -13,7 +13,7 @@ const HUB_SECTIONS = [
     overline: "Study library",
     title: "Cardiology Notes",
     description:
-      "Second Year and Third Year subject libraries synced live with Google Drive for slides, handwritten notes, and typed notes.",
+      "Second Year and Third Year subject libraries with lecture presentations, handwritten notes, and typed notes.",
     href: "/cardiology-notes",
     ctaLabel: "Open notes",
   },
@@ -21,7 +21,7 @@ const HUB_SECTIONS = [
     overline: "Revision",
     title: "Exam Preparation",
     description:
-      "Previous year questions (PYQs) and most repeated exam papers synced live from Google Drive for Second Year and Third Year.",
+      "Previous year questions (PYQs) and most repeated exam papers organized separately for Second Year and Third Year.",
     href: "/cardiology-notes/second-year-exam-preparation",
     ctaLabel: "Explore exam preparation",
   },
@@ -29,7 +29,7 @@ const HUB_SECTIONS = [
     overline: "Diagnostics",
     title: "ECG Library",
     description:
-      "Anonymized electrocardiogram (ECG) cases loaded directly from your Google Drive ECG Library folder.",
+      "Anonymized electrocardiogram (ECG) cases and reference strips for systematic rhythm study.",
     href: "/ecg-library",
     ctaLabel: "Browse the ECG Library",
   },
@@ -37,7 +37,7 @@ const HUB_SECTIONS = [
     overline: "Cardiac imaging",
     title: "Echo Library",
     description:
-      "Echocardiography videos hosted on YouTube (playable right on this site) alongside still images from Google Drive.",
+      "Transthoracic echocardiography (echo) still frames, standard views, and upcoming video loops.",
     href: "/echo-library",
     ctaLabel: "Browse the Echo Library",
   },
@@ -53,7 +53,7 @@ const HUB_SECTIONS = [
     overline: "Visual learning",
     title: "Animation Lab",
     description:
-      "Cardiology animations and teaching videos hosted on your YouTube channel and played directly inside the website.",
+      "Visual cardiology animations and teaching videos explaining key mechanisms — new modules coming soon.",
     href: "/animation-lab",
     ctaLabel: "Open Animation Lab",
   },

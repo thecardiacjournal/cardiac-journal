@@ -108,14 +108,14 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
             <Badge variant={bank.configured && !bank.error ? "success" : "neutral"}>
               {bank.sourceLabel}
             </Badge>
-            <Badge variant="brand">100% Free · No API key</Badge>
+            <Badge variant="brand">Free practice</Badge>
           </div>
 
           <h2 className="mt-4">Start a randomized practice test</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-            Every attempt randomly selects 10–15 questions from your Google
-            Sheet question bank, tracks time automatically, and scores your
-            answers with explanations and a topic-wise breakdown.
+            Every attempt randomly selects 10–15 multiple-choice questions from
+            the verified question bank, tracks time automatically, and scores
+            your answers with explanations and a topic-wise breakdown.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-6 sm:grid-cols-3">
@@ -207,29 +207,12 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
           </div>
         </div>
 
-        {!bank.configured && (
-          <Callout type="clinical-note" title="Phase 2: 300-question Google Sheet bank">
-            <p>
-              Currently running on the built-in starter bank (
-              {bank.totalQuestions} sample questions). When you are ready for
-              Phase 2, share your 300-question Google Sheet as{" "}
-              <strong>&ldquo;Anyone with the link can view&rdquo;</strong> and
-              add its URL to{" "}
-              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-                GOOGLE_SHEET_QUIZ_URL
-              </code>{" "}
-              in{" "}
-              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
-                .env.local
-              </code>{" "}
-              or Vercel Environment Variables — zero API key required.
-            </p>
-          </Callout>
-        )}
-
         {bank.error && (
-          <Callout type="caution" title="Spreadsheet load issue — showing starter bank">
-            <p>{bank.error}</p>
+          <Callout type="caution" title="Using starter question set">
+            <p>
+              The full question bank is temporarily unavailable, so this session
+              uses the starter set of practice questions.
+            </p>
           </Callout>
         )}
       </div>

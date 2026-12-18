@@ -5,7 +5,7 @@ import { DriveMediaGallery } from "./DriveMediaGallery";
 import { DriveResourceExplorer } from "./DriveResourceExplorer";
 import { YouTubeVideoGrid } from "./YouTubeVideoGrid";
 
-export function DriveLoadingSkeleton({ label = "Loading Google Drive files…" }: { label?: string }) {
+export function DriveLoadingSkeleton({ label = "Loading study resources…" }: { label?: string }) {
   return (
     <div className="border border-border bg-background p-6 text-sm text-text-secondary">
       {label}
@@ -33,8 +33,8 @@ export async function SubjectDriveSection({
   return (
     <DriveResourceExplorer
       result={result}
-      heading={`${subjectTitle} — Drive Library`}
-      emptyMessage="No files uploaded yet in this subject folder. Add PDFs, PPTX slides, handwritten notes, or typed notes in Google Drive and they will appear here automatically."
+      heading={`${subjectTitle} Resources`}
+      emptyMessage="No study materials have been published for this subject yet. Please check back soon."
     />
   );
 }
@@ -65,7 +65,7 @@ export async function ExamPrepDriveSection({
           <DriveResourceExplorer
             result={entry.result}
             heading={entry.label}
-            emptyMessage={`No exam preparation files uploaded yet for ${entry.label}.`}
+            emptyMessage={`No exam preparation papers published yet for ${entry.label}.`}
           />
         </div>
       ))}
@@ -81,10 +81,11 @@ export async function EcgDriveSection({ standalone = false }: { standalone?: boo
   return (
     <DriveMediaGallery
       result={result}
-      title="ECG Library"
-      description="Live electrocardiogram (ECG) cases pulled directly from your Google Drive ECG Library folder. Any new image you upload appears here automatically."
-      emptyMessage="No ECG files uploaded yet in the ECG Library Drive folder."
+      title="ECG cases"
+      description="Anonymized rhythm strips and diagnostic cases."
+      emptyMessage="No ECG cases have been published yet. Please check back soon."
       standalone={standalone}
+      hideHeader={standalone}
     />
   );
 }
@@ -97,10 +98,11 @@ export async function EchoDriveSection({ standalone = false }: { standalone?: bo
   return (
     <DriveMediaGallery
       result={result}
-      title="Echo images & Drive files"
-      description="Live echocardiography images and files pulled directly from your Google Drive Echo Library folder. Click any item to inspect."
-      emptyMessage="No Echo files uploaded yet in the Echo Library Drive folder."
+      title="Echo images & cases"
+      description="Anonymized transthoracic echocardiography still frames and study files."
+      emptyMessage="No Echo images have been published yet. Please check back soon."
       standalone={standalone}
+      hideHeader={standalone}
     />
   );
 }
@@ -111,12 +113,14 @@ export async function YouTubeVideosSection({
   sectionFilter,
   emptyMessage,
   standalone = false,
+  hideHeader = false,
 }: {
   title: string;
   description: string;
   sectionFilter?: string;
   emptyMessage?: string;
   standalone?: boolean;
+  hideHeader?: boolean;
 }) {
   const result = await getYouTubeVideos({ sectionFilter });
 
@@ -127,6 +131,7 @@ export async function YouTubeVideosSection({
       description={description}
       emptyMessage={emptyMessage}
       standalone={standalone}
+      hideHeader={hideHeader}
     />
   );
 }

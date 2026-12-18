@@ -21,8 +21,7 @@ export default function CardiologyNotesPage() {
         <h1 className="mt-3">Cardiology Notes</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
           Choose your study year to access subject-wise lecture presentations,
-          handwritten notes, typed notes, and examination preparation files
-          loaded live from Google Drive.
+          handwritten notes, typed notes, and examination preparation resources.
         </p>
       </header>
 

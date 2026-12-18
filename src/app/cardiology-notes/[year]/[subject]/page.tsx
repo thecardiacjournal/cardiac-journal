@@ -129,12 +129,12 @@ export default async function SubjectNotePage({
           </div>
         </aside>
 
-        {/* Google Drive Library column */}
+        {/* Subject resources column */}
         <article className="min-w-0 lg:col-span-9">
           <div className="border border-border bg-surface p-6 md:p-10">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="brand">{note.year}</Badge>
-              <Badge variant="neutral">Google Drive library</Badge>
+              <Badge variant="neutral">Course resources</Badge>
             </div>
 
             <h1 className="mt-4">{note.title}</h1>
@@ -145,7 +145,7 @@ export default async function SubjectNotePage({
             <div className="mt-8 border-t border-border pt-8">
               <Suspense
                 fallback={
-                  <DriveLoadingSkeleton label="Loading files from Google Drive…" />
+                  <DriveLoadingSkeleton label="Loading study resources…" />
                 }
               >
                 <SubjectDriveSection

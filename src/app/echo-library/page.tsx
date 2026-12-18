@@ -11,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: "Echo Library",
   description:
-    "Live echocardiography images from Google Drive and YouTube video loops playable directly on the website.",
+    "Echocardiography images, views, and upcoming video loops for cardiac care technology students.",
 };
 
 export default function EchoLibraryPage() {
@@ -23,43 +23,41 @@ export default function EchoLibraryPage() {
         <p className="overline-label text-primary">Cardiac imaging</p>
         <h1 className="mt-3">Echo Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Echocardiography video loops hosted on your YouTube channel and played
-          right on this website, paired with still frames and files pulled live
-          from Google Drive.
+          Review transthoracic echocardiography (echo) still frames, standard
+          views, and video demonstrations curated for academic study.
         </p>
       </header>
 
       <Suspense
         fallback={
-          <DriveLoadingSkeleton label="Loading Echo videos from Google Sheets…" />
+          <DriveLoadingSkeleton label="Loading Echo images…" />
         }
       >
-        <YouTubeVideosSection
-          standalone
-          title="Echo videos"
-          description="Videos stay hosted on your main YouTube channel and play embedded directly here. Add rows with Section set to Echo in your Videos sheet."
-          sectionFilter="echo"
-          emptyMessage="No Echo videos added yet. Add YouTube links with Section = Echo in your Videos Google Sheet."
-        />
+        <EchoDriveSection standalone />
       </Suspense>
 
       <Suspense
         fallback={
           <div className="mt-14">
-            <DriveLoadingSkeleton label="Loading Echo images from Google Drive…" />
+            <DriveLoadingSkeleton label="Loading Echo videos…" />
           </div>
         }
       >
-        <EchoDriveSection />
+        <YouTubeVideosSection
+          title="Video demonstrations"
+          description="Step-by-step echocardiography loops and view breakdowns."
+          sectionFilter="echo"
+          emptyMessage="Echo video demonstrations are coming soon. Check back shortly for new clinical loops and walkthroughs."
+        />
       </Suspense>
 
       <Callout
         type="clinical-note"
-        title="Anonymized educational media"
+        title="Educational notice"
         className="mt-12 max-w-[720px]"
       >
-        When uploading Echo videos to YouTube or still frames to Google Drive,
-        verify all patient identifiers are removed before publishing.
+        All imaging cases are anonymized and provided strictly for education
+        and examination preparation.
       </Callout>
     </div>
   );

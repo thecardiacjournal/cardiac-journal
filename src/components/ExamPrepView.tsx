@@ -34,7 +34,7 @@ export function ExamPrepView({
       <header className="max-w-[720px]">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="brand">{year}</Badge>
-          <Badge variant="neutral">Google Drive archive</Badge>
+          <Badge variant="neutral">Exam archive</Badge>
         </div>
         <h1 className="mt-4">{title}</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
@@ -52,8 +52,8 @@ export function ExamPrepView({
 
       {driveSection && (
         <section className="mt-12 max-w-[960px] border-t border-border pt-10">
-          <p className="overline-label text-primary">Google Drive archive</p>
-          <h2 className="mt-2 mb-6">PYQs &amp; exam papers by subject</h2>
+          <p className="overline-label text-primary">Exam archive</p>
+          <h2 className="mt-2 mb-6">PYQs &amp; question papers by subject</h2>
           {driveSection}
         </section>
       )}
@@ -61,8 +61,7 @@ export function ExamPrepView({
       <div className="mt-10 max-w-[720px]">
         <Callout type="exam-tip" title="Exam library updates">
           Previous year questions (PYQs) and most repeated question papers are
-          pulled live from Google Drive as soon as they are uploaded. Need the
-          other year?{" "}
+          updated regularly as new papers become available. Need the other year?{" "}
           <Link href={siblingHref} className="prose-link font-semibold">
             View {siblingLabel}
           </Link>

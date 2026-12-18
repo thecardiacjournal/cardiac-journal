@@ -8,7 +8,7 @@ import { getQuestionBank } from "@/lib/sheet-quiz";
 export const metadata: Metadata = {
   title: "AI Mock Tests",
   description:
-    "Randomized 10–15 question cardiology mock tests drawn free from your Google Sheet question bank with instant answer checking and explanations.",
+    "Randomized cardiology multiple-choice mock tests with instant answer checking, explanations, and topic-wise score breakdowns.",
 };
 
 async function QuestionBankLoader() {
@@ -25,16 +25,16 @@ export default function AiMockTestsPage() {
         <p className="overline-label text-primary">Practice &amp; revision</p>
         <h1 className="mt-3">AI Mock Tests</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Completely free, no sign-in required. Each attempt randomly draws 10,
-          12, or 15 multiple-choice questions from the connected Google Sheet
-          question bank, checks answers against the sheet&apos;s answer key, and
-          shows a topic-wise score breakdown.
+          Free, no sign-in required. Each attempt randomly draws 10, 12, or 15
+          multiple-choice questions from the verified question bank, checks your
+          answers immediately, and shows a topic-wise score breakdown with
+          explanations.
         </p>
       </header>
 
       <Suspense
         fallback={
-          <DriveLoadingSkeleton label="Loading question bank from Google Sheets…" />
+          <DriveLoadingSkeleton label="Loading question bank…" />
         }
       >
         <QuestionBankLoader />

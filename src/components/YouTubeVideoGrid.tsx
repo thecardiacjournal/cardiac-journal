@@ -10,14 +10,16 @@ export function YouTubeVideoGrid({
   result,
   title,
   description,
-  emptyMessage = "No videos uploaded to the Videos sheet yet.",
+  emptyMessage = "Video lectures and animations are coming soon. Please check back shortly.",
   standalone = false,
+  hideHeader = false,
 }: {
   result: VideoLibraryResult;
   title: string;
   description: string;
   emptyMessage?: string;
   standalone?: boolean;
+  hideHeader?: boolean;
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
@@ -46,58 +48,21 @@ export function YouTubeVideoGrid({
     ? ""
     : "mt-14 border-t border-border pt-10";
 
-  if (!result.configured) {
+  if (!result.configured || result.error) {
     return (
       <section className={wrapperClass}>
-        <div className="mb-4 max-w-[700px]">
-          <p className="overline-label text-primary">YouTube video library</p>
-          <h2 className="mt-2">{title}</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-            {description}
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="mb-4 max-w-[700px]">
+            <p className="overline-label text-primary">Video library</p>
+            <h2 className="mt-2">{title}</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
+              {description}
+            </p>
+          </div>
+        )}
 
-        <Callout type="clinical-note" title="Connect your Videos sheet">
-          <p>
-            Videos stay hosted on your main YouTube channel and play embedded
-            directly on this page. To connect them, add a{" "}
-            <code className="border border-border bg-background px-1 py-0.5">
-              Videos
-            </code>{" "}
-            tab in your Google Sheet with columns:
-          </p>
-          <p className="mt-2 font-mono text-xs text-text-primary">
-            Title | YouTube URL | Section | Subject | Year | Duration | Description
-          </p>
-          <p className="mt-2 text-xs text-text-secondary">
-            Set{" "}
-            <code className="border border-border bg-background px-1 py-0.5">
-              GOOGLE_SHEET_QUIZ_URL
-            </code>{" "}
-            (or{" "}
-            <code className="border border-border bg-background px-1 py-0.5">
-              GOOGLE_SHEET_VIDEOS_URL
-            </code>
-            ) and{" "}
-            <code className="border border-border bg-background px-1 py-0.5">
-              GOOGLE_SHEETS_API_KEY
-            </code>{" "}
-            in Vercel, then redeploy.
-          </p>
-        </Callout>
-      </section>
-    );
-  }
-
-  if (result.error) {
-    return (
-      <section className={wrapperClass}>
-        <div className="mb-4 max-w-[700px]">
-          <p className="overline-label text-primary">YouTube video library</p>
-          <h2 className="mt-2">{title}</h2>
-        </div>
-        <Callout type="caution" title="Unable to load videos">
-          <p>{result.error}</p>
+        <Callout type="clinical-note" title="Coming soon">
+          <p>{emptyMessage}</p>
         </Callout>
       </section>
     );
@@ -118,13 +83,15 @@ export function YouTubeVideoGrid({
 
   return (
     <section className={wrapperClass}>
-      <div className="mb-6 max-w-[700px]">
-        <p className="overline-label text-primary">YouTube video library</p>
-        <h2 className="mt-2">{title}</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-          {description}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div className="mb-6 max-w-[700px]">
+          <p className="overline-label text-primary">Video library</p>
+          <h2 className="mt-2">{title}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
+            {description}
+          </p>
+        </div>
+      )}
 
       {result.items.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-border bg-surface p-4">
@@ -182,11 +149,13 @@ export function YouTubeVideoGrid({
       )}
 
       {filtered.length === 0 ? (
-        <div className="border border-border bg-surface p-6 text-sm text-text-secondary">
-          {result.items.length === 0
-            ? emptyMessage
-            : "No videos match your current search or filter."}
-        </div>
+        <Callout type="clinical-note" title="Coming soon">
+          <p>
+            {result.items.length === 0
+              ? emptyMessage
+              : "No videos match your current search or filter."}
+          </p>
+        </Callout>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((video) => (
@@ -241,14 +210,14 @@ export function YouTubeVideoGrid({
               )}
 
               <span className="mt-auto pt-4 text-xs font-semibold text-primary">
-                Play video on site
+                Watch video
               </span>
             </button>
           ))}
         </div>
       )}
 
-      {/* On-site embedded YouTube player modal */}
+      {/* Embedded video player modal */}
       {activeVideo && (
         <div
           role="dialog"

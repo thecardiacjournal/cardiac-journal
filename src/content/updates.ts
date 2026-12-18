@@ -19,7 +19,7 @@ export const LATEST_UPDATES: JournalUpdate[] = [
     category: "Academic library",
     title: "Second Year Notes Library",
     description:
-      "Four subject-wise Google Drive libraries organized for lecture presentations, handwritten notes, and typed notes.",
+      "Four subject-wise libraries organized with lecture presentations, handwritten notes, and typed notes.",
     status: "Available",
     href: "/cardiology-notes/second-year",
     date: "December 2026",
@@ -29,7 +29,7 @@ export const LATEST_UPDATES: JournalUpdate[] = [
     category: "Academic library",
     title: "Third Year Notes Library",
     description:
-      "Advance, Applied, and Clinical Cardiac Care Technology folders connected directly to Google Drive.",
+      "Advance, Applied, and Clinical Cardiac Care Technology resources organized by subject.",
     status: "Available",
     href: "/cardiology-notes/third-year",
     date: "December 2026",
@@ -39,7 +39,7 @@ export const LATEST_UPDATES: JournalUpdate[] = [
     category: "Exam preparation",
     title: "PYQs & Most Repeated Questions",
     description:
-      "Separate Second Year and Third Year examination preparation archives synced live with Google Drive.",
+      "Separate Second Year and Third Year examination preparation archives with PYQs and question papers.",
     status: "Available",
     href: "/cardiology-notes/second-year-exam-preparation",
     date: "December 2026",

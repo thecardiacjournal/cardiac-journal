@@ -10,14 +10,16 @@ export function DriveMediaGallery({
   result,
   title,
   description,
-  emptyMessage = "No media files found in this Drive folder yet.",
+  emptyMessage = "No cases have been published yet. Please check back soon.",
   standalone = false,
+  hideHeader = false,
 }: {
   result: DriveFolderResult;
   title: string;
   description: string;
   emptyMessage?: string;
   standalone?: boolean;
+  hideHeader?: boolean;
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
@@ -44,53 +46,31 @@ export function DriveMediaGallery({
 
   return (
     <section className={standalone ? "" : "mt-14 border-t border-border pt-10"}>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-[700px]">
-          <p className="overline-label text-primary">Google Drive media</p>
+      {!hideHeader && (
+        <div className="mb-6 max-w-[700px]">
+          <p className="overline-label text-primary">Image library</p>
           <h2 className="mt-2">{title}</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
             {description}
           </p>
         </div>
-        <a
-          href={`https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="prose-link inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold"
-        >
-          <span>Open Drive folder</span>
-          <ArrowUpRightIcon width={14} height={14} />
-        </a>
-      </div>
+      )}
 
       {!result.configured ? (
-        <div className="space-y-4">
-          <div className="border border-border bg-white">
-            <iframe
-              src={`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(result.folderId)}#grid`}
-              title={title}
-              loading="lazy"
-              className="h-[520px] w-full border-0"
-            />
-          </div>
-          <p className="text-xs text-text-secondary">
-            Showing live Google Drive folder directly — any new image or video
-            you upload appears automatically (no seed data, no API key needed).
-            Add a free read-only{" "}
-            <code className="border border-border bg-surface px-1 py-0.5">
-              GOOGLE_DRIVE_API_KEY
-            </code>{" "}
-            in{" "}
-            <code className="border border-border bg-surface px-1 py-0.5">
-              .env.local
-            </code>{" "}
-            or Vercel to enable the custom thumbnail grid, search, and built-in
-            modal player.
-          </p>
+        <div className="border border-border bg-white">
+          <iframe
+            src={`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(result.folderId)}#grid`}
+            title={title}
+            loading="lazy"
+            className="h-[520px] w-full border-0"
+          />
         </div>
       ) : result.error ? (
-        <Callout type="caution" title="Unable to load Drive media">
-          <p>{result.error}</p>
+        <Callout type="caution" title="Temporarily unavailable">
+          <p>
+            Unable to load these cases right now. Please refresh or try again in
+            a moment.
+          </p>
         </Callout>
       ) : (
         <>
@@ -228,7 +208,7 @@ export function DriveMediaGallery({
                   rel="noopener noreferrer"
                   className="hidden min-h-[40px] items-center gap-1 border border-border bg-surface px-3 text-xs font-semibold text-text-primary no-underline hover:border-primary hover:text-primary sm:inline-flex"
                 >
-                  <span>Open in Drive</span>
+                  <span>Open full view</span>
                   <ArrowUpRightIcon width={14} height={14} />
                 </a>
                 <button

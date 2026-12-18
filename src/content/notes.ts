@@ -11,7 +11,7 @@ export interface SubjectNote {
 /**
  * Subject catalog metadata only — all actual notes, PDFs, PPTX slides,
  * handwritten notes, typed notes, PYQs, and repeated questions are loaded
- * dynamically from Google Drive (see src/lib/drive-config.ts).
+ * dynamically from the connected cloud library (see src/lib/drive-config.ts).
  */
 export const SUBJECT_NOTES: SubjectNote[] = [
   // ================= SECOND YEAR =================
@@ -22,7 +22,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Applied Pathology & Applied Microbiology",
     shortTitle: "Pathology & Microbiology",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/second-year-exam-preparation",
   },
   {
@@ -32,7 +32,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Introduction to Cardiac Care Technology",
     shortTitle: "Intro to Cardiac Care Technology",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/second-year-exam-preparation",
   },
   {
@@ -42,7 +42,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Medicine Relevant to Cardiac Care Technology",
     shortTitle: "Medicine Relevant to CCT",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/second-year-exam-preparation",
   },
   {
@@ -52,7 +52,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Pharmacology",
     shortTitle: "Pharmacology",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/second-year-exam-preparation",
   },
 
@@ -64,7 +64,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Advance",
     shortTitle: "Advance",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/third-year-exam-preparation",
   },
   {
@@ -74,7 +74,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Applied",
     shortTitle: "Applied",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/third-year-exam-preparation",
   },
   {
@@ -84,7 +84,7 @@ export const SUBJECT_NOTES: SubjectNote[] = [
     title: "Clinical",
     shortTitle: "Clinical",
     summary:
-      "Lecture presentations, handwritten notes, and typed notes loaded live from Google Drive.",
+      "Lecture presentations, handwritten notes, and typed notes organized for exam revision.",
     examPrepAnchor: "/cardiology-notes/third-year-exam-preparation",
   },
 ];

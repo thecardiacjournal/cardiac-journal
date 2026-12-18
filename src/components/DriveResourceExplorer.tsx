@@ -67,8 +67,8 @@ function formatDate(iso: string): string {
 
 export function DriveResourceExplorer({
   result,
-  heading = "Live Drive resources",
-  emptyMessage = "No files found in this folder yet. Upload PDFs, slides, or notes to Google Drive and they will appear here automatically.",
+  heading = "Study resources",
+  emptyMessage = "No resources have been published here yet. Please check back soon.",
 }: {
   result: DriveFolderResult;
   heading?: string;
@@ -98,30 +98,17 @@ export function DriveResourceExplorer({
   }, [previewItem]);
 
   if (!result.configured) {
-    const folderUrl = `https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`;
     const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(result.folderId)}#list`;
 
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="font-serif text-lg font-bold text-text-primary">
-              {heading}
-            </h3>
-            <p className="mt-0.5 text-xs text-text-secondary">
-              Live Google Drive view · Any new file uploaded appears here
-              automatically (no API key needed)
-            </p>
-          </div>
-          <a
-            href={folderUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="prose-link inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold"
-          >
-            <span>Open in Google Drive</span>
-            <ArrowUpRightIcon width={14} height={14} />
-          </a>
+        <div>
+          <h3 className="font-serif text-lg font-bold text-text-primary">
+            {heading}
+          </h3>
+          <p className="mt-0.5 text-xs text-text-secondary">
+            Lecture presentations, handwritten notes, and typed notes
+          </p>
         </div>
 
         <div className="border border-border bg-white">
@@ -132,37 +119,17 @@ export function DriveResourceExplorer({
             className="h-[460px] w-full border-0"
           />
         </div>
-
-        <p className="text-xs text-text-secondary">
-          Want automatic note-type filter tabs (Lecture Presentations,
-          Handwritten Notes, Typed Notes, PYQs) and built-in preview modals? Add
-          a free read-only{" "}
-          <code className="border border-border bg-surface px-1 py-0.5">
-            GOOGLE_DRIVE_API_KEY
-          </code>{" "}
-          in Vercel or{" "}
-          <code className="border border-border bg-surface px-1 py-0.5">
-            .env.local
-          </code>
-          .
-        </p>
       </div>
     );
   }
 
   if (result.error) {
     return (
-      <Callout type="caution" title="Could not load Google Drive folder">
-        <p>{result.error}</p>
-        <a
-          href={`https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="prose-link mt-3 inline-flex items-center gap-1.5 text-sm font-semibold"
-        >
-          <span>Open folder directly in Google Drive</span>
-          <ArrowUpRightIcon width={14} height={14} />
-        </a>
+      <Callout type="caution" title="Temporarily unavailable">
+        <p>
+          Unable to load these resources right now. Please refresh or try again
+          in a moment.
+        </p>
       </Callout>
     );
   }
@@ -193,27 +160,17 @@ export function DriveResourceExplorer({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="font-serif text-lg font-bold text-text-primary">
-            {heading}
-          </h3>
-          <p className="mt-0.5 text-xs text-text-secondary">
-            Auto-sorted from Google Drive · {result.items.length}{" "}
-            {result.items.length === 1 ? "file" : "files"} across{" "}
-            {presentNoteTypes.length}{" "}
-            {presentNoteTypes.length === 1 ? "type" : "types"}
-          </p>
-        </div>
-        <a
-          href={`https://drive.google.com/drive/folders/${encodeURIComponent(result.folderId)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="prose-link inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold"
-        >
-          <span>Open Drive folder</span>
-          <ArrowUpRightIcon width={14} height={14} />
-        </a>
+      <div>
+        <h3 className="font-serif text-lg font-bold text-text-primary">
+          {heading}
+        </h3>
+        <p className="mt-0.5 text-xs text-text-secondary">
+          {result.items.length}{" "}
+          {result.items.length === 1 ? "resource" : "resources"}
+          {presentNoteTypes.length > 0
+            ? ` across ${presentNoteTypes.length} ${presentNoteTypes.length === 1 ? "category" : "categories"}`
+            : ""}
+        </p>
       </div>
 
       {/* Auto-detected Note Type filter bar */}
@@ -257,7 +214,7 @@ export function DriveResourceExplorer({
       {result.items.length > 3 && (
         <div className="relative max-w-md">
           <label htmlFor={searchId} className="sr-only">
-            Search Drive files
+            Search resources
           </label>
           <SearchIcon
             width={16}
@@ -279,7 +236,7 @@ export function DriveResourceExplorer({
         <div className="border border-border bg-background p-6 text-sm text-text-secondary">
           {result.items.length === 0
             ? emptyMessage
-            : "No Drive files match your current search or note type filter."}
+            : "No resources match your current search or filter."}
         </div>
       ) : (
         <div className="space-y-6">
@@ -380,7 +337,7 @@ export function DriveResourceExplorer({
                   rel="noopener noreferrer"
                   className="hidden min-h-[40px] items-center gap-1 border border-border bg-surface px-3 text-xs font-semibold text-text-primary no-underline hover:border-primary hover:text-primary sm:inline-flex"
                 >
-                  <span>Open in Drive</span>
+                  <span>Open full view</span>
                   <ArrowUpRightIcon width={14} height={14} />
                 </a>
                 <button

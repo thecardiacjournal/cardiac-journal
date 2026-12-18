@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   if (hits.length === 0 && driveSources.length === 0) {
     return NextResponse.json({
       answer:
-        "I did not find a direct match for that phrase in the journal library or uploaded Google Drive files yet. Try asking about a subject name, uploaded file title, ECG rhythm, Echo view, or browse the subject libraries below.",
+        "I did not find a direct match for that phrase in the library yet. Try asking about a subject name, ECG Library, Echo Library, or AI Mock Tests below.",
       mode: "library",
       sources: [
         {
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
     answer:
       summaryLines.length > 0
         ? `Here is what I found in The Cardiac Journal:\n\n${summaryLines.join("\n\n")}`
-        : "I found matching study files uploaded in Google Drive. Use the links below to open them directly.",
+        : "I found matching study resources in the library. Use the links below to open them directly.",
     mode: "library",
     sources,
   });

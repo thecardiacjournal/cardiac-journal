@@ -191,7 +191,7 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
     const builtin = getBuiltinBank();
     return {
       configured: false,
-      sourceLabel: "Built-in starter bank",
+      sourceLabel: `${builtin.length} practice questions`,
       totalQuestions: builtin.length,
       years: uniqueSorted(builtin.map((q) => q.year)),
       subjects: uniqueSorted(builtin.map((q) => q.subject)),
@@ -202,7 +202,6 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
 
   try {
     let rows: string[][] = [];
-    let usedApi = false;
 
     if (apiKey && spreadsheetId) {
       try {
@@ -211,11 +210,9 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
           `${tabName}!A1:Z2000`,
           apiKey
         );
-        usedApi = true;
       } catch {
         // Fallback to first sheet range if user hasn't renamed the tab to "Questions"
         rows = await fetchSheetValuesApi(spreadsheetId, "A1:Z2000", apiKey);
-        usedApi = true;
       }
     } else if (csvUrl) {
       const res = await fetch(csvUrl);
@@ -298,9 +295,7 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
 
     return {
       configured: true,
-      sourceLabel: usedApi
-        ? `Google Sheets API (${parsed.length} questions)`
-        : `Google Sheet (${parsed.length} questions)`,
+      sourceLabel: `${parsed.length} questions available`,
       totalQuestions: parsed.length,
       years: uniqueSorted(parsed.map((q) => q.year)),
       subjects: uniqueSorted(parsed.map((q) => q.subject)),
@@ -311,7 +306,7 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
     const builtin = getBuiltinBank();
     return {
       configured: true,
-      sourceLabel: "Built-in starter bank (fallback)",
+      sourceLabel: `${builtin.length} practice questions`,
       totalQuestions: builtin.length,
       years: uniqueSorted(builtin.map((q) => q.year)),
       subjects: uniqueSorted(builtin.map((q) => q.subject)),

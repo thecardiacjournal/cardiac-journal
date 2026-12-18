@@ -41,29 +41,29 @@ function buildIndex(): SearchEntry[] {
       title: "ECG Library",
       category: "Diagnostics",
       href: "/ecg-library",
-      snippet: "Live electrocardiogram (ECG) images pulled from Google Drive.",
-      searchText: "ecg electrocardiogram rhythm strip library drive".toLowerCase(),
+      snippet: "Anonymized electrocardiogram (ECG) cases and reference strips.",
+      searchText: "ecg electrocardiogram rhythm strip library".toLowerCase(),
     },
     {
       title: "Echo Library",
       category: "Cardiac Imaging",
       href: "/echo-library",
-      snippet: "Echo video loops from YouTube and still frames from Google Drive.",
-      searchText: "echo echocardiography video loop doppler library youtube drive".toLowerCase(),
+      snippet: "Echocardiography still frames, views, and upcoming video loops.",
+      searchText: "echo echocardiography video loop doppler library".toLowerCase(),
     },
     {
-      title: "Animation Lab & Videos",
+      title: "Animation Lab",
       category: "Visual Learning",
       href: "/animation-lab",
-      snippet: "Cardiology animations and teaching videos played directly on the site.",
-      searchText: "animation video lecture youtube learning lab".toLowerCase(),
+      snippet: "Cardiology animations and teaching videos — coming soon.",
+      searchText: "animation video lecture learning lab".toLowerCase(),
     },
     {
       title: "AI Mock Tests",
       category: "Practice",
       href: "/ai-mock-tests",
-      snippet: "Randomized MCQ mock tests loaded from your connected Google Sheet.",
-      searchText: "mock test mcq quiz exam practice google sheet".toLowerCase(),
+      snippet: "Randomized MCQ mock tests with instant explanations and score breakdowns.",
+      searchText: "mock test mcq quiz exam practice".toLowerCase(),
     }
   );
 

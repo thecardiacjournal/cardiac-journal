@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "ECG Library",
   description:
-    "Live Google Drive library of anonymized electrocardiogram (ECG) reference strips and uploaded cases.",
+    "Explore anonymized electrocardiogram (ECG) cases and reference strips for cardiology study and exam revision.",
 };
 
 export default function EcgLibraryPage() {
@@ -22,15 +22,14 @@ export default function EcgLibraryPage() {
         <p className="overline-label text-primary">Diagnostic library</p>
         <h1 className="mt-3">ECG Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Electrocardiogram (ECG) cases loaded directly from Google Drive. Every
-          new image uploaded to the ECG Library folder appears here
-          automatically.
+          Browse anonymized electrocardiogram (ECG) cases and reference strips
+          for systematic rhythm analysis and examination revision.
         </p>
       </header>
 
       <Suspense
         fallback={
-          <DriveLoadingSkeleton label="Loading ECG cases from Google Drive…" />
+          <DriveLoadingSkeleton label="Loading ECG cases…" />
         }
       >
         <EcgDriveSection standalone />
@@ -38,12 +37,12 @@ export default function EcgLibraryPage() {
 
       <Callout
         type="clinical-note"
-        title="Privacy and educational notice"
+        title="Educational notice"
         className="mt-12 max-w-[720px]"
       >
-        When uploading educational ECG images to Google Drive, confirm all
-        patient names, dates of birth, and hospital numbers are cropped or
-        anonymized.
+        All cases in this library are anonymized and intended strictly for
+        cardiology education and examination preparation — not for patient
+        diagnosis or clinical decision-making.
       </Callout>
     </div>
   );

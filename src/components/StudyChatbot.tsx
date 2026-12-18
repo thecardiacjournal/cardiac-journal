@@ -42,7 +42,7 @@ const STARTER_PROMPTS = [
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Ask a cardiology question or search notes, ECG strips, Echo views, PYQs, and uploaded Google Drive files.",
+  text: "Ask a cardiology question or search subject notes, ECG cases, Echo views, and exam preparation resources.",
   mode: "library",
 };
 
