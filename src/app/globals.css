@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+
   /* Core palette [detected] */
   --color-primary: #a30f2d;
+  --color-primary-bg: #a30f2d;
+  --color-primary-bg-hover: #850c25;
   --color-accent: #a30f2d;
   --color-background: #f2f2f2;
   --color-text-primary: #1c1c1c;
@@ -29,6 +33,19 @@
   --color-info: #1f4e79;
   --color-info-tint: #e8f0f7;
 
+  /* Footer tokens (anchored dark editorial bar in both themes) */
+  --color-footer-bg: #1c1c1c;
+  --color-footer-text: #f2f2f2;
+  --color-footer-muted: #d4d4d4;
+  --color-footer-subtle: #b8b8b8;
+  --color-footer-border: #3a3a3a;
+
+  /* Clinical diagram tokens */
+  --color-ecg-grid-minor: #efe5e7;
+  --color-ecg-grid-major: #dfc4c9;
+  --color-echo-liver: #eaeaea;
+  --color-echo-liver-stroke: #9a9a9a;
+
   /* Typography */
   --font-heading-stack: var(--font-libre-baskerville), Georgia, "Times New Roman", serif;
   --font-body-stack: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,8 +67,51 @@
   --radius: 0px;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #e04a65;
+  --color-primary-bg: #b51f35;
+  --color-primary-bg-hover: #98192c;
+  --color-accent: #e04a65;
+  --color-background: #121212;
+  --color-surface: #1a1a1a;
+  --color-text-primary: #f2f2f2;
+  --color-text-secondary: #b8b8b8;
+  --color-text-on-primary: #ffffff;
+  --color-link: #e04a65;
+  --color-primary-hover: #ec6b82;
+  --color-primary-pressed: #c93652;
+  --color-primary-tint: #2e161b;
+  --color-border: #333333;
+  --color-border-strong: #f2f2f2;
+  --color-focus-ring: #e04a65;
+
+  --color-success: #5dc27f;
+  --color-success-tint: #14261b;
+  --color-warning: #e6b54c;
+  --color-warning-tint: #292110;
+  --color-error: #f07068;
+  --color-error-tint: #2c1615;
+  --color-info: #7eb2df;
+  --color-info-tint: #14222e;
+
+  --color-footer-bg: #0b0b0b;
+  --color-footer-text: #f2f2f2;
+  --color-footer-muted: #c8c8c8;
+  --color-footer-subtle: #a3a3a3;
+  --color-footer-border: #2b2b2b;
+
+  --color-ecg-grid-minor: #2a1d20;
+  --color-ecg-grid-major: #44272d;
+  --color-echo-liver: #242424;
+  --color-echo-liver-stroke: #595959;
+}
+
 @theme inline {
   --color-primary: var(--color-primary);
+  --color-primary-bg: var(--color-primary-bg);
+  --color-primary-bg-hover: var(--color-primary-bg-hover);
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-pressed: var(--color-primary-pressed);
   --color-primary-tint: var(--color-primary-tint);
@@ -64,6 +124,12 @@
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
   --color-focus-ring: var(--color-focus-ring);
+
+  --color-footer-bg: var(--color-footer-bg);
+  --color-footer-text: var(--color-footer-text);
+  --color-footer-muted: var(--color-footer-muted);
+  --color-footer-subtle: var(--color-footer-subtle);
+  --color-footer-border: var(--color-footer-border);
 
   --color-success: var(--color-success);
   --color-success-tint: var(--color-success-tint);
@@ -243,12 +309,39 @@
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--color-primary);
+  background: var(--color-primary-bg);
   color: var(--color-text-on-primary);
   padding: 0.75rem 1.25rem;
   font-weight: 600;
   font-size: 0.9375rem;
   text-decoration: none;
+}
+
+/* Theme toggle icon visibility driven by data-theme (prevents hydration flicker) */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: block;
+}
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+.theme-label-light {
+  display: none;
+}
+.theme-label-dark {
+  display: inline;
+}
+:root[data-theme="dark"] .theme-label-light {
+  display: inline;
+}
+:root[data-theme="dark"] .theme-label-dark {
+  display: none;
 }
 
 .skip-link:focus {

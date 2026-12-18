@@ -43,60 +43,60 @@ function AnimationStage({
         role="img"
         aria-label="Cardiac cycle schematic animation"
       >
-        <rect width="640" height="360" fill="#FFFFFF" />
+        <rect width="640" height="360" fill="var(--color-surface)" />
         {/* Labels */}
-        <text x="28" y="34" fontSize="12" fontWeight="600" fill="#4A4A4A" fontFamily="Inter, system-ui, sans-serif">
+        <text x="28" y="34" fontSize="12" fontWeight="600" fill="var(--color-text-secondary)" fontFamily="Inter, system-ui, sans-serif">
           PHASE: {isFilling ? (isAtrialKick ? "ATRIAL SYSTOLE" : "VENTRICULAR FILLING") : isEjection ? "VENTRICULAR EJECTION" : isSystole ? "ISOVOLUMETRIC CONTRACTION (S1)" : "ISOVOLUMETRIC RELAXATION (S2)"}
         </text>
 
         {/* Left Heart Schematic */}
         <g transform="translate(110, 58)">
           {/* Aorta */}
-          <rect x="115" y="10" width="52" height="58" fill={isEjection ? "#F6E6EA" : "#F2F2F2"} stroke="#1C1C1C" strokeWidth="2" />
-          <text x="128" y="43" fontSize="12" fontWeight="600" fill="#1C1C1C" fontFamily="Inter, system-ui, sans-serif">Ao</text>
+          <rect x="115" y="10" width="52" height="58" fill={isEjection ? "var(--color-primary-tint)" : "var(--color-background)"} stroke="var(--color-text-primary)" strokeWidth="2" />
+          <text x="128" y="43" fontSize="12" fontWeight="600" fill="var(--color-text-primary)" fontFamily="Inter, system-ui, sans-serif">Ao</text>
           {/* Aortic valve */}
-          <line x1="115" y1="68" x2={isEjection ? 124 : 167} y2={isEjection ? 52 : 68} stroke="#A30F2D" strokeWidth="4" />
+          <line x1="115" y1="68" x2={isEjection ? 124 : 167} y2={isEjection ? 52 : 68} stroke="var(--color-primary)" strokeWidth="4" />
 
           {/* Left Atrium */}
-          <rect x="30" y="38" width="76" height="56" fill={isAtrialKick ? "#F6E6EA" : "#FFFFFF"} stroke="#1C1C1C" strokeWidth="2" />
-          <text x="56" y="71" fontSize="13" fontWeight="600" fill="#1C1C1C" fontFamily="Inter, system-ui, sans-serif">LA</text>
+          <rect x="30" y="38" width="76" height="56" fill={isAtrialKick ? "var(--color-primary-tint)" : "var(--color-surface)"} stroke="var(--color-text-primary)" strokeWidth="2" />
+          <text x="56" y="71" fontSize="13" fontWeight="600" fill="var(--color-text-primary)" fontFamily="Inter, system-ui, sans-serif">LA</text>
 
           {/* Mitral valve */}
-          <line x1="30" y1="94" x2={isFilling ? 48 : 106} y2={isFilling ? 116 : 94} stroke="#A30F2D" strokeWidth="4" />
+          <line x1="30" y1="94" x2={isFilling ? 48 : 106} y2={isFilling ? 116 : 94} stroke="var(--color-primary)" strokeWidth="4" />
 
           {/* Left Ventricle */}
           <g transform={`translate(105, 148) scale(${lvScale}) translate(-105, -148)`}>
-            <rect x="30" y="96" width="138" height="106" fill={isSystole ? "#F6E6EA" : "#FFFFFF"} stroke="#1C1C1C" strokeWidth="3" />
-            <text x="88" y="154" fontSize="16" fontWeight="700" fill="#1C1C1C" fontFamily="Inter, system-ui, sans-serif">LV</text>
+            <rect x="30" y="96" width="138" height="106" fill={isSystole ? "var(--color-primary-tint)" : "var(--color-surface)"} stroke="var(--color-text-primary)" strokeWidth="3" />
+            <text x="88" y="154" fontSize="16" fontWeight="700" fill="var(--color-text-primary)" fontFamily="Inter, system-ui, sans-serif">LV</text>
           </g>
         </g>
 
         {/* Valve State Panel */}
         <g transform="translate(360, 74)" fontFamily="Inter, system-ui, sans-serif">
-          <rect x="0" y="0" width="248" height="126" fill="#F2F2F2" stroke="#D4D4D4" />
-          <text x="16" y="28" fontSize="11" fontWeight="600" fill="#4A4A4A">VALVE &amp; SOUND STATUS</text>
-          <text x="16" y="58" fontSize="14" fontWeight="600" fill="#1C1C1C">
-            Mitral valve: <tspan fill={isFilling ? "#1E6B3A" : "#A30F2D"}>{isFilling ? "OPEN" : "CLOSED"}</tspan>
+          <rect x="0" y="0" width="248" height="126" fill="var(--color-background)" stroke="var(--color-border)" />
+          <text x="16" y="28" fontSize="11" fontWeight="600" fill="var(--color-text-secondary)">VALVE &amp; SOUND STATUS</text>
+          <text x="16" y="58" fontSize="14" fontWeight="600" fill="var(--color-text-primary)">
+            Mitral valve: <tspan fill={isFilling ? "var(--color-success)" : "var(--color-primary)"}>{isFilling ? "OPEN" : "CLOSED"}</tspan>
           </text>
-          <text x="16" y="84" fontSize="14" fontWeight="600" fill="#1C1C1C">
-            Aortic valve: <tspan fill={isEjection ? "#1E6B3A" : "#A30F2D"}>{isEjection ? "OPEN" : "CLOSED"}</tspan>
+          <text x="16" y="84" fontSize="14" fontWeight="600" fill="var(--color-text-primary)">
+            Aortic valve: <tspan fill={isEjection ? "var(--color-success)" : "var(--color-primary)"}>{isEjection ? "OPEN" : "CLOSED"}</tspan>
           </text>
-          <text x="16" y="110" fontSize="12" fill="#4A4A4A">
+          <text x="16" y="110" fontSize="12" fill="var(--color-text-secondary)">
             Heart sound cue: {progress >= 0.41 && progress < 0.56 ? "S1 (Lub — AV close)" : progress >= 0.81 ? "S2 (Dub — SL close)" : "Quiet"}
           </text>
         </g>
 
         {/* Synchronized ECG Strip */}
         <g transform="translate(0, 265)">
-          <line x1="60" y1="45" x2="580" y2="45" stroke="#D4D4D4" strokeWidth="1" />
+          <line x1="60" y1="45" x2="580" y2="45" stroke="var(--color-border)" strokeWidth="1" />
           <path
             d="M 60 45 L 185 45 Q 208 22 232 45 L 268 45 L 278 58 L 292 -4 L 306 62 L 318 45 L 430 45 Q 465 14 500 45 L 580 45"
             fill="none"
-            stroke="#1C1C1C"
+            stroke="var(--color-text-primary)"
             strokeWidth="2.2"
           />
-          <line x1={ecgX} y1="-10" x2={ecgX} y2="75" stroke="#A30F2D" strokeWidth="2.5" />
-          <text x="60" y="76" fontSize="10" fontWeight="600" fill="#4A4A4A" fontFamily="Inter, system-ui, sans-serif">
+          <line x1={ecgX} y1="-10" x2={ecgX} y2="75" stroke="var(--color-primary)" strokeWidth="2.5" />
+          <text x="60" y="76" fontSize="10" fontWeight="600" fill="var(--color-text-secondary)" fontFamily="Inter, system-ui, sans-serif">
             P wave (atrial kick) · QRS (S1 / systole) · T wave (S2 / relaxation)
           </text>
         </g>
@@ -108,7 +108,12 @@ function AnimationStage({
     const activeNode =
       progress < 0.2 ? 0 : progress < 0.4 ? 1 : progress < 0.6 ? 2 : progress < 0.8 ? 3 : 4;
 
-    const col = (i: number) => (activeNode === i ? "#A30F2D" : activeNode > i ? "#1C1C1C" : "#D4D4D4");
+    const col = (i: number) =>
+      activeNode === i
+        ? "var(--color-primary)"
+        : activeNode > i
+        ? "var(--color-text-primary)"
+        : "var(--color-border)";
 
     return (
       <svg
@@ -117,12 +122,12 @@ function AnimationStage({
         role="img"
         aria-label="Electrical conduction pathway animation"
       >
-        <rect width="640" height="360" fill="#FFFFFF" />
+        <rect width="640" height="360" fill="var(--color-surface)" />
         {/* Stylized Heart Outline */}
         <path
           d="M 180 78 Q 140 165 180 250 Q 250 326 320 330 Q 395 326 460 250 Q 500 165 440 78 Q 370 50 320 82 Q 260 46 180 78 Z"
-          fill="#F2F2F2"
-          stroke="#1C1C1C"
+          fill="var(--color-background)"
+          stroke="var(--color-text-primary)"
           strokeWidth="2"
         />
 
@@ -140,16 +145,16 @@ function AnimationStage({
         <path d="M 382 282 L 436 240 M 382 282 L 418 285" fill="none" stroke={col(4)} strokeWidth="3.5" />
 
         {/* Nodes */}
-        <circle cx="225" cy="112" r="14" fill={activeNode === 0 ? "#A30F2D" : "#FFFFFF"} stroke="#1C1C1C" strokeWidth="2" />
-        <circle cx="302" cy="162" r="12" fill={activeNode === 2 ? "#A30F2D" : "#FFFFFF"} stroke="#1C1C1C" strokeWidth="2" />
+        <circle cx="225" cy="112" r="14" fill={activeNode === 0 ? "var(--color-primary)" : "var(--color-surface)"} stroke="var(--color-text-primary)" strokeWidth="2" />
+        <circle cx="302" cy="162" r="12" fill={activeNode === 2 ? "var(--color-primary)" : "var(--color-surface)"} stroke="var(--color-text-primary)" strokeWidth="2" />
 
         {/* Direct Labels */}
         <g fontSize="12" fontWeight="600" fontFamily="Inter, system-ui, sans-serif">
-          <text x="68" y="116" fill={activeNode === 0 ? "#A30F2D" : "#1C1C1C"}>1. SA Node (60–100/min)</text>
-          <text x="415" y="116" fill={activeNode === 1 ? "#A30F2D" : "#1C1C1C"}>2. Atrial Pathways</text>
-          <text x="34" y="166" fill={activeNode === 2 ? "#A30F2D" : "#1C1C1C"}>3. AV Node (PR Delay)</text>
-          <text x="462" y="212" fill={activeNode === 3 ? "#A30F2D" : "#1C1C1C"}>4. His &amp; Bundle Branches</text>
-          <text x="448" y="274" fill={activeNode === 4 ? "#A30F2D" : "#1C1C1C"}>5. Purkinje Fibers</text>
+          <text x="68" y="116" fill={activeNode === 0 ? "var(--color-primary)" : "var(--color-text-primary)"}>1. SA Node (60–100/min)</text>
+          <text x="415" y="116" fill={activeNode === 1 ? "var(--color-primary)" : "var(--color-text-primary)"}>2. Atrial Pathways</text>
+          <text x="34" y="166" fill={activeNode === 2 ? "var(--color-primary)" : "var(--color-text-primary)"}>3. AV Node (PR Delay)</text>
+          <text x="462" y="212" fill={activeNode === 3 ? "var(--color-primary)" : "var(--color-text-primary)"}>4. His &amp; Bundle Branches</text>
+          <text x="448" y="274" fill={activeNode === 4 ? "var(--color-primary)" : "var(--color-text-primary)"}>5. Purkinje Fibers</text>
         </g>
       </svg>
     );
@@ -157,7 +162,7 @@ function AnimationStage({
 
   // coronary-circulation
   const step = progress < 0.25 ? 0 : progress < 0.5 ? 1 : progress < 0.75 ? 2 : 3;
-  const vCol = (i: number) => (step === i ? "#A30F2D" : "#1C1C1C");
+  const vCol = (i: number) => (step === i ? "var(--color-primary)" : "var(--color-text-primary)");
   const vW = (i: number) => (step === i ? 6 : 3.5);
 
   return (
@@ -167,16 +172,16 @@ function AnimationStage({
       role="img"
       aria-label="Coronary artery perfusion schematic animation"
     >
-      <rect width="640" height="360" fill="#FFFFFF" />
+      <rect width="640" height="360" fill="var(--color-surface)" />
       <path
         d="M 210 82 Q 160 175 215 268 Q 275 322 332 325 Q 400 322 448 250 Q 486 168 424 88 Z"
-        fill="#F2F2F2"
-        stroke="#D4D4D4"
+        fill="var(--color-background)"
+        stroke="var(--color-border)"
         strokeWidth="2"
       />
       {/* Aortic root */}
-      <rect x="292" y="24" width="56" height="62" fill={step === 0 ? "#F6E6EA" : "#FFFFFF"} stroke={vCol(0)} strokeWidth={step === 0 ? 3 : 2} />
-      <text x="303" y="60" fontSize="12" fontWeight="600" fill="#1C1C1C" fontFamily="Inter, system-ui, sans-serif">Aorta</text>
+      <rect x="292" y="24" width="56" height="62" fill={step === 0 ? "var(--color-primary-tint)" : "var(--color-surface)"} stroke={vCol(0)} strokeWidth={step === 0 ? 3 : 2} />
+      <text x="303" y="60" fontSize="12" fontWeight="600" fill="var(--color-text-primary)" fontFamily="Inter, system-ui, sans-serif">Aorta</text>
 
       {/* Left main + LAD */}
       <path d="M 348 76 L 378 96 L 355 292" fill="none" stroke={vCol(1)} strokeWidth={vW(1)} />
@@ -186,14 +191,14 @@ function AnimationStage({
       <path d="M 292 76 Q 230 105 214 198 Q 212 248 256 286" fill="none" stroke={vCol(3)} strokeWidth={vW(3)} />
 
       <g fontSize="12" fontWeight="600" fontFamily="Inter, system-ui, sans-serif">
-        <text x="48" y="138" fill={step === 3 ? "#A30F2D" : "#1C1C1C"}>RCA (II, III, aVF)</text>
-        <text x="48" y="158" fontSize="11" fontWeight="400" fill="#4A4A4A">Inferior wall, RV, SA/AV nodes</text>
+        <text x="48" y="138" fill={step === 3 ? "var(--color-primary)" : "var(--color-text-primary)"}>RCA (II, III, aVF)</text>
+        <text x="48" y="158" fontSize="11" fontWeight="400" fill="var(--color-text-secondary)">Inferior wall, RV, SA/AV nodes</text>
 
-        <text x="476" y="128" fill={step === 2 ? "#A30F2D" : "#1C1C1C"}>LCx (I, aVL, V5–V6)</text>
-        <text x="476" y="148" fontSize="11" fontWeight="400" fill="#4A4A4A">Lateral LV wall</text>
+        <text x="476" y="128" fill={step === 2 ? "var(--color-primary)" : "var(--color-text-primary)"}>LCx (I, aVL, V5–V6)</text>
+        <text x="476" y="148" fontSize="11" fontWeight="400" fill="var(--color-text-secondary)">Lateral LV wall</text>
 
-        <text x="380" y="294" fill={step === 1 ? "#A30F2D" : "#1C1C1C"}>LAD (V1–V4)</text>
-        <text x="380" y="314" fontSize="11" fontWeight="400" fill="#4A4A4A">Anterior wall &amp; septum</text>
+        <text x="380" y="294" fill={step === 1 ? "var(--color-primary)" : "var(--color-text-primary)"}>LAD (V1–V4)</text>
+        <text x="380" y="314" fontSize="11" fontWeight="400" fill="var(--color-text-secondary)">Anterior wall &amp; septum</text>
       </g>
     </svg>
   );
@@ -317,7 +322,7 @@ export function AnimationLabClient() {
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause animation" : "Play animation"}
-              className="inline-flex h-11 items-center gap-2 border-2 border-primary bg-primary px-4 text-sm font-semibold text-text-on-primary transition-colors duration-150 ease-out hover:bg-primary-hover"
+              className="inline-flex h-11 items-center gap-2 border-2 border-primary-bg bg-primary-bg px-4 text-sm font-semibold text-text-on-primary transition-colors duration-150 ease-out hover:border-primary-bg-hover hover:bg-primary-bg-hover"
             >
               {playing ? (
                 <>
@@ -358,7 +363,7 @@ export function AnimationLabClient() {
                   setPlaying(false);
                   setProgress(Number(e.target.value) / 100);
                 }}
-                className="w-full accent-[#A30F2D]"
+                className="w-full accent-[var(--color-primary-bg)]"
               />
             </div>
 

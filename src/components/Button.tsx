@@ -11,7 +11,7 @@ interface BaseProps {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-primary text-text-on-primary border-2 border-primary hover:bg-primary-hover hover:border-primary-hover active:bg-primary-pressed disabled:bg-border disabled:border-border disabled:text-text-secondary disabled:cursor-not-allowed",
+    "bg-primary-bg text-text-on-primary border-2 border-primary-bg hover:bg-primary-bg-hover hover:border-primary-bg-hover active:bg-primary-pressed disabled:bg-border disabled:border-border disabled:text-text-secondary disabled:cursor-not-allowed",
   secondary:
     "bg-transparent text-primary border-2 border-primary hover:bg-primary-tint active:bg-primary-tint disabled:border-border disabled:text-text-secondary disabled:cursor-not-allowed",
   tertiary:

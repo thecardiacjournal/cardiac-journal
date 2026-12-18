@@ -22,6 +22,7 @@ import {
   MinusIcon,
   PlusIcon,
 } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
 
 type OpenMenu = "notes" | "exams" | null;
 
@@ -277,21 +278,25 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        {/* Mobile / tablet menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls={mobileDrawerId}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-11 w-11 items-center justify-center border border-border bg-surface text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary lg:hidden"
-        >
-          {mobileOpen ? (
-            <CloseIcon width={22} height={22} />
-          ) : (
-            <MenuIcon width={22} height={22} />
-          )}
-        </button>
+        {/* Right controls: Theme toggle + Mobile menu trigger */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls={mobileDrawerId}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-11 w-11 items-center justify-center border border-border bg-surface text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary lg:hidden"
+          >
+            {mobileOpen ? (
+              <CloseIcon width={22} height={22} />
+            ) : (
+              <MenuIcon width={22} height={22} />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile full-height navigation panel */}

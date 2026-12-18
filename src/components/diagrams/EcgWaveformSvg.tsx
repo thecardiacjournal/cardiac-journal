@@ -113,7 +113,7 @@ export function EcgWaveformSvg({
           <path
             d="M 10 0 L 0 0 0 10"
             fill="none"
-            stroke="#EFE5E7"
+            stroke="var(--color-ecg-grid-minor)"
             strokeWidth="0.8"
           />
         </pattern>
@@ -131,7 +131,7 @@ export function EcgWaveformSvg({
           <path
             d="M 50 0 L 0 0 0 50"
             fill="none"
-            stroke="#DFC4C9"
+            stroke="var(--color-ecg-grid-major)"
             strokeWidth="1.2"
           />
         </pattern>
@@ -148,7 +148,7 @@ export function EcgWaveformSvg({
         y="26"
         fontSize="11"
         fontWeight="600"
-        fill="#4A4A4A"
+        fill="var(--color-text-secondary)"
         fontFamily="Inter, system-ui, sans-serif"
       >
         {waveformId === "lbbb" ? "LEAD V6" : "LEAD II"} · 25 mm/s · 10 mm/mV
@@ -157,7 +157,7 @@ export function EcgWaveformSvg({
       <path
         d={path}
         fill="none"
-        stroke="#A30F2D"
+        stroke="var(--color-primary)"
         strokeWidth={compact ? 2.4 : 2.2}
         strokeLinejoin="miter"
         strokeLinecap="square"
@@ -168,7 +168,7 @@ export function EcgWaveformSvg({
           x="16"
           y="262"
           fontSize="10"
-          fill="#4A4A4A"
+          fill="var(--color-text-secondary)"
           fontFamily="Inter, system-ui, sans-serif"
         >
           Calibration: 1 large box = 0.20 s (horizontal) / 0.5 mV (vertical) · Educational schematic

@@ -90,9 +90,9 @@ export function MockTestClient() {
               aria-pressed={yearFilter === yr}
               onClick={() => setYearFilter(yr)}
               className={`min-h-[44px] border px-4 text-sm font-semibold transition-colors duration-150 ease-out ${
-                yearFilter === yr
-                  ? "border-primary bg-primary text-text-on-primary"
-                  : "border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
+                  yearFilter === yr
+                    ? "border-primary-bg bg-primary-bg text-text-on-primary"
+                    : "border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
               }`}
             >
               {yr}
@@ -250,7 +250,7 @@ export function MockTestClient() {
         {/* Progress bar (4px crimson) */}
         <div className="h-1 w-full bg-background">
           <div
-            className="h-1 bg-primary transition-[width] duration-150 ease-out"
+            className="h-1 bg-primary-bg transition-[width] duration-150 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -311,7 +311,7 @@ export function MockTestClient() {
                       checked={isSelected}
                       disabled={submittedCurrent}
                       onChange={() => selectOption(idx)}
-                      className="h-4 w-4 accent-[#A30F2D]"
+                      className="h-4 w-4 accent-[var(--color-primary-bg)]"
                     />
                     <span className="flex-1 text-[15px] leading-snug text-text-primary">
                       {opt}
