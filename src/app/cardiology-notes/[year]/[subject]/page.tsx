@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Accordion } from "@/components/Accordion";
 import { Badge } from "@/components/Badge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Callout } from "@/components/Callout";
 import { DataTable } from "@/components/DataTable";
+import {
+  DriveLoadingSkeleton,
+  SubjectDriveSection,
+} from "@/components/DriveSections";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/Icons";
 import { Tabs } from "@/components/Tabs";
 import { SUBJECT_NOTES } from "@/content/notes";
@@ -240,40 +245,51 @@ export default async function SubjectNotePage({
                   },
                   {
                     id: "formats",
-                    label: "Study formats",
+                    label: "Drive library & files",
                     content: (
-                      <div className="space-y-4">
-                        <p className="text-[15px] leading-relaxed text-text-secondary">
-                          Following the subject-wise organization of The Cardiac
-                          Journal, resources are tracked across three formats:
-                          lecture presentations, handwritten notes, and typed
-                          notes.
-                        </p>
-                        <div className="divide-y divide-border border border-border">
-                          {note.resourceFormats.map((item) => (
-                            <div
-                              key={item.format}
-                              className="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-center"
-                            >
-                              <div>
-                                <h3 className="font-sans text-base font-semibold text-text-primary">
-                                  {item.format}
-                                </h3>
-                                <p className="mt-1 text-sm text-text-secondary">
-                                  {item.detail}
-                                </p>
-                              </div>
-                              <Badge
-                                variant={
-                                  item.status === "Available"
-                                    ? "success"
-                                    : "warning"
-                                }
+                      <div className="space-y-6">
+                        <Suspense
+                          fallback={
+                            <DriveLoadingSkeleton label="Loading files from Google Drive…" />
+                          }
+                        >
+                          <SubjectDriveSection
+                            yearSlug={note.yearSlug}
+                            subjectSlug={note.slug}
+                            subjectTitle={note.shortTitle}
+                          />
+                        </Suspense>
+
+                        <div className="border-t border-border pt-6">
+                          <p className="mb-3 text-sm text-text-secondary">
+                            Tracked academic formats for this subject:
+                          </p>
+                          <div className="divide-y divide-border border border-border">
+                            {note.resourceFormats.map((item) => (
+                              <div
+                                key={item.format}
+                                className="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-center"
                               >
-                                {item.status}
-                              </Badge>
-                            </div>
-                          ))}
+                                <div>
+                                  <h3 className="font-sans text-base font-semibold text-text-primary">
+                                    {item.format}
+                                  </h3>
+                                  <p className="mt-1 text-sm text-text-secondary">
+                                    {item.detail}
+                                  </p>
+                                </div>
+                                <Badge
+                                  variant={
+                                    item.status === "Available"
+                                      ? "success"
+                                      : "warning"
+                                  }
+                                >
+                                  {item.status}
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     ),

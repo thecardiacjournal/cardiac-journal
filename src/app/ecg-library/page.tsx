@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Callout } from "@/components/Callout";
+import {
+  DriveLoadingSkeleton,
+  EcgDriveSection,
+} from "@/components/DriveSections";
 import { EcgLibraryClient } from "@/components/EcgLibraryClient";
 
 export const metadata: Metadata = {
@@ -26,11 +31,21 @@ export default function EcgLibraryPage() {
 
       <EcgLibraryClient />
 
+      <Suspense
+        fallback={
+          <div className="mt-14">
+            <DriveLoadingSkeleton label="Loading ECG cases from Google Drive…" />
+          </div>
+        }
+      >
+        <EcgDriveSection />
+      </Suspense>
+
       <Callout type="clinical-note" title="Privacy and educational notice" className="mt-12 max-w-[720px]">
-        Every strip in this library is a synthetic educational tracing with no
-        patient names, dates of birth, or hospital identifiers. Always confirm
-        clinical decisions using a calibrated 12-lead ECG and institutional
-        protocols.
+        Every reference schematic is synthetic with no patient identifiers.
+        When uploading real educational ECG images to Google Drive, confirm all
+        patient names, dates of birth, and hospital numbers are cropped or
+        anonymized.
       </Callout>
     </div>
   );

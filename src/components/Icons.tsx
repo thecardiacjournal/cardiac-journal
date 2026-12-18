@@ -290,3 +290,22 @@ export function MoonIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MessageSquareIcon(props: IconProps) {
+  return (
+    <svg {...baseProps(props)}>
+      <path d="M4 4h16v12H8l-4 4V4z" />
+      <line x1="8" y1="9" x2="16" y2="9" />
+      <line x1="8" y1="12" x2="13" y2="12" />
+    </svg>
+  );
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <svg {...baseProps(props)}>
+      <polygon points="3 4 21 12 3 20 7 12 3 4" />
+      <line x1="7" y1="12" x2="21" y2="12" />
+    </svg>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { MOCK_TESTS, type MockTest } from "@/content/quizzes";
+import type { BankQuestion, QuestionBankResult } from "@/lib/sheet-quiz";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Callout } from "./Callout";
@@ -14,7 +14,7 @@ import {
   XSquareIcon,
 } from "./Icons";
 
-type Phase = "picker" | "start" | "active" | "results" | "review";
+type Phase = "setup" | "active" | "results" | "review";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -22,12 +22,31 @@ function formatTime(seconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function MockTestClient() {
-  const reportFieldId = useId();
-  const [yearFilter, setYearFilter] = useState<"All" | "Second Year" | "Third Year">("All");
-  const [selectedTest, setSelectedTest] = useState<MockTest | null>(null);
-  const [phase, setPhase] = useState<Phase>("picker");
+/** Fisher–Yates shuffle returning up to `count` random items. */
+function pickRandomQuestions(
+  pool: BankQuestion[],
+  count: number
+): BankQuestion[] {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, Math.min(count, copy.length));
+}
 
+export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
+  const yearSelectId = useId();
+  const subjectSelectId = useId();
+  const countSelectId = useId();
+  const reportFieldId = useId();
+
+  const [yearFilter, setYearFilter] = useState<string>("All");
+  const [subjectFilter, setSubjectFilter] = useState<string>("All");
+  const [questionCount, setQuestionCount] = useState<number>(12);
+
+  const [phase, setPhase] = useState<Phase>("setup");
+  const [sessionQuestions, setSessionQuestions] = useState<BankQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submittedCurrent, setSubmittedCurrent] = useState(false);
@@ -52,168 +71,191 @@ export function MockTestClient() {
     return () => window.clearInterval(timer);
   }, [phase]);
 
-  const filteredTests = MOCK_TESTS.filter(
-    (test) => yearFilter === "All" || test.year === yearFilter
-  );
+  const availablePool = bank.questions.filter((q) => {
+    const matchesYear = yearFilter === "All" || q.year === yearFilter;
+    const matchesSubject =
+      subjectFilter === "All" || q.subject === subjectFilter;
+    return matchesYear && matchesSubject;
+  });
 
-  const openTestStart = (test: MockTest) => {
-    setSelectedTest(test);
-    setPhase("start");
-  };
+  const effectiveCount = Math.min(questionCount, availablePool.length);
 
-  const startTest = () => {
-    if (!selectedTest) return;
+  const startRandomSession = () => {
+    if (availablePool.length === 0) return;
+    const picked = pickRandomQuestions(availablePool, questionCount);
+    setSessionQuestions(picked);
     setAnswers({});
     setCurrentIndex(0);
     setSubmittedCurrent(false);
-    setSecondsLeft(selectedTest.durationMinutes * 60);
+    // 1 minute per question for calm exam pacing
+    setSecondsLeft(Math.max(5, picked.length) * 60);
     setReportOpen(false);
     setReportNote("");
     setPhase("active");
   };
 
-  const returnToPicker = () => {
-    setSelectedTest(null);
-    setPhase("picker");
+  const returnToSetup = () => {
+    setPhase("setup");
     setReportOpen(false);
   };
 
-  // ---- PICKER ----
-  if (phase === "picker" || !selectedTest) {
+  // ---- SETUP / RANDOM TEST PICKER ----
+  if (phase === "setup") {
     return (
-      <div>
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          {(["All", "Second Year", "Third Year"] as const).map((yr) => (
-            <button
-              key={yr}
-              type="button"
-              aria-pressed={yearFilter === yr}
-              onClick={() => setYearFilter(yr)}
-              className={`min-h-[44px] border px-4 text-sm font-semibold transition-colors duration-150 ease-out ${
-                  yearFilter === yr
-                    ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                    : "border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
-              }`}
+      <div className="max-w-[780px] space-y-6">
+        <div className="border border-border bg-surface p-6 md:p-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={bank.configured && !bank.error ? "success" : "neutral"}>
+              {bank.sourceLabel}
+            </Badge>
+            <Badge variant="brand">100% Free · No API key</Badge>
+          </div>
+
+          <h2 className="mt-4">Start a randomized practice test</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
+            Every attempt randomly selects 10–15 questions from your Google
+            Sheet question bank, tracks time automatically, and scores your
+            answers with explanations and a topic-wise breakdown.
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-6 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor={yearSelectId}
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-text-secondary"
+              >
+                Study year
+              </label>
+              <select
+                id={yearSelectId}
+                value={yearFilter}
+                onChange={(e) => {
+                  setYearFilter(e.target.value);
+                  setSubjectFilter("All");
+                }}
+                className="h-11 w-full border border-border bg-background px-3 text-sm text-text-primary hover:border-text-secondary focus:border-border-strong"
+              >
+                <option value="All">All years</option>
+                {bank.years.map((yr) => (
+                  <option key={yr} value={yr}>
+                    {yr}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={subjectSelectId}
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-text-secondary"
+              >
+                Subject
+              </label>
+              <select
+                id={subjectSelectId}
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                className="h-11 w-full border border-border bg-background px-3 text-sm text-text-primary hover:border-text-secondary focus:border-border-strong"
+              >
+                <option value="All">All subjects</option>
+                {bank.subjects.map((subj) => (
+                  <option key={subj} value={subj}>
+                    {subj}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={countSelectId}
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-text-secondary"
+              >
+                Questions per test
+              </label>
+              <select
+                id={countSelectId}
+                value={questionCount}
+                onChange={(e) => setQuestionCount(Number(e.target.value))}
+                className="h-11 w-full border border-border bg-background px-3 text-sm text-text-primary hover:border-text-secondary focus:border-border-strong"
+              >
+                <option value={10}>10 random questions</option>
+                <option value={12}>12 random questions</option>
+                <option value={15}>15 random questions</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-text-secondary tabular-nums">
+              Pool available:{" "}
+              <strong className="text-text-primary">
+                {availablePool.length}
+              </strong>{" "}
+              {availablePool.length === 1 ? "question" : "questions"} · This
+              test will draw{" "}
+              <strong className="text-text-primary">{effectiveCount}</strong>{" "}
+              ({effectiveCount} min timer)
+            </p>
+            <Button
+              variant="primary"
+              disabled={availablePool.length === 0}
+              onClick={startRandomSession}
             >
-              {yr}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredTests.map((test) => (
-            <article
-              key={test.id}
-              className="flex h-full flex-col justify-between border border-border bg-surface p-6"
-            >
-              <div>
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <Badge variant="brand">{test.year}</Badge>
-                  <Badge variant="neutral">{test.difficulty}</Badge>
-                  <Badge variant="info">AI-generated</Badge>
-                </div>
-                <h2 className="font-serif text-xl font-bold leading-snug text-text-primary">
-                  {test.title}
-                </h2>
-                <p className="mt-2 text-sm text-text-secondary">
-                  Subject: {test.subject}
-                </p>
-                <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">
-                  {test.description}
-                </p>
-              </div>
-
-              <div className="mt-6 border-t border-border pt-4">
-                <div className="mb-4 flex items-center justify-between text-xs font-medium text-text-secondary">
-                  <span>{test.questions.length} questions</span>
-                  <span>{test.durationMinutes} minutes</span>
-                </div>
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => openTestStart(test)}
-                >
-                  Open test details
-                </Button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // ---- START SCREEN ----
-  if (phase === "start") {
-    return (
-      <div className="max-w-[720px] border border-border bg-surface p-6 md:p-10">
-        <button
-          type="button"
-          onClick={returnToPicker}
-          className="prose-link mb-6 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold"
-        >
-          <ArrowLeftIcon width={15} height={15} />
-          <span>Back to all mock tests</span>
-        </button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="brand">{selectedTest.year}</Badge>
-          <Badge variant="neutral">{selectedTest.difficulty}</Badge>
-          <Badge variant="info">AI-generated</Badge>
-        </div>
-
-        <h2 className="mt-4 font-serif text-2xl font-bold text-text-primary md:text-3xl">
-          {selectedTest.title}
-        </h2>
-        <p className="mt-3 text-base leading-relaxed text-text-secondary">
-          {selectedTest.description}
-        </p>
-
-        <dl className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-5 sm:grid-cols-3">
-          <div>
-            <dt className="overline-label text-text-secondary">Questions</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
-              {selectedTest.questions.length}
-            </dd>
+              Start random test
+            </Button>
           </div>
-          <div>
-            <dt className="overline-label text-text-secondary">Timer</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
-              {selectedTest.durationMinutes} min
-            </dd>
-          </div>
-          <div>
-            <dt className="overline-label text-text-secondary">Subject</dt>
-            <dd className="mt-1 text-sm font-semibold text-text-primary">
-              {selectedTest.subject}
-            </dd>
-          </div>
-        </dl>
-
-        <Callout type="clinical-note" title="About AI-generated questions" className="mt-6">
-          Questions and explanations in this session carry an AI-generated label
-          for study practice. Scores remain anonymous in your browser session.
-          Use the &ldquo;Report an error&rdquo; link on any question if you spot
-          an inaccuracy.
-        </Callout>
-
-        <div className="mt-8">
-          <Button variant="primary" onClick={startTest}>
-            Start mock test
-          </Button>
         </div>
+
+        {!bank.configured && (
+          <Callout type="clinical-note" title="Connect your 300-question Google Spreadsheet (free, zero API keys)">
+            <p>
+              Currently using the built-in starter bank ({bank.totalQuestions}{" "}
+              sample questions). To connect your real Google Sheet with 300+
+              questions, share the sheet as{" "}
+              <strong>&ldquo;Anyone with the link can view&rdquo;</strong> and
+              add its URL to{" "}
+              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+                GOOGLE_SHEET_QUIZ_URL
+              </code>{" "}
+              in{" "}
+              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+                .env.local
+              </code>{" "}
+              or Vercel Environment Variables.
+            </p>
+            <p className="mt-2 text-sm">
+              Supported columns:{" "}
+              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+                Question, Option A, Option B, Option C, Option D, Answer
+              </code>{" "}
+              (plus optional{" "}
+              <code className="border border-border bg-surface px-1 py-0.5 text-xs">
+                Subject, Topic, Year, Difficulty, Explanation
+              </code>
+              ).
+            </p>
+          </Callout>
+        )}
+
+        {bank.error && (
+          <Callout type="caution" title="Spreadsheet load issue — showing starter bank">
+            <p>{bank.error}</p>
+          </Callout>
+        )}
       </div>
     );
   }
 
   // ---- ACTIVE QUESTION VIEW ----
   if (phase === "active") {
-    const question = selectedTest.questions[currentIndex];
+    const question = sessionQuestions[currentIndex];
     const selectedOption = answers[question.id];
     const isAnswered = selectedOption !== undefined;
-    const isCorrect = submittedCurrent && selectedOption === question.correctIndex;
+    const isCorrect =
+      submittedCurrent && selectedOption === question.correctIndex;
     const progressPercent =
-      ((currentIndex + 1) / selectedTest.questions.length) * 100;
+      ((currentIndex + 1) / sessionQuestions.length) * 100;
     const hasReported = reportedIds.includes(question.id);
 
     const selectOption = (optIndex: number) => {
@@ -229,7 +271,7 @@ export function MockTestClient() {
     const goNext = () => {
       setReportOpen(false);
       setReportNote("");
-      if (currentIndex + 1 < selectedTest.questions.length) {
+      if (currentIndex + 1 < sessionQuestions.length) {
         setCurrentIndex((i) => i + 1);
         setSubmittedCurrent(false);
       } else {
@@ -259,10 +301,12 @@ export function MockTestClient() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold tabular-nums text-text-primary">
-                Question {currentIndex + 1} of {selectedTest.questions.length}
+                Question {currentIndex + 1} of {sessionQuestions.length}
               </span>
               <Badge variant="neutral">{question.topic}</Badge>
-              <Badge variant="info">AI-generated</Badge>
+              <Badge variant="brand">
+                {question.source === "sheet" ? "Question bank" : "Sample bank"}
+              </Badge>
             </div>
             <span
               className={`text-sm font-semibold tabular-nums ${
@@ -292,7 +336,8 @@ export function MockTestClient() {
                   } else if (isSelected && !isCorrectOption) {
                     borderAndBg = "border-2 border-error bg-error-tint";
                   } else {
-                    borderAndBg = "border-border bg-background text-text-secondary";
+                    borderAndBg =
+                      "border-border bg-background text-text-secondary";
                   }
                 } else if (isSelected) {
                   borderAndBg = "border-2 border-primary bg-primary-tint";
@@ -300,7 +345,7 @@ export function MockTestClient() {
 
                 return (
                   <label
-                    key={opt}
+                    key={`${question.id}-opt-${idx}`}
                     className={`flex min-h-[52px] cursor-pointer items-center gap-3 border px-4 py-3 text-base transition-colors duration-150 ease-out ${borderAndBg} ${
                       submittedCurrent ? "cursor-default" : ""
                     }`}
@@ -334,7 +379,6 @@ export function MockTestClient() {
             </div>
           </fieldset>
 
-          {/* Explanation panel after checking */}
           {submittedCurrent && (
             <div
               className={`mt-6 border border-l-4 p-5 ${
@@ -363,7 +407,6 @@ export function MockTestClient() {
             </div>
           )}
 
-          {/* Action bar */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
             {!submittedCurrent ? (
               <Button
@@ -376,7 +419,7 @@ export function MockTestClient() {
             ) : (
               <Button variant="primary" onClick={goNext}>
                 <span>
-                  {currentIndex + 1 < selectedTest.questions.length
+                  {currentIndex + 1 < sessionQuestions.length
                     ? "Next question"
                     : "View results"}
                 </span>
@@ -399,6 +442,14 @@ export function MockTestClient() {
                   <span>Report an error</span>
                 </button>
               )}
+              <button
+                type="button"
+                onClick={returnToSetup}
+                className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-text-secondary underline underline-offset-4 hover:text-primary"
+              >
+                <ArrowLeftIcon width={14} height={14} />
+                <span>Exit</span>
+              </button>
             </div>
           </div>
 
@@ -415,7 +466,7 @@ export function MockTestClient() {
                 rows={2}
                 value={reportNote}
                 onChange={(e) => setReportNote(e.target.value)}
-                placeholder="For example, ambiguous wording or incorrect unit"
+                placeholder="For example, ambiguous wording or wrong answer key"
                 className="w-full border border-border bg-surface p-3 text-sm text-text-primary focus:border-border-strong"
               />
               <div className="mt-3 flex flex-wrap gap-3">
@@ -430,8 +481,7 @@ export function MockTestClient() {
                 </Button>
               </div>
               <p className="mt-2 text-xs text-text-secondary">
-                Reports are stored only in this browser session while no backend
-                is attached.
+                Reports stay in this browser session.
               </p>
             </div>
           )}
@@ -441,15 +491,15 @@ export function MockTestClient() {
   }
 
   // ---- RESULTS & REVIEW ----
-  const total = selectedTest.questions.length;
-  const correctCount = selectedTest.questions.reduce(
+  const total = sessionQuestions.length;
+  const correctCount = sessionQuestions.reduce(
     (acc, q) => (answers[q.id] === q.correctIndex ? acc + 1 : acc),
     0
   );
-  const percent = Math.round((correctCount / total) * 100);
+  const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
 
   const topicMap = new Map<string, { correct: number; total: number }>();
-  selectedTest.questions.forEach((q) => {
+  sessionQuestions.forEach((q) => {
     const entry = topicMap.get(q.topic) ?? { correct: 0, total: 0 };
     entry.total += 1;
     if (answers[q.id] === q.correctIndex) entry.correct += 1;
@@ -466,10 +516,14 @@ export function MockTestClient() {
     <div className="max-w-[820px] space-y-8">
       <div className="border border-border bg-surface p-6 md:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="brand">{selectedTest.year}</Badge>
-          <Badge variant="info">AI-generated</Badge>
+          <Badge variant="brand">
+            {yearFilter === "All" ? "Mixed years" : yearFilter}
+          </Badge>
+          <Badge variant="neutral">
+            {subjectFilter === "All" ? "All subjects" : subjectFilter}
+          </Badge>
         </div>
-        <h2 className="mt-4">Results: {selectedTest.title}</h2>
+        <h2 className="mt-4">Test results</h2>
         <div className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-5 sm:grid-cols-3">
           <div>
             <p className="overline-label text-text-secondary">Score</p>
@@ -500,11 +554,11 @@ export function MockTestClient() {
           >
             {phase === "review" ? "Hide answer review" : "Review answers"}
           </Button>
-          <Button variant="secondary" onClick={startTest}>
-            Retake
+          <Button variant="secondary" onClick={startRandomSession}>
+            New random test
           </Button>
-          <Button variant="tertiary" onClick={returnToPicker}>
-            Choose another test
+          <Button variant="tertiary" onClick={returnToSetup}>
+            Change filters
           </Button>
         </div>
       </div>
@@ -522,7 +576,7 @@ export function MockTestClient() {
       {phase === "review" && (
         <section className="space-y-4">
           <h2>Answer review</h2>
-          {selectedTest.questions.map((q, idx) => {
+          {sessionQuestions.map((q, idx) => {
             const chosen = answers[q.id];
             const ok = chosen === q.correctIndex;
             return (
@@ -548,8 +602,7 @@ export function MockTestClient() {
                   </strong>
                 </p>
                 <p className="mt-1 text-sm text-success">
-                  Correct answer:{" "}
-                  <strong>{q.options[q.correctIndex]}</strong>
+                  Correct answer: <strong>{q.options[q.correctIndex]}</strong>
                 </p>
                 <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-text-secondary">
                   {q.explanation}

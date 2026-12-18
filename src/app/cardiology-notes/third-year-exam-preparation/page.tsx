@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import {
+  DriveLoadingSkeleton,
+  ExamPrepDriveSection,
+} from "@/components/DriveSections";
 import { ExamPrepView } from "@/components/ExamPrepView";
 import { THIRD_YEAR_EXAM_PREP } from "@/content/notes";
 
@@ -18,6 +23,15 @@ export default function ThirdYearExamPrepPage() {
       notesHref="/cardiology-notes/third-year"
       siblingHref="/cardiology-notes/second-year-exam-preparation"
       siblingLabel="Second Year Exam Preparation"
+      driveSection={
+        <Suspense
+          fallback={
+            <DriveLoadingSkeleton label="Loading Third Year exam papers from Google Drive…" />
+          }
+        >
+          <ExamPrepDriveSection yearSlug="third-year" />
+        </Suspense>
+      }
     />
   );
 }

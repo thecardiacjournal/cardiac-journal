@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Callout } from "@/components/Callout";
+import {
+  DriveLoadingSkeleton,
+  EchoDriveSection,
+} from "@/components/DriveSections";
 import { EchoLibraryClient } from "@/components/EchoLibraryClient";
 
 export const metadata: Metadata = {
@@ -26,11 +31,20 @@ export default function EchoLibraryPage() {
 
       <EchoLibraryClient />
 
-      <Callout type="clinical-note" title="Anonymized educational diagrams" className="mt-12 max-w-[720px]">
-        All visuals in the Echo Library are original vector schematics containing
-        zero patient identifiers. Reference ranges summarize standard adult
-        echocardiography guidelines and should be indexed to body surface area
-        where indicated.
+      <Suspense
+        fallback={
+          <div className="mt-14">
+            <DriveLoadingSkeleton label="Loading Echo loops and images from Google Drive…" />
+          </div>
+        }
+      >
+        <EchoDriveSection />
+      </Suspense>
+
+      <Callout type="clinical-note" title="Anonymized educational media" className="mt-12 max-w-[720px]">
+        Reference diagrams contain zero patient identifiers. When uploading Echo
+        videos or stills to Google Drive, verify all patient identifiers are
+        removed before publishing.
       </Callout>
     </div>
   );

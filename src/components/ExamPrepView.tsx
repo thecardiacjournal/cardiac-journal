@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Accordion } from "@/components/Accordion";
 import { Badge } from "@/components/Badge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -14,6 +15,7 @@ export function ExamPrepView({
   notesHref,
   siblingHref,
   siblingLabel,
+  driveSection,
 }: {
   year: "Second Year" | "Third Year";
   title: string;
@@ -22,6 +24,7 @@ export function ExamPrepView({
   notesHref: string;
   siblingHref: string;
   siblingLabel: string;
+  driveSection?: ReactNode;
 }) {
   return (
     <div className="page-container py-10 md:py-14">
@@ -99,6 +102,14 @@ export function ExamPrepView({
           />
         </div>
       </section>
+
+      {driveSection && (
+        <section className="mt-14 border-t border-border pt-10 max-w-[900px]">
+          <p className="overline-label text-primary">Google Drive archive</p>
+          <h2 className="mt-2 mb-6">Uploaded PYQs &amp; exam papers</h2>
+          {driveSection}
+        </section>
+      )}
 
       <div className="mt-10 max-w-[720px]">
         <Callout type="exam-tip" title="Exam strategy">

@@ -1,0 +1,60 @@
+import { revalidateTag } from "next/cache";
+import { NextResponse } from "next/server";
+
+/**
+ * On-demand cache invalidation endpoint for Google Drive content.
+ * Call after uploading new files to Drive if you want them live immediately
+ * instead of waiting for the automatic background revalidation window.
+ *
+ * Example:
+ *   POST /api/drive/sync
+ *   Header: x-sync-secret: <DRIVE_REVALIDATE_SECRET>
+ *   Optional JSON body: { "folderId": "<specific-folder-id>" }
+ */
+export async function POST(request: Request) {
+  const configuredSecret = process.env.DRIVE_REVALIDATE_SECRET?.trim();
+  const providedSecret =
+    request.headers.get("x-sync-secret")?.trim() ??
+    new URL(request.url).searchParams.get("secret")?.trim();
+
+  if (!configuredSecret) {
+    return NextResponse.json(
+      { ok: false, message: "DRIVE_REVALIDATE_SECRET is not configured." },
+      { status: 503 }
+    );
+  }
+
+  if (providedSecret !== configuredSecret) {
+    return NextResponse.json(
+      { ok: false, message: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
+  let folderId: string | undefined;
+  try {
+    const body = (await request.json()) as { folderId?: string };
+    if (body.folderId && typeof body.folderId === "string") {
+      folderId = body.folderId.trim();
+    }
+  } catch {
+    // Empty body is fine — revalidate all Drive content.
+  }
+
+  const tag = folderId ? `drive-folder-${folderId}` : "drive-content";
+  revalidateTag(tag, "max");
+
+  return NextResponse.json({
+    ok: true,
+    revalidatedTag: tag,
+    timestamp: new Date().toISOString(),
+  });
+}
+
+export function GET() {
+  return NextResponse.json({
+    status: "ready",
+    configured: Boolean(process.env.GOOGLE_DRIVE_API_KEY?.trim()),
+    syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
+  });
+}
