@@ -1,0 +1,453 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  EXAM_PREP_LINKS,
+  NOTES_HIERARCHY,
+  PRIMARY_NAV,
+  SITE,
+} from "@/lib/site";
+import {
+  ChevronDownIcon,
+  CloseIcon,
+  MenuIcon,
+  MinusIcon,
+  PlusIcon,
+} from "./Icons";
+
+type OpenMenu = "notes" | "exams" | null;
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+  const [mobileExamsOpen, setMobileExamsOpen] = useState(false);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const notesMenuId = useId();
+  const examsMenuId = useId();
+  const mobileDrawerId = useId();
+
+  // Reset transient dropdown/drawer state when Activity hides this tree (Next.js cacheComponents).
+  useLayoutEffect(() => {
+    return () => {
+      setOpenMenu(null);
+      setMobileOpen(false);
+    };
+  }, []);
+
+  // Close menus on outside click or Escape.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpenMenu(null);
+        setMobileOpen(false);
+      }
+    }
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenu(null);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, []);
+
+  // Lock body scroll when mobile drawer is open.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  const closeAll = () => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  };
+
+  const isExamPrepRoute =
+    pathname === "/cardiology-notes/second-year-exam-preparation" ||
+    pathname === "/cardiology-notes/third-year-exam-preparation";
+  const isNotesRoute =
+    pathname.startsWith("/cardiology-notes") && !isExamPrepRoute;
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full border-b border-border bg-surface"
+    >
+      <div className="page-container flex h-14 items-center justify-between gap-4 lg:h-[72px]">
+        <Link
+          href="/"
+          onNavigate={closeAll}
+          className="font-serif text-[1.125rem] font-bold leading-none tracking-[-0.01em] text-primary no-underline transition-colors duration-150 ease-out hover:text-primary-hover lg:text-[1.25rem] whitespace-nowrap"
+          aria-current={pathname === "/" || pathname === "/home" ? "page" : undefined}
+        >
+          {SITE.name}
+        </Link>
+
+        {/* Desktop navigation (lg+) */}
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-4 lg:flex xl:gap-6"
+        >
+          <ul className="flex items-center gap-4 xl:gap-6">
+            {/* Cardiology Notes dropdown */}
+            <li className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "notes"}
+                aria-controls={notesMenuId}
+                onClick={() =>
+                  setOpenMenu((prev) => (prev === "notes" ? null : "notes"))
+                }
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                  isNotesRoute
+                    ? "border-primary text-primary"
+                    : "border-transparent text-text-primary hover:text-primary"
+                }`}
+              >
+                <span>Cardiology Notes</span>
+                <ChevronDownIcon
+                  width={16}
+                  height={16}
+                  className={`transition-transform duration-200 ease-out ${
+                    openMenu === "notes" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {openMenu === "notes" && (
+                <div
+                  id={notesMenuId}
+                  className="absolute left-0 top-full z-50 mt-0 w-[560px] border border-border bg-surface p-5"
+                >
+                  <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
+                    <span className="overline-label text-text-secondary">
+                      Study Year Libraries
+                    </span>
+                    <Link
+                      href="/cardiology-notes"
+                      onNavigate={closeAll}
+                      className="text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
+                    >
+                      All Cardiology Notes
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-2 gap-6">
+                    {NOTES_HIERARCHY.map((group) => (
+                      <div key={group.year}>
+                        <Link
+                          href={group.href}
+                          onNavigate={closeAll}
+                          className="mb-2 flex min-h-[44px] items-center border-b border-border font-serif text-base font-bold text-text-primary transition-colors duration-150 ease-out hover:text-primary"
+                        >
+                          {group.year}
+                        </Link>
+                        <ul>
+                          {group.subjects.map((subject) => (
+                            <li key={subject.href}>
+                              <Link
+                                href={subject.href}
+                                onNavigate={closeAll}
+                                aria-current={
+                                  pathname === subject.href ? "page" : undefined
+                                }
+                                className={`flex min-h-[44px] items-center py-2 text-sm leading-snug transition-colors duration-150 ease-out ${
+                                  pathname === subject.href
+                                    ? "bg-primary-tint px-2 font-semibold text-primary"
+                                    : "text-text-primary hover:bg-primary-tint hover:px-2 hover:text-primary"
+                                }`}
+                              >
+                                {subject.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </li>
+
+            {/* Exam Preparation dropdown */}
+            <li className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "exams"}
+                aria-controls={examsMenuId}
+                onClick={() =>
+                  setOpenMenu((prev) => (prev === "exams" ? null : "exams"))
+                }
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                  isExamPrepRoute
+                    ? "border-primary text-primary"
+                    : "border-transparent text-text-primary hover:text-primary"
+                }`}
+              >
+                <span>Exam Preparation</span>
+                <ChevronDownIcon
+                  width={16}
+                  height={16}
+                  className={`transition-transform duration-200 ease-out ${
+                    openMenu === "exams" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {openMenu === "exams" && (
+                <div
+                  id={examsMenuId}
+                  className="absolute left-0 top-full z-50 mt-0 w-[340px] border border-border bg-surface p-3"
+                >
+                  <ul>
+                    {EXAM_PREP_LINKS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onNavigate={closeAll}
+                          aria-current={
+                            pathname === item.href ? "page" : undefined
+                          }
+                          className={`block min-h-[44px] border-b border-border p-3 last:border-b-0 transition-colors duration-150 ease-out ${
+                            pathname === item.href
+                              ? "bg-primary-tint text-primary"
+                              : "hover:bg-primary-tint"
+                          }`}
+                        >
+                          <span className="block text-sm font-semibold text-text-primary">
+                            {item.label}
+                          </span>
+                          <span className="mt-1 block text-xs leading-relaxed text-text-secondary">
+                            {item.description}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+
+            {/* Remaining primary links */}
+            {PRIMARY_NAV.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onNavigate={closeAll}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                      active
+                        ? "border-primary text-primary"
+                        : "border-transparent text-text-primary hover:text-primary"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Mobile / tablet menu trigger */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls={mobileDrawerId}
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="inline-flex h-11 w-11 items-center justify-center border border-border bg-surface text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary lg:hidden"
+        >
+          {mobileOpen ? (
+            <CloseIcon width={22} height={22} />
+          ) : (
+            <MenuIcon width={22} height={22} />
+          )}
+        </button>
+      </div>
+
+      {/* Mobile full-height navigation panel */}
+      {mobileOpen && (
+        <div
+          id={mobileDrawerId}
+          className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto border-t border-border bg-surface lg:hidden"
+        >
+          <nav aria-label="Mobile primary" className="page-container py-4">
+            <ul className="divide-y divide-border border-y border-border">
+              <li>
+                <Link
+                  href="/"
+                  onNavigate={closeAll}
+                  aria-current={
+                    pathname === "/" || pathname === "/home" ? "page" : undefined
+                  }
+                  className={`flex min-h-[48px] items-center px-2 text-base font-semibold ${
+                    pathname === "/" || pathname === "/home"
+                      ? "bg-primary-tint text-primary"
+                      : "text-text-primary"
+                  }`}
+                >
+                  Home
+                </Link>
+              </li>
+
+              {/* Cardiology Notes accordion */}
+              <li>
+                <button
+                  type="button"
+                  aria-expanded={mobileNotesOpen}
+                  onClick={() => setMobileNotesOpen((prev) => !prev)}
+                  className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base font-semibold ${
+                    isNotesRoute ? "text-primary" : "text-text-primary"
+                  }`}
+                >
+                  <span>Cardiology Notes</span>
+                  {mobileNotesOpen ? (
+                    <MinusIcon width={18} height={18} />
+                  ) : (
+                    <PlusIcon width={18} height={18} />
+                  )}
+                </button>
+                {mobileNotesOpen && (
+                  <div className="border-t border-border bg-background px-4 py-3">
+                    <Link
+                      href="/cardiology-notes"
+                      onNavigate={closeAll}
+                      className="mb-3 flex min-h-[44px] items-center text-sm font-semibold text-primary underline underline-offset-4"
+                    >
+                      All Cardiology Notes
+                    </Link>
+                    {NOTES_HIERARCHY.map((group) => (
+                      <div key={group.year} className="mb-4 last:mb-0">
+                        <Link
+                          href={group.href}
+                          onNavigate={closeAll}
+                          className="flex min-h-[44px] items-center font-serif text-sm font-bold text-text-primary"
+                        >
+                          {group.year}
+                        </Link>
+                        <ul className="border-l-2 border-border pl-3">
+                          {group.subjects.map((subject) => (
+                            <li key={subject.href}>
+                              <Link
+                                href={subject.href}
+                                onNavigate={closeAll}
+                                aria-current={
+                                  pathname === subject.href ? "page" : undefined
+                                }
+                                className={`flex min-h-[44px] items-center text-sm ${
+                                  pathname === subject.href
+                                    ? "font-semibold text-primary"
+                                    : "text-text-secondary"
+                                }`}
+                              >
+                                {subject.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </li>
+
+              {/* Exam Preparation accordion */}
+              <li>
+                <button
+                  type="button"
+                  aria-expanded={mobileExamsOpen}
+                  onClick={() => setMobileExamsOpen((prev) => !prev)}
+                  className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base font-semibold ${
+                    isExamPrepRoute ? "text-primary" : "text-text-primary"
+                  }`}
+                >
+                  <span>Exam Preparation</span>
+                  {mobileExamsOpen ? (
+                    <MinusIcon width={18} height={18} />
+                  ) : (
+                    <PlusIcon width={18} height={18} />
+                  )}
+                </button>
+                {mobileExamsOpen && (
+                  <ul className="border-t border-border bg-background px-4 py-2">
+                    {EXAM_PREP_LINKS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onNavigate={closeAll}
+                          aria-current={
+                            pathname === item.href ? "page" : undefined
+                          }
+                          className={`flex min-h-[44px] items-center text-sm ${
+                            pathname === item.href
+                              ? "font-semibold text-primary"
+                              : "text-text-secondary"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+
+              {PRIMARY_NAV.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onNavigate={closeAll}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-[48px] items-center px-2 text-base font-semibold ${
+                        active
+                          ? "bg-primary-tint text-primary"
+                          : "text-text-primary"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p className="mt-6 text-xs leading-relaxed text-text-secondary">
+              {SITE.disclaimerShort}
+            </p>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
