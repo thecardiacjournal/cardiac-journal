@@ -710,10 +710,16 @@ export function CardiacCycle3D() {
     let slAngleCur = 0;
     let lastTime = performance.now();
     let rafId = 0;
+    let inView = true;
+    let pageVisible = !document.hidden;
     const projVec = new THREE.Vector3();
 
     const animate = (now: number) => {
       rafId = window.requestAnimationFrame(animate);
+      if (!inView || !pageVisible) {
+        lastTime = now;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -869,10 +875,30 @@ export function CardiacCycle3D() {
       }
     };
 
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      lastTime = performance.now();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((e) => e.isIntersecting);
+              if (inView) lastTime = performance.now();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(container);
+
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       themeObserver.disconnect();
       resizeObserver.disconnect();
       controls.dispose();

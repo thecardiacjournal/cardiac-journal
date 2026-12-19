@@ -57,6 +57,7 @@ function gaussian(x: number, mu: number, sigma: number, amp: number): number {
 
 // Irregular beat pattern for AFib (phase lengths in seconds)
 const AFIB_INTERVALS = [0.46, 0.72, 0.39, 0.64, 0.51, 0.78, 0.43, 0.59];
+const AFIB_TOTAL_LEN = AFIB_INTERVALS.reduce((a, b) => a + b, 0);
 
 function sampleWaveforms(
   rhythm: RhythmId,
@@ -103,8 +104,7 @@ function sampleWaveforms(
   }
 
   // AFib: irregularly irregular R-R intervals + chaotic fibrillatory baseline
-  const totalLen = AFIB_INTERVALS.reduce((a, b) => a + b, 0);
-  let rem = timeSec % totalLen;
+  let rem = timeSec % AFIB_TOTAL_LEN;
   let curLen = AFIB_INTERVALS[0];
   for (const seg of AFIB_INTERVALS) {
     if (rem < seg) {
@@ -194,13 +194,6 @@ export function HeroMonitor() {
     if (!ctx) return;
 
     const paletteRef = { current: getMonitorPalette(document.documentElement.dataset.theme) };
-    const observer = new MutationObserver(() => {
-      paletteRef.current = getMonitorPalette(document.documentElement.dataset.theme);
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
 
     const WINDOW_SEC = 3.2; // 3.2 s sweep across monitor screen
     let width = 0;
@@ -212,6 +205,66 @@ export function HeroMonitor() {
     let simTime = 0;
     let lastNow = performance.now();
     let rafId = 0;
+    let inView = true;
+    let pageVisible = !document.hidden;
+
+    // Offscreen grid cache (drawn once per resize/theme change instead of 60x/sec)
+    const gridCanvas = document.createElement("canvas");
+    const gridCtx = gridCanvas.getContext("2d");
+
+    const buildGridCache = () => {
+      if (!gridCtx || width === 0 || height === 0) return;
+      const pal = paletteRef.current;
+      gridCanvas.width = Math.round(width * dpr);
+      gridCanvas.height = Math.round(height * dpr);
+      gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      gridCtx.fillStyle = pal.bg;
+      gridCtx.fillRect(0, 0, width, height);
+
+      const minor = 12;
+      const major = minor * 5;
+
+      gridCtx.lineWidth = 1;
+      gridCtx.strokeStyle = pal.minor;
+      gridCtx.beginPath();
+      for (let x = 0; x < width; x += minor) {
+        gridCtx.moveTo(x + 0.5, 0);
+        gridCtx.lineTo(x + 0.5, height);
+      }
+      for (let y = 0; y < height; y += minor) {
+        gridCtx.moveTo(0, y + 0.5);
+        gridCtx.lineTo(width, y + 0.5);
+      }
+      gridCtx.stroke();
+
+      gridCtx.strokeStyle = pal.major;
+      gridCtx.beginPath();
+      for (let x = 0; x < width; x += major) {
+        gridCtx.moveTo(x + 0.5, 0);
+        gridCtx.lineTo(x + 0.5, height);
+      }
+      for (let y = 0; y < height; y += major) {
+        gridCtx.moveTo(0, y + 0.5);
+        gridCtx.lineTo(width, y + 0.5);
+      }
+      gridCtx.stroke();
+
+      gridCtx.font = "600 10px Inter, system-ui, sans-serif";
+      gridCtx.fillStyle = pal.label;
+      gridCtx.fillText("II", 10, 18);
+      gridCtx.fillStyle = pal.pleth;
+      gridCtx.fillText("PLETH", 10, Math.round(height * 0.72));
+    };
+
+    const observer = new MutationObserver(() => {
+      paletteRef.current = getMonitorPalette(document.documentElement.dataset.theme);
+      buildGridCache();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     const initSize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -227,7 +280,6 @@ export function HeroMonitor() {
 
       ecgBuf = new Float32Array(width);
       plethBuf = new Float32Array(width);
-      // Pre-fill monitor so it opens looking alive immediately
       for (let x = 0; x < width; x++) {
         const t = (x / width) * WINDOW_SEC;
         const sample = sampleWaveforms(rhythmRef.current, t);
@@ -236,50 +288,15 @@ export function HeroMonitor() {
       }
       headX = Math.floor(width * 0.72);
       simTime = (headX / width) * WINDOW_SEC;
+      buildGridCache();
     };
 
     initSize();
     const ro = new ResizeObserver(initSize);
     ro.observe(canvas);
 
-    const drawGrid = (pal: ReturnType<typeof getMonitorPalette>) => {
-      ctx.fillStyle = pal.bg;
-      ctx.fillRect(0, 0, width, height);
-
-      const minor = 12;
-      const major = minor * 5;
-
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = pal.minor;
-      ctx.beginPath();
-      for (let x = 0; x < width; x += minor) {
-        ctx.moveTo(x + 0.5, 0);
-        ctx.lineTo(x + 0.5, height);
-      }
-      for (let y = 0; y < height; y += minor) {
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(width, y + 0.5);
-      }
-      ctx.stroke();
-
-      ctx.strokeStyle = pal.major;
-      ctx.beginPath();
-      for (let x = 0; x < width; x += major) {
-        ctx.moveTo(x + 0.5, 0);
-        ctx.lineTo(x + 0.5, height);
-      }
-      for (let y = 0; y < height; y += major) {
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(width, y + 0.5);
-      }
-      ctx.stroke();
-
-      // Subtle channel labels inside screen
-      ctx.font = "600 10px Inter, system-ui, sans-serif";
-      ctx.fillStyle = pal.label;
-      ctx.fillText("II", 10, 18);
-      ctx.fillStyle = pal.pleth;
-      ctx.fillText("PLETH", 10, Math.round(height * 0.72));
+    const drawGrid = () => {
+      ctx.drawImage(gridCanvas, 0, 0, width, height);
     };
 
     const drawTrace = (
@@ -324,6 +341,10 @@ export function HeroMonitor() {
 
     const renderFrame = (now: number) => {
       rafId = window.requestAnimationFrame(renderFrame);
+      if (!inView || !pageVisible) {
+        lastNow = now;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
       if (width === 0 || height === 0) return;
@@ -350,7 +371,7 @@ export function HeroMonitor() {
       }
 
       const pal = paletteRef.current;
-      drawGrid(pal);
+      drawGrid();
 
       const ecgBaseY = height * 0.44;
       const ecgAmp = height * 0.28;
@@ -384,11 +405,31 @@ export function HeroMonitor() {
       ctx.fill();
     };
 
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      lastNow = performance.now();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((e) => e.isIntersecting);
+              if (inView) lastNow = performance.now();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(canvas);
+
     rafId = window.requestAnimationFrame(renderFrame);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();
     };
   }, []);
