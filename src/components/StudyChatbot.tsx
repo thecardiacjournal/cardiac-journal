@@ -31,27 +31,40 @@ interface ChatMessage {
   text: string;
   mood?: InayaMood;
   sources?: ChatSource[];
+  hideAvatar?: boolean;
+  time: string;
 }
 
-const STARTER_PROMPTS = [
-  "RBBB vs LBBB",
+const DEFAULT_QUICK_REPLIES = [
+  "Hi 👋",
   "LVH criteria",
-  "Coronary territories",
-  "Echo views",
-  "Tell me a joke",
+  "RBBB vs LBBB",
   "Normal intervals",
+  "Echo views",
 ];
+
+function nowTime(): string {
+  try {
+    return new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   mood: "happy",
-  text: "Hiii! I'm **Inaya AI** — your sweet, calm, and slightly sassy cardiology study mentor. Ask about any of our **39 ECG patterns**, normal intervals, Echo views, pharmacology, ACLS, or just say hi!",
+  text: "Hey! Need help with ECG, Echo, or exam prep? 😊",
+  time: "",
 };
 
-/** Safe lightweight inline markdown renderer (**bold** and *italic* only — no HTML injection). */
+/** Safe inline formatting (**bold**, *italic*, `code` — zero HTML injection). */
 function renderFormattedLine(line: string, lineKey: string): ReactNode[] {
-  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     const key = `${lineKey}-${idx}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
@@ -68,13 +81,23 @@ function renderFormattedLine(line: string, lineKey: string): ReactNode[] {
         </em>
       );
     }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={key}
+          className="rounded bg-surface px-1 py-0.5 font-mono text-[11.5px] text-primary"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
     return <span key={key}>{part}</span>;
   });
 }
 
 function RichMessageText({ text, isUser }: { text: string; isUser: boolean }) {
   if (isUser) {
-    return <p className="whitespace-pre-line">{text}</p>;
+    return <p className="whitespace-pre-line leading-relaxed">{text}</p>;
   }
   const lines = text.split("\n");
   return (
@@ -98,13 +121,22 @@ export function StudyChatbot() {
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [quickReplies, setQuickReplies] = useState<string[]>(DEFAULT_QUICK_REPLIES);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const seqRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
 
-  // Close floating panel when Activity hides a route.
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
   useLayoutEffect(() => {
-    return () => setOpen(false);
+    return () => {
+      clearTimers();
+      setOpen(false);
+    };
   }, []);
 
   useEffect(() => {
@@ -128,15 +160,18 @@ export function StudyChatbot() {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
+    clearTimers();
     seqRef.current += 1;
     const userMsg: ChatMessage = {
       id: `u-${seqRef.current}`,
       role: "user",
       text: trimmed,
+      time: nowTime(),
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
+    setQuickReplies([]);
     setLoading(true);
 
     try {
@@ -148,25 +183,50 @@ export function StudyChatbot() {
 
       const data = (await res.json()) as {
         answer?: string;
+        messages?: string[];
         error?: string;
         mood?: InayaMood;
+        quickReplies?: string[];
         sources?: ChatSource[];
       };
 
-      seqRef.current += 1;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${seqRef.current}`,
-          role: "assistant",
-          mood: data.mood ?? "happy",
-          text:
-            data.answer ??
-            data.error ??
-            "Oops, something glitched! Browse Cardiology Notes or ECG Lab while I catch my breath.",
-          sources: data.sources ?? [],
-        },
-      ]);
+      const bubbles =
+        Array.isArray(data.messages) && data.messages.length > 0
+          ? data.messages
+          : [
+              data.answer ??
+                data.error ??
+                "Oops, try asking that again in a second! 😅",
+            ];
+      const mood: InayaMood = data.mood ?? "happy";
+      const sources = data.sources ?? [];
+      const nextReplies = data.quickReplies ?? [];
+
+      // Deliver Telegram-style short consecutive bubbles smoothly
+      bubbles.forEach((bubbleText, idx) => {
+        const isLast = idx === bubbles.length - 1;
+        const delay = idx === 0 ? 180 : idx * 360 + 180;
+        const timerId = window.setTimeout(() => {
+          seqRef.current += 1;
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${seqRef.current}`,
+              role: "assistant",
+              text: bubbleText,
+              mood,
+              hideAvatar: idx > 0,
+              sources: isLast ? sources : [],
+              time: isLast ? nowTime() : "",
+            },
+          ]);
+          if (isLast) {
+            setLoading(false);
+            setQuickReplies(nextReplies);
+          }
+        }, delay);
+        timersRef.current.push(timerId);
+      });
     } catch {
       seqRef.current += 1;
       setMessages((prev) => [
@@ -174,10 +234,11 @@ export function StudyChatbot() {
         {
           id: `e-${seqRef.current}`,
           role: "assistant",
-          text: "Connection error while searching study resources. Please try again.",
+          mood: "angry",
+          text: "Connection dropped — try again in a second! 😤",
+          time: nowTime(),
         },
       ]);
-    } finally {
       setLoading(false);
     }
   };
@@ -190,7 +251,7 @@ export function StudyChatbot() {
   const handleCopy = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(
-        text.replace(/\*\*/g, "").replace(/\*/g, "")
+        text.replace(/\*\*/g, "").replace(/\*/g, "").replace(/`/g, "")
       );
       setCopiedId(id);
       window.setTimeout(
@@ -198,12 +259,15 @@ export function StudyChatbot() {
         1500
       );
     } catch {
-      // Ignore clipboard failures in restricted contexts
+      // Ignore clipboard failures
     }
   };
 
   const handleClear = () => {
+    clearTimers();
+    setLoading(false);
     setMessages([INITIAL_MESSAGE]);
+    setQuickReplies(DEFAULT_QUICK_REPLIES);
     setCopiedId(null);
   };
 
@@ -216,33 +280,25 @@ export function StudyChatbot() {
       {open && (
         <section
           role="dialog"
-          aria-label="Inaya AI Study Assistant"
-          className="chat-slide-up mb-3 flex h-[min(78dvh,560px)] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden border border-border bg-surface shadow-xl"
+          aria-label="Inaya AI"
+          className="chat-slide-up mb-3 flex h-[min(78dvh,560px)] w-[calc(100vw-1.5rem)] max-w-[390px] flex-col overflow-hidden border border-border bg-surface shadow-xl"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-3.5 py-2.5 sm:px-4 sm:py-3">
+          {/* Clean, classy Telegram-style Header */}
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-3.5 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <CardioAvatar size={40} mood={latestMood} pulse={loading} />
+              <div className="relative shrink-0">
+                <CardioAvatar size={40} mood={latestMood} pulse={loading} />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-success"
+                />
+              </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <p className="truncate font-serif text-sm font-bold text-text-primary">
-                    Inaya AI
-                  </p>
-                  <span
-                    aria-hidden="true"
-                    className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-success"
-                  />
-                </div>
+                <p className="truncate font-serif text-sm font-bold text-text-primary">
+                  Inaya AI
+                </p>
                 <p className="truncate text-[11px] text-text-secondary">
-                  {loading
-                    ? "Thinking sweetly…"
-                    : latestMood === "angry"
-                      ? "HEY! Off-topic alert!!"
-                      : latestMood === "excited"
-                        ? "Super happy you're studying!"
-                        : latestMood === "sassy"
-                          ? "Slightly judging you · Study mode"
-                          : "Sweet, sharp & calm study mentor"}
+                  {loading ? "typing…" : "Cardiology Tutor · Online"}
                 </p>
               </div>
             </div>
@@ -252,7 +308,7 @@ export function StudyChatbot() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="inline-flex h-9 items-center border border-border bg-surface px-2 text-[11px] font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                  className="inline-flex h-8 items-center border border-border bg-surface px-2 text-[11px] font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
                 >
                   Clear
                 </button>
@@ -261,98 +317,100 @@ export function StudyChatbot() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close Inaya AI"
-                className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text-primary transition-colors hover:border-primary hover:text-primary"
+                className="inline-flex h-8 w-8 items-center justify-center border border-border bg-surface text-text-primary transition-colors hover:border-primary hover:text-primary"
               >
-                <CloseIcon width={16} height={16} />
+                <CloseIcon width={15} height={15} />
               </button>
             </div>
           </div>
 
-          {/* Message area */}
+          {/* Continuous message thread */}
           <div
             aria-live="polite"
-            className="flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3.5 sm:p-4"
+            className="flex-1 space-y-2 overflow-y-auto overscroll-contain p-3.5"
           >
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               return (
                 <div
                   key={msg.id}
-                  className={`flex items-start gap-2 ${isUser ? "justify-end" : "justify-start"}`}
+                  className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"}`}
                 >
-                  {!isUser && (
-                    <CardioAvatar
-                      size={30}
-                      mood={msg.mood ?? "happy"}
-                      className="mt-0.5"
-                    />
-                  )}
+                  {!isUser &&
+                    (msg.hideAvatar ? (
+                      <span className="w-[28px] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <CardioAvatar size={28} mood={msg.mood ?? "happy"} />
+                    ))}
 
                   <div
-                    className={`min-w-0 max-w-[85%] border p-3 text-[13px] sm:text-sm ${
+                    className={`min-w-0 max-w-[82%] border px-3 py-2 text-[13px] ${
                       isUser
                         ? "border-primary-bg bg-primary-bg text-text-on-primary"
                         : msg.mood === "angry"
-                          ? "border-error bg-error-tint text-text-primary"
+                          ? "border-error/70 bg-error-tint text-text-primary"
                           : "border-border bg-background text-text-primary"
                     }`}
                   >
                     <RichMessageText text={msg.text} isUser={isUser} />
 
                     {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-2.5 border-t border-border pt-2">
-                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
-                          Jump to resource
-                        </p>
-                        <ul className="space-y-1">
-                          {msg.sources.map((src) => (
-                            <li key={`${src.href}-${src.title}`}>
-                              {src.external ? (
+                      <div className="mt-2 border-t border-border/80 pt-1.5">
+                        <ul className="flex flex-wrap gap-1.5">
+                          {msg.sources.map((src) =>
+                            src.external ? (
+                              <li key={`${src.href}-${src.title}`}>
                                 <a
                                   href={src.href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="prose-link inline-flex items-center gap-1 text-xs font-semibold"
+                                  className="inline-flex items-center gap-1 border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary hover:border-primary"
                                 >
-                                  <span>
-                                    {src.title} ({src.category})
-                                  </span>
-                                  <ArrowUpRightIcon width={12} height={12} />
+                                  <span>{src.title}</span>
+                                  <ArrowUpRightIcon width={11} height={11} />
                                 </a>
-                              ) : (
+                              </li>
+                            ) : (
+                              <li key={`${src.href}-${src.title}`}>
                                 <Link
                                   href={src.href}
                                   onNavigate={() => setOpen(false)}
-                                  className="prose-link inline-block text-xs font-semibold"
+                                  className="inline-flex items-center border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary hover:border-primary"
                                 >
-                                  {src.title} ·{" "}
-                                  <span className="font-normal text-text-secondary">
-                                    {src.category}
-                                  </span>
+                                  {src.title}
                                 </Link>
-                              )}
-                            </li>
-                          ))}
+                              </li>
+                            )
+                          )}
                         </ul>
                       </div>
                     )}
 
-                    {!isUser && msg.id !== "welcome" && (
-                      <div className="mt-2 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => void handleCopy(msg.id, msg.text)}
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.05em] text-text-secondary transition-colors hover:text-primary"
-                        >
-                          {copiedId === msg.id ? (
-                            <>
-                              <CheckSquareIcon width={11} height={11} />
-                              <span>Copied</span>
-                            </>
-                          ) : (
-                            <span>Copy</span>
-                          )}
-                        </button>
+                    {(msg.time || (!isUser && msg.id !== "welcome" && msg.text.length > 70)) && (
+                      <div
+                        className={`mt-1 flex items-center gap-2 text-[10px] ${
+                          isUser ? "justify-end text-text-on-primary/75" : "justify-between text-text-secondary"
+                        }`}
+                      >
+                        {!isUser && msg.id !== "welcome" && msg.text.length > 70 ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleCopy(msg.id, msg.text)}
+                            className="inline-flex items-center gap-1 font-medium hover:text-primary"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <CheckSquareIcon width={10} height={10} />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <span>Copy</span>
+                            )}
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        {msg.time && <span className="tabular-nums">{msg.time}</span>}
                       </div>
                     )}
                   </div>
@@ -361,8 +419,8 @@ export function StudyChatbot() {
             })}
 
             {loading && (
-              <div className="flex items-center gap-2" role="status">
-                <CardioAvatar size={30} mood="thinking" pulse />
+              <div className="flex items-end gap-2" role="status">
+                <CardioAvatar size={28} mood="thinking" pulse />
                 <div className="flex items-center gap-1 border border-border bg-background px-3 py-2.5">
                   <span className="assistant-dot h-1.5 w-1.5 rounded-full bg-primary" />
                   <span
@@ -373,27 +431,7 @@ export function StudyChatbot() {
                     className="assistant-dot h-1.5 w-1.5 rounded-full bg-primary"
                     style={{ animationDelay: "0.3s" }}
                   />
-                  <span className="sr-only">Searching study library…</span>
-                </div>
-              </div>
-            )}
-
-            {messages.length === 1 && !loading && (
-              <div className="pl-9 pt-1">
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
-                  Quick questions
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {STARTER_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => void sendMessage(prompt)}
-                      className="min-h-[34px] border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary active:scale-[0.98]"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
+                  <span className="sr-only">Inaya AI is typing…</span>
                 </div>
               </div>
             )}
@@ -401,13 +439,29 @@ export function StudyChatbot() {
             <div ref={endRef} />
           </div>
 
+          {/* Inline quick-reply chips (Telegram bot style) */}
+          {!loading && quickReplies.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 border-t border-border bg-background/70 px-3 py-2">
+              {quickReplies.map((reply) => (
+                <button
+                  key={reply}
+                  type="button"
+                  onClick={() => void sendMessage(reply)}
+                  className="min-h-[30px] border border-border bg-surface px-2.5 text-[11px] font-medium text-text-primary transition-colors hover:border-primary hover:text-primary active:scale-[0.98]"
+                >
+                  {reply}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Composer */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-border bg-surface p-2.5 sm:p-3"
+            className="flex items-center gap-2 border-t border-border bg-surface p-2.5"
           >
             <label htmlFor={inputId} className="sr-only">
-              Ask Inaya AI a cardiology study question
+              Message Inaya AI
             </label>
             <input
               ref={inputRef}
@@ -415,39 +469,39 @@ export function StudyChatbot() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Say hi or ask anything in cardiology…"
+              placeholder="Message Inaya AI…"
               maxLength={400}
-              className="h-11 min-w-0 flex-1 border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-border-strong"
+              className="h-10 min-w-0 flex-1 border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-border-strong"
             />
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              aria-label="Send question"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-primary-bg bg-primary-bg text-text-on-primary transition-colors duration-150 ease-out hover:border-primary-bg-hover hover:bg-primary-bg-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-text-secondary"
+              aria-label="Send message"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-2 border-primary-bg bg-primary-bg text-text-on-primary transition-colors hover:bg-primary-bg-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-text-secondary"
             >
-              <SendIcon width={17} height={17} />
+              <SendIcon width={16} height={16} />
             </button>
           </form>
         </section>
       )}
 
-      {/* Launcher button */}
+      {/* Floating launcher button */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={open ? "Close Inaya AI" : "Ask Inaya AI"}
-        className="group inline-flex h-12 items-center gap-2 border-2 border-primary-bg bg-primary-bg pl-1.5 pr-3.5 text-sm font-semibold text-text-on-primary transition-transform duration-150 ease-out hover:bg-primary-bg-hover active:scale-[0.97] sm:h-13 sm:pl-2 sm:pr-4"
+        aria-label={open ? "Close Inaya AI" : "Chat with Inaya AI"}
+        className="group inline-flex h-12 items-center gap-2 border-2 border-primary-bg bg-primary-bg pl-1.5 pr-3.5 text-sm font-semibold text-text-on-primary transition-transform duration-150 ease-out hover:bg-primary-bg-hover active:scale-[0.97]"
       >
         {open ? (
-          <span className="inline-flex h-9 w-9 items-center justify-center">
+          <span className="inline-flex h-8 w-8 items-center justify-center">
             <CloseIcon width={18} height={18} />
           </span>
         ) : (
-          <CardioAvatar size={36} mood={latestMood} pulse />
+          <CardioAvatar size={34} mood="happy" />
         )}
         <span className="whitespace-nowrap">
-          {open ? "Close" : "Ask Inaya AI"}
+          {open ? "Close" : "Inaya AI"}
         </span>
       </button>
     </div>
