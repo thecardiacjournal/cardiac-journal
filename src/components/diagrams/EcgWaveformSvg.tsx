@@ -97,10 +97,14 @@ export function EcgWaveformSvg({
   waveformId,
   title,
   compact = false,
+  animated = false,
+  animationDuration,
 }: {
   waveformId: EcgWaveformId;
   title: string;
   compact?: boolean;
+  animated?: boolean;
+  animationDuration?: string;
 }) {
   const path = buildPath(waveformId);
 
@@ -169,6 +173,8 @@ export function EcgWaveformSvg({
         strokeWidth={compact ? 2.4 : 2.2}
         strokeLinejoin="miter"
         strokeLinecap="square"
+        className={animated ? "ecg-trace-animated" : undefined}
+        style={animated && animationDuration ? { animationDuration } : undefined}
       />
 
       {!compact && (

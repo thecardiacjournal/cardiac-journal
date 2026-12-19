@@ -4,8 +4,10 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ButtonLink } from "@/components/Button";
 import { SectionCard } from "@/components/Card";
 import { Callout } from "@/components/Callout";
-import { EcgWaveformSvg } from "@/components/diagrams/EcgWaveformSvg";
+import { CardiologyToolsStrip } from "@/components/CardiologyToolsStrip";
+import { HeroMonitor } from "@/components/HeroMonitor";
 import { ArrowRightIcon } from "@/components/Icons";
+import { Reveal } from "@/components/Reveal";
 import { LATEST_UPDATES } from "@/content/updates";
 import { SITE } from "@/lib/site";
 
@@ -97,22 +99,7 @@ export function HomeView() {
             </div>
 
             <div className="lg:col-span-5">
-              <figure className="border border-border bg-background p-4">
-                <EcgWaveformSvg
-                  waveformId="nsr"
-                  title="Normal sinus rhythm baseline reference"
-                  compact
-                />
-                <figcaption className="mt-3 flex items-center justify-between gap-2 text-xs text-text-secondary">
-                  <span>Baseline reference: Normal sinus rhythm (72 beats/min)</span>
-                  <Link
-                    href="/ecg-library"
-                    className="prose-link whitespace-nowrap font-semibold"
-                  >
-                    Open ECG Library
-                  </Link>
-                </figcaption>
-              </figure>
+              <HeroMonitor />
             </div>
           </div>
         </div>
@@ -121,51 +108,61 @@ export function HomeView() {
       {/* Primary hub navigation grid */}
       <section className="section-spacing border-b border-border">
         <div className="page-container">
-          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="overline-label text-primary">Explore the journal</p>
-              <h2 className="mt-2">Learning, organized by study path</h2>
+          <Reveal>
+            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="overline-label text-primary">Explore the journal</p>
+                <h2 className="mt-2">Learning, organized by study path</h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-text-secondary">
+                Choose your year, subject, or diagnostic library below. Every
+                section follows the same structured academic layout.
+              </p>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-text-secondary">
-              Choose your year, subject, or diagnostic library below. Every
-              section follows the same structured academic layout.
-            </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {HUB_SECTIONS.map((item) => (
-              <SectionCard
-                key={item.href}
-                href={item.href}
-                overline={item.overline}
-                title={item.title}
-                description={item.description}
-                ctaLabel={item.ctaLabel}
-              />
+            {HUB_SECTIONS.map((item, idx) => (
+              <Reveal key={item.href} delayMs={idx * 60} className="h-full">
+                <SectionCard
+                  href={item.href}
+                  overline={item.overline}
+                  title={item.title}
+                  description={item.description}
+                  ctaLabel={item.ctaLabel}
+                />
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Latest Updates (adapted from olddesign/code.md) */}
+      {/* Interactive bedside tools & clinical references */}
+      <Reveal>
+        <CardiologyToolsStrip />
+      </Reveal>
+
+      {/* Latest Updates */}
       <section className="section-spacing border-b border-border bg-surface">
         <div className="page-container">
-          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="overline-label text-primary">What is current</p>
-              <h2 className="mt-2">Latest updates</h2>
+          <Reveal>
+            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="overline-label text-primary">What is current</p>
+                <h2 className="mt-2">Latest updates</h2>
+              </div>
+              <p className="text-sm text-text-secondary">
+                New resources and library additions across The Cardiac Journal.
+              </p>
             </div>
-            <p className="text-sm text-text-secondary">
-              New resources and library additions across The Cardiac Journal.
-            </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {LATEST_UPDATES.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col justify-between border border-border border-t-2 border-t-primary bg-background p-6"
-              >
+            {LATEST_UPDATES.map((item, idx) => (
+              <Reveal key={item.id} delayMs={idx * 70} className="h-full">
+                <article
+                  className="interactive-card flex h-full flex-col justify-between border border-border border-t-2 border-t-primary bg-background p-6"
+                >
                 <div>
                   <div className="mb-4 flex items-center justify-between gap-2">
                     <span className="overline-label text-text-secondary">
@@ -199,6 +196,7 @@ export function HomeView() {
                   </Link>
                 </div>
               </article>
+              </Reveal>
             ))}
           </div>
         </div>

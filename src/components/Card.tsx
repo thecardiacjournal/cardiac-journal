@@ -20,7 +20,7 @@ export function SectionCard({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col justify-between border border-border bg-surface p-6 no-underline transition-colors duration-150 ease-out hover:border-primary"
+      className="interactive-card group flex h-full flex-col justify-between border border-border bg-surface p-6 no-underline"
     >
       <div>
         <div className="mb-4 flex items-center justify-between gap-2">

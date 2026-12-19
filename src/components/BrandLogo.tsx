@@ -25,9 +25,9 @@ export function BrandLogo({
         height="80"
         role="img"
         aria-label="The Cardiac Journal Logo"
-        className={`shrink-0 ${className}`}
+        className={`heartbeat-hover shrink-0 ${className}`}
       >
-        <g transform="translate(4, 2)">
+        <g transform="translate(4, 2)" className="brand-heart-mark">
           <path
             d="M 40 65 C 40 65, 11 47, 11 29 C 11 19, 19 12, 28.5 12 C 34 12, 37.8 14.8, 40 18.8 C 42.2 14.8, 46 12, 51.5 12 C 61 12, 69 19, 69 29 C 69 47, 40 65, 40 65 Z"
             fill="none"
@@ -57,9 +57,9 @@ export function BrandLogo({
       height="88"
       role="img"
       aria-label="The Cardiac Journal Logo"
-      className={`shrink-0 ${className}`}
+      className={`heartbeat-hover shrink-0 ${className}`}
     >
-      <g transform="translate(6, 4)">
+      <g transform="translate(6, 4)" className="brand-heart-mark">
         <path
           d="M 40 65 C 40 65, 11 47, 11 29 C 11 19, 19 12, 28.5 12 C 34 12, 37.8 14.8, 40 18.8 C 42.2 14.8, 46 12, 51.5 12 C 61 12, 69 19, 69 29 C 69 47, 40 65, 40 65 Z"
           fill="none"

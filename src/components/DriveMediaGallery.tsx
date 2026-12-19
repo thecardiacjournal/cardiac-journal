@@ -224,7 +224,7 @@ function CaseAnswerPanel({
       {isRevealed && (
         <div
           id={panelId}
-          className="border border-border border-l-4 border-l-primary bg-background p-4 text-sm leading-relaxed"
+          className="answer-panel-reveal border border-border border-l-4 border-l-primary bg-background p-4 text-sm leading-relaxed"
         >
           {isLoading ? (
             <p className="text-[13px] text-text-secondary">Fetching answer…</p>

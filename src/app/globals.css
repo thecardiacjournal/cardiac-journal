@@ -460,8 +460,161 @@
   }
 }
 
+/* Smooth clinical micro-interactions & animations */
+@keyframes ecg-sweep {
+  0% {
+    stroke-dashoffset: 1800;
+  }
+  70% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ecg-beam {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(400%);
+    opacity: 0;
+  }
+}
+
+@keyframes heartbeat-lubdub {
+  0%, 100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.07);
+  }
+  24% {
+    transform: scale(1);
+  }
+  34% {
+    transform: scale(1.045);
+  }
+  48% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-live {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ecg-trace-animated {
+  stroke-dasharray: 1800;
+  stroke-dashoffset: 0;
+  animation: ecg-sweep 3.2s linear infinite;
+}
+
+.ecg-monitor-beam {
+  animation: ecg-beam 3.2s linear infinite;
+}
+
+.heartbeat-pulse {
+  transform-origin: center;
+  animation: heartbeat-lubdub 1.6s ease-in-out infinite;
+}
+
+.heartbeat-hover:hover .brand-heart-mark {
+  transform-origin: 40px 38px;
+  animation: heartbeat-lubdub 1.1s ease-in-out;
+}
+
+.live-dot {
+  animation: pulse-live 1.4s ease-in-out infinite;
+}
+
+.answer-panel-reveal {
+  animation: panel-reveal 220ms ease-out both;
+}
+
+/* Scroll-triggered editorial reveal */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-item[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle interactive card lift & top accent rule */
+.interactive-card {
+  position: relative;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 24px -16px rgba(163, 15, 45, 0.28);
+}
+
+:root[data-theme="dark"] .interactive-card:hover,
+:root[data-theme="crimson"] .interactive-card:hover {
+  box-shadow: 0 10px 28px -14px rgba(225, 29, 72, 0.38);
+}
+
 /* Reduced motion compliance (DESIGN-v2.md Section 11) */
 @media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ecg-trace-animated {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .ecg-monitor-beam,
+  .heartbeat-pulse,
+  .live-dot,
+  .answer-panel-reveal {
+    animation: none !important;
+  }
+
+  .interactive-card:hover {
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {
