@@ -55,8 +55,8 @@ function buildIndex(): SearchEntry[] {
       title: "Animation Lab",
       category: "Visual Learning",
       href: "/animation-lab",
-      snippet: "Cardiology animations and teaching videos — coming soon.",
-      searchText: "animation video lecture learning lab".toLowerCase(),
+      snippet: "Interactive 3D cardiac cycle simulation with valves, ECG sync, and S1/S2 sounds.",
+      searchText: "animation video lecture learning lab 3d cardiac cycle heart valves".toLowerCase(),
     },
     {
       title: "AI Mock Tests",

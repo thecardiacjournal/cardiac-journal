@@ -57,7 +57,7 @@ const HUB_SECTIONS = [
     overline: "Visual learning",
     title: "Animation Lab",
     description:
-      "Visual cardiology animations and teaching videos explaining key mechanisms — new modules coming soon.",
+      "Interactive 3D cardiac cycle simulation with valve dynamics, ECG sync, pressure curves, and heart sounds.",
     href: "/animation-lab",
     ctaLabel: "Open Animation Lab",
   },
