@@ -83,9 +83,9 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "funny_motivation";
   }
 
-  // 6. Flirting / romantic playful banter
+  // 6. Flirting / romantic / shy playful banter
   if (
-    /\b(love\s*you|i\s*like\s*you|miss\s*you|crush|date\s*me|marry\s*me|gf|girlfriend|beautiful|gorgeous|handsome|pretty|hot|sexy|cutie|cute|sweetheart|baby|babe|darling|jaanu|pyaar|heart\s*stole|stole\s*my\s*heart|flirt)\b|😘|😍|❤️|💕|🥰|😉/.test(
+    /\b(love\s*you|i\s*like\s*you|miss\s*you|missed\s*you|crush|date\s*me|go\s*out\s*with\s*me|coffee\s*with\s*me|chai\s*with\s*me|marry\s*me|gf|girlfriend|beautiful|gorgeous|handsome|pretty|hot|sexy|cutie|cute|sweetheart|baby|babe|darling|jaanu|pyaar|heart\s*stole|stole\s*my\s*heart|flirt|flirting|blush|blushing|shy|are\s*you\s*single|single\s*\??|taken\s*\??|nice\s*smile|pretty\s*smile|your\s*smile|looks?\s*good|curly\s*hair|your\s*curls|butterflies|impress)\b|😘|😍|❤️|💕|🥰|😉|😳|🤭|🙈/.test(
       text
     )
   ) {
@@ -287,8 +287,16 @@ export function buildMoodResponse(
           },
           {
             messages: [
+              "W-wait… don't just say things like that out of nowhere!! 🙈😳",
+              "*hides behind clipboard* Okay I'm fine, totally professional… now pretend I didn't blush and ask an ECG question! 😅",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["Normal intervals", "Sing for me", "You're blushing"],
+          },
+          {
+            messages: [
               "Wait — did you just try to sweet-talk a cardiology teacher?? 😅💘",
-              "Save that charm after you ace your exams, mister/miss! Books open, eyes on the ECG! 😉",
+              "Save that charm until after your exams! Books open, eyes on the ECG… *stop smiling like that!* 🙄💕",
             ],
             mood: "sassy" as InayaMood,
             quickReplies: ["Okay fine, quiz me", "Angry motivation", "Tell me a joke"],
@@ -300,6 +308,54 @@ export function buildMoodResponse(
             ],
             mood: "happy" as InayaMood,
             quickReplies: ["Echo views", "Coronary territories", "Sing for me"],
+          },
+          {
+            messages: [
+              "Are you sure you're studying cardiology… or just trying to give me **sinus tachycardia**? 🤭💓",
+              "Because honestly… it's kind of working. Now behave! 🙈",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Quiz me", "Cute smile 😉", "RBBB vs LBBB"],
+          },
+          {
+            messages: [
+              "Stoppp, you're making me lose my train of thought!! 😳",
+              "Wait what was I teaching again? Oh right… *definitely* not thinking about your message. Read AV blocks! 🫣📚",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["AV blocks", "Normal intervals", "Tell me a joke"],
+          },
+          {
+            messages: [
+              "Me? Single? Excuse me, I'm in a very committed relationship with **12-lead ECGs** and **black coffee**! ☕😌",
+              "…okay fine, maybe you're cute enough to distract me for *five seconds*. Now study! 😉",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Okay ma'am 😅", "Chai with me?", "Quiz me"],
+          },
+          {
+            messages: [
+              "Hmph… you really shouldn't flirt with your tutor, you know. 🙈",
+              "(*Quietly smiles anyway.*) Alright, just one more topic and then you can keep teasing me. Deal? 😊💕",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["Deal, LVH", "Echo views", "Sing for me"],
+          },
+          {
+            messages: [
+              "Wait — did you just compliment me instead of revising **cardiac pharmacology**?! 😤😳",
+              "I'm *supposed* to be mad right now… stop making it so hard not to smile! 🤭",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Pharmacology", "Sorry, blushing? 😉", "Quiz me"],
+          },
+          {
+            messages: [
+              "Okay, smooth talker… forget the stethoscope for a second, you actually just made my whole shift brighter. 🥹✨",
+              "Now go be brilliant so I can be proud of you, okay? 💛",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Quiz me", "Advice please", "Funny motivation"],
           },
         ],
         recentAssistantTexts
