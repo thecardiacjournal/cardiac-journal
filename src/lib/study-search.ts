@@ -38,6 +38,15 @@ function buildIndex(): SearchEntry[] {
 
   entries.push(
     {
+      title: "ECG Lab",
+      category: "Interactive Simulator",
+      href: "/ecg-lab",
+      snippet:
+        "Live dual-channel ECG oscilloscope covering 29 patterns including LVH, RVH, LAE, RAE, LBBB, RBBB, AV blocks, arrhythmias, ischemia, and electrolytes.",
+      searchText:
+        "ecg lab live monitor oscilloscope simulator lvh rvh lae rae lbbb rbbb incomplete rbbb trifascicular afib flutter pac svt wpw av block mobitz wenckebach pvc vt torsades stemi nstemi hyperkalemia hypokalemia brugada".toLowerCase(),
+    },
+    {
       title: "ECG Library",
       category: "Diagnostics",
       href: "/ecg-library",

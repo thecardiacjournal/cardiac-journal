@@ -85,6 +85,7 @@ export const EXAM_PREP_LINKS = [
 ] as const;
 
 export const PRIMARY_NAV = [
+  { label: "ECG Lab", href: "/ecg-lab" },
   { label: "ECG Library", href: "/ecg-library" },
   { label: "Echo Library", href: "/echo-library" },
   { label: "AI Mock Tests", href: "/ai-mock-tests" },

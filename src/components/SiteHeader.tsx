@@ -110,15 +110,15 @@ export function SiteHeader() {
           aria-label={SITE.name}
           aria-current={pathname === "/" || pathname === "/home" ? "page" : undefined}
         >
-          <BrandLogo className="h-9 w-auto sm:h-10 lg:h-11" />
+          <BrandLogo className="h-9 w-auto sm:h-10 lg:h-9 xl:h-11" />
         </Link>
 
         {/* Desktop navigation (lg+) */}
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          className="hidden items-center lg:flex"
         >
-          <ul className="flex items-center gap-4 xl:gap-6">
+          <ul className="flex items-center lg:gap-2.5 xl:gap-5">
             {/* Cardiology Notes dropdown */}
             <li className="relative">
               <button
@@ -128,7 +128,7 @@ export function SiteHeader() {
                 onClick={() =>
                   setOpenMenu((prev) => (prev === "notes" ? null : "notes"))
                 }
-                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[13px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
                   isNotesRoute
                     ? "border-primary text-primary"
                     : "border-transparent text-text-primary hover:text-primary"
@@ -207,7 +207,7 @@ export function SiteHeader() {
                 onClick={() =>
                   setOpenMenu((prev) => (prev === "exams" ? null : "exams"))
                 }
-                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[13px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
                   isExamPrepRoute
                     ? "border-primary text-primary"
                     : "border-transparent text-text-primary hover:text-primary"
@@ -266,7 +266,7 @@ export function SiteHeader() {
                     href={item.href}
                     onNavigate={closeAll}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-0.5 text-[14px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
+                    className={`inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-0.5 text-[13px] font-semibold transition-colors duration-150 ease-out xl:text-[15px] ${
                       active
                         ? "border-primary text-primary"
                         : "border-transparent text-text-primary hover:text-primary"

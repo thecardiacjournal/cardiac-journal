@@ -508,10 +508,10 @@ export function HeroMonitor() {
       <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
         <span>{active.clue}</span>
         <Link
-          href="/ecg-library"
+          href="/ecg-lab"
           className="prose-link whitespace-nowrap font-semibold"
         >
-          Open ECG Library
+          Open ECG Lab
         </Link>
       </figcaption>
     </figure>

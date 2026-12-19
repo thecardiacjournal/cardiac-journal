@@ -75,6 +75,14 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link
+                  href="/ecg-lab"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  ECG Lab
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/ecg-library"
                   className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
                 >

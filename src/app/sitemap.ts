@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cardiology-notes/third-year",
     "/cardiology-notes/second-year-exam-preparation",
     "/cardiology-notes/third-year-exam-preparation",
+    "/ecg-lab",
     "/ecg-library",
     "/echo-library",
     "/ai-mock-tests",
