@@ -10,13 +10,13 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { CardioAvatar, type InayaMood } from "./CardioAvatar";
 import {
   ArrowUpRightIcon,
   CheckSquareIcon,
   CloseIcon,
   SendIcon,
 } from "./Icons";
-import { PulseyAvatar } from "./PulseyAvatar";
 
 interface ChatSource {
   title: string;
@@ -29,22 +29,24 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  mood?: InayaMood;
   sources?: ChatSource[];
 }
 
 const STARTER_PROMPTS = [
-  "LVH criteria",
   "RBBB vs LBBB",
-  "Normal PR & QRS",
-  "Pericarditis",
-  "LAE vs RAE",
-  "3D Cardiac Cycle",
+  "LVH criteria",
+  "Coronary territories",
+  "Echo views",
+  "Tell me a joke",
+  "Normal intervals",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Hey! I'm **Pulsey**, your cardiology study buddy. Ask about any of our **39 ECG patterns**, normal intervals, notes, Echo views, or mock test topics.",
+  mood: "happy",
+  text: "Hiii! I'm **Inaya AI** — your sweet, calm, and slightly sassy cardiology study mentor. Ask about any of our **39 ECG patterns**, normal intervals, Echo views, pharmacology, ACLS, or just say hi!",
 };
 
 /** Safe lightweight inline markdown renderer (**bold** and *italic* only — no HTML injection). */
@@ -112,7 +114,6 @@ export function StudyChatbot() {
 
   useEffect(() => {
     if (!open) return;
-    // Focus input on desktop without popping keyboard awkwardly on small phones
     if (window.innerWidth >= 640) {
       inputRef.current?.focus();
     }
@@ -148,6 +149,7 @@ export function StudyChatbot() {
       const data = (await res.json()) as {
         answer?: string;
         error?: string;
+        mood?: InayaMood;
         sources?: ChatSource[];
       };
 
@@ -157,10 +159,11 @@ export function StudyChatbot() {
         {
           id: `a-${seqRef.current}`,
           role: "assistant",
+          mood: data.mood ?? "happy",
           text:
             data.answer ??
             data.error ??
-            "Sorry, I couldn't look that up right now. Please browse Cardiology Notes or ECG Lab directly.",
+            "Oops, something glitched! Browse Cardiology Notes or ECG Lab while I catch my breath.",
           sources: data.sources ?? [],
         },
       ]);
@@ -186,9 +189,14 @@ export function StudyChatbot() {
 
   const handleCopy = async (id: string, text: string) => {
     try {
-      await navigator.clipboard.writeText(text.replace(/\*\*/g, "").replace(/\*/g, ""));
+      await navigator.clipboard.writeText(
+        text.replace(/\*\*/g, "").replace(/\*/g, "")
+      );
       setCopiedId(id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
+      window.setTimeout(
+        () => setCopiedId((prev) => (prev === id ? null : prev)),
+        1500
+      );
     } catch {
       // Ignore clipboard failures in restricted contexts
     }
@@ -199,22 +207,26 @@ export function StudyChatbot() {
     setCopiedId(null);
   };
 
+  const latestMood: InayaMood = loading
+    ? "thinking"
+    : [...messages].reverse().find((m) => m.role === "assistant")?.mood ?? "happy";
+
   return (
     <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       {open && (
         <section
           role="dialog"
-          aria-label="Pulsey Study Assistant"
+          aria-label="Inaya AI Study Assistant"
           className="chat-slide-up mb-3 flex h-[min(78dvh,560px)] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden border border-border bg-surface shadow-xl"
         >
-          {/* Header with playful mascot avatar */}
+          {/* Header */}
           <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-3.5 py-2.5 sm:px-4 sm:py-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <PulseyAvatar size={38} pulse={loading} />
+              <CardioAvatar size={40} mood={latestMood} pulse={loading} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <p className="truncate font-serif text-sm font-bold text-text-primary">
-                    Pulsey
+                    Inaya AI
                   </p>
                   <span
                     aria-hidden="true"
@@ -222,7 +234,15 @@ export function StudyChatbot() {
                   />
                 </div>
                 <p className="truncate text-[11px] text-text-secondary">
-                  Study buddy · Educational use only
+                  {loading
+                    ? "Thinking sweetly…"
+                    : latestMood === "angry"
+                      ? "HEY! Off-topic alert!!"
+                      : latestMood === "excited"
+                        ? "Super happy you're studying!"
+                        : latestMood === "sassy"
+                          ? "Slightly judging you · Study mode"
+                          : "Sweet, sharp & calm study mentor"}
                 </p>
               </div>
             </div>
@@ -240,7 +260,7 @@ export function StudyChatbot() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close study assistant"
+                aria-label="Close Inaya AI"
                 className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text-primary transition-colors hover:border-primary hover:text-primary"
               >
                 <CloseIcon width={16} height={16} />
@@ -260,13 +280,21 @@ export function StudyChatbot() {
                   key={msg.id}
                   className={`flex items-start gap-2 ${isUser ? "justify-end" : "justify-start"}`}
                 >
-                  {!isUser && <PulseyAvatar size={28} className="mt-0.5" />}
+                  {!isUser && (
+                    <CardioAvatar
+                      size={30}
+                      mood={msg.mood ?? "happy"}
+                      className="mt-0.5"
+                    />
+                  )}
 
                   <div
                     className={`min-w-0 max-w-[85%] border p-3 text-[13px] sm:text-sm ${
                       isUser
                         ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                        : "border-border bg-background text-text-primary"
+                        : msg.mood === "angry"
+                          ? "border-error bg-error-tint text-text-primary"
+                          : "border-border bg-background text-text-primary"
                     }`}
                   >
                     <RichMessageText text={msg.text} isUser={isUser} />
@@ -334,18 +362,18 @@ export function StudyChatbot() {
 
             {loading && (
               <div className="flex items-center gap-2" role="status">
-                <PulseyAvatar size={28} pulse />
+                <CardioAvatar size={30} mood="thinking" pulse />
                 <div className="flex items-center gap-1 border border-border bg-background px-3 py-2.5">
-                  <span className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span className="assistant-dot h-1.5 w-1.5 rounded-full bg-primary" />
                   <span
-                    className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary"
+                    className="assistant-dot h-1.5 w-1.5 rounded-full bg-primary"
                     style={{ animationDelay: "0.15s" }}
                   />
                   <span
-                    className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary"
+                    className="assistant-dot h-1.5 w-1.5 rounded-full bg-primary"
                     style={{ animationDelay: "0.3s" }}
                   />
-                  <span className="sr-only">Pulsey is thinking…</span>
+                  <span className="sr-only">Searching study library…</span>
                 </div>
               </div>
             )}
@@ -379,7 +407,7 @@ export function StudyChatbot() {
             className="flex items-center gap-2 border-t border-border bg-surface p-2.5 sm:p-3"
           >
             <label htmlFor={inputId} className="sr-only">
-              Ask Pulsey a cardiology study question
+              Ask Inaya AI a cardiology study question
             </label>
             <input
               ref={inputRef}
@@ -387,7 +415,7 @@ export function StudyChatbot() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask LVH, PR interval, Echo, drugs…"
+              placeholder="Say hi or ask anything in cardiology…"
               maxLength={400}
               className="h-11 min-w-0 flex-1 border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-border-strong"
             />
@@ -403,12 +431,12 @@ export function StudyChatbot() {
         </section>
       )}
 
-      {/* Playful floating launcher button */}
+      {/* Launcher button */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={open ? "Close Pulsey study assistant" : "Open Pulsey study assistant"}
+        aria-label={open ? "Close Inaya AI" : "Ask Inaya AI"}
         className="group inline-flex h-12 items-center gap-2 border-2 border-primary-bg bg-primary-bg pl-1.5 pr-3.5 text-sm font-semibold text-text-on-primary transition-transform duration-150 ease-out hover:bg-primary-bg-hover active:scale-[0.97] sm:h-13 sm:pl-2 sm:pr-4"
       >
         {open ? (
@@ -416,10 +444,10 @@ export function StudyChatbot() {
             <CloseIcon width={18} height={18} />
           </span>
         ) : (
-          <PulseyAvatar size={36} pulse />
+          <CardioAvatar size={36} mood={latestMood} pulse />
         )}
         <span className="whitespace-nowrap">
-          {open ? "Close" : "Ask Pulsey"}
+          {open ? "Close" : "Ask Inaya AI"}
         </span>
       </button>
     </div>
