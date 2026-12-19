@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Callout } from "@/components/Callout";
 import { SITE } from "@/lib/site";
@@ -17,8 +18,13 @@ export default function AboutPage() {
       <Breadcrumbs items={[{ label: "About" }]} />
 
       <article className="max-w-[720px] border border-border bg-surface p-6 md:p-10">
-        <p className="overline-label text-primary">About the journal</p>
-        <h1 className="mt-3">About {SITE.name}</h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <BrandLogo sizeClass="h-16 w-16 md:h-20 md:w-20" width={80} height={80} />
+          <div>
+            <p className="overline-label text-primary">About the journal</p>
+            <h1 className="mt-1">About {SITE.name}</h1>
+          </div>
+        </div>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
           {SITE.name} is a structured, calm educational hub built for cardiac
           care technology students and aspiring cardiovascular professionals.
@@ -30,9 +36,10 @@ export default function AboutPage() {
             Cardiology study materials are frequently scattered across slide
             decks, handwritten notebooks, and dense reference manuals. This
             journal brings together year-wise study notes, previous year
-            questions (PYQs), calibrated electrocardiogram (ECG) strips,
-            echocardiography (echo) schematics, practice tests, and silent
-            interactive animations under one consistent academic structure.
+            questions (PYQs), anonymized electrocardiogram (ECG) cases,
+            echocardiography (echo) images and quiz cases, practice mock tests,
+            and upcoming visual learning modules under one consistent academic
+            structure.
           </p>
         </section>
 
@@ -51,8 +58,8 @@ export default function AboutPage() {
             </li>
             <li>
               <strong>Allied cardiac educators &amp; trainees:</strong> seeking
-              concise, citation-friendly reference tables and synthetic teaching
-              diagrams free of patient identifiers.
+              concise, citation-friendly reference material and anonymized
+              teaching cases free of patient identifiers.
             </li>
           </ul>
         </section>

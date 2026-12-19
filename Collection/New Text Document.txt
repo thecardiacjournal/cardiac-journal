@@ -1,0 +1,5 @@
+view answer button in ecg library with answers which can be available by data available on  google spreadsheet file name the cardiac journal ecg manager and make it displayed on  ecg library when view answer button is pressed below every ecg
+
+view answer button in echo library and options too with answers which can be available by data available on  google spreadsheet file name the cardiac journal - echo case database and make it displayed on  echo library where the options are displayed but when view answer button is pressed below then answer can be viewed below every echo question image or video
+
+Study the collection i have uploaded the svg logo , add the logo on my website and develop further features 

@@ -23,7 +23,8 @@ export default function EcgLibraryPage() {
         <h1 className="mt-3">ECG Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
           Browse anonymized electrocardiogram (ECG) cases and reference strips
-          for systematic rhythm analysis and examination revision.
+          for systematic rhythm analysis. Press <strong>View answer</strong>{" "}
+          below any case to check the interpretation and key findings.
         </p>
       </header>
 

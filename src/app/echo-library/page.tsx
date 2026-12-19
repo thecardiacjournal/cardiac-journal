@@ -23,8 +23,10 @@ export default function EchoLibraryPage() {
         <p className="overline-label text-primary">Cardiac imaging</p>
         <h1 className="mt-3">Echo Library</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Review transthoracic echocardiography (echo) still frames, standard
-          views, and video demonstrations curated for academic study.
+          Review transthoracic echocardiography (echo) images and video cases
+          curated for academic study. Choose an option and press{" "}
+          <strong>View answer</strong> below each case to check your
+          interpretation.
         </p>
       </header>
 

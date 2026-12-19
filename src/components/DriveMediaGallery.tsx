@@ -1,10 +1,269 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useState } from "react";
-import type { DriveFileItem, DriveFolderResult } from "@/lib/drive-types";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  matchCaseAnswer,
+  type CaseAnswerDatabase,
+  type CaseAnswerRecord,
+} from "@/lib/case-answer-types";
+import type { DriveFolderResult } from "@/lib/drive-types";
 import { Badge } from "./Badge";
 import { Callout } from "./Callout";
-import { ArrowUpRightIcon, CloseIcon, PlayIcon, SearchIcon } from "./Icons";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CheckSquareIcon,
+  CloseIcon,
+  PlayIcon,
+  SearchIcon,
+} from "./Icons";
+
+function createProgressStore(storageKey: string) {
+  const listeners = new Set<() => void>();
+  let cachedRaw: string | null = null;
+  let cachedList: string[] = [];
+
+  const emit = () => {
+    listeners.forEach((l) => l());
+  };
+
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      const onStorage = (e: StorageEvent) => {
+        if (e.key === storageKey) emit();
+      };
+      if (typeof window !== "undefined") {
+        window.addEventListener("storage", onStorage);
+      }
+      return () => {
+        listeners.delete(listener);
+        if (typeof window !== "undefined") {
+          window.removeEventListener("storage", onStorage);
+        }
+      };
+    },
+    getSnapshot(): string[] {
+      if (typeof window === "undefined") return cachedList;
+      try {
+        const raw = window.localStorage.getItem(storageKey);
+        if (raw !== cachedRaw) {
+          cachedRaw = raw;
+          const parsed = raw ? JSON.parse(raw) : [];
+          cachedList = Array.isArray(parsed)
+            ? parsed.filter((x): x is string => typeof x === "string")
+            : [];
+        }
+      } catch {
+        cachedList = [];
+      }
+      return cachedList;
+    },
+    getServerSnapshot(): string[] {
+      return [];
+    },
+    markReviewed(id: string) {
+      if (typeof window === "undefined") return;
+      const current = new Set(this.getSnapshot());
+      if (current.has(id)) return;
+      current.add(id);
+      const next = Array.from(current);
+      try {
+        const raw = JSON.stringify(next);
+        window.localStorage.setItem(storageKey, raw);
+        cachedRaw = raw;
+        cachedList = next;
+      } catch {
+        // Ignore storage errors in private mode.
+      }
+      emit();
+    },
+    reset() {
+      if (typeof window === "undefined") return;
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage errors.
+      }
+      cachedRaw = null;
+      cachedList = [];
+      emit();
+    },
+  };
+}
+
+function CaseAnswerPanel({
+  record,
+  mode,
+  selectedOptionIndex,
+  onSelectOption,
+  isRevealed,
+  onToggleReveal,
+  compact = false,
+}: {
+  record: CaseAnswerRecord | null;
+  mode: "ecg" | "echo" | "generic";
+  selectedOptionIndex: number | undefined;
+  onSelectOption: (idx: number) => void;
+  isRevealed: boolean;
+  onToggleReveal: () => void;
+  compact?: boolean;
+}) {
+  const panelId = useId();
+  const hasOptions = Boolean(record && record.options.length > 0);
+  const hasAnswerContent = Boolean(
+    record && (record.answer || record.explanation || record.details.length > 0)
+  );
+  const showUserResult =
+    isRevealed &&
+    record !== null &&
+    record.correctOptionIndex !== null &&
+    selectedOptionIndex !== undefined;
+  const isUserCorrect =
+    showUserResult && selectedOptionIndex === record.correctOptionIndex;
+
+  if (mode === "generic" && !record) {
+    return null;
+  }
+
+  return (
+    <div className={compact ? "space-y-3" : "mt-4 space-y-3 border-t border-border pt-4"}>
+      {record?.question && (
+        <p className="text-sm font-medium leading-relaxed text-text-primary">
+          {record.question}
+        </p>
+      )}
+
+      {/* Interactive MCQ Options (shown for Echo cases or any ECG with options) */}
+      {hasOptions && record && (
+        <div
+          className="space-y-2"
+          role="radiogroup"
+          aria-label="Answer options"
+        >
+          {record.options.map((option, idx) => {
+            const isSelected = selectedOptionIndex === idx;
+            const isCorrectOption =
+              isRevealed && record.correctOptionIndex === idx;
+            const isWrongSelection =
+              isRevealed &&
+              isSelected &&
+              record.correctOptionIndex !== null &&
+              record.correctOptionIndex !== idx;
+
+            let optionClasses =
+              "border-border bg-background text-text-primary hover:border-primary hover:bg-primary-tint/50";
+            if (isCorrectOption) {
+              optionClasses =
+                "border-success bg-success-tint text-success font-semibold";
+            } else if (isWrongSelection) {
+              optionClasses =
+                "border-error bg-error-tint text-error";
+            } else if (isSelected) {
+              optionClasses =
+                "border-primary bg-primary-tint text-primary font-semibold";
+            }
+
+            return (
+              <button
+                key={option.label}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => onSelectOption(idx)}
+                className={`flex min-h-[42px] w-full items-start gap-2.5 border px-3 py-2 text-left text-sm leading-snug transition-colors duration-150 ease-out ${optionClasses}`}
+              >
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center border border-current text-[11px] font-bold">
+                  {option.label}
+                </span>
+                <span className="flex-1">{option.text}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* View Answer Toggle Button */}
+      <button
+        type="button"
+        aria-expanded={isRevealed}
+        aria-controls={panelId}
+        onClick={onToggleReveal}
+        className={`inline-flex min-h-[40px] w-full items-center justify-center gap-2 border-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ease-out ${
+          isRevealed
+            ? "border-border-strong bg-background text-text-primary hover:border-primary hover:text-primary"
+            : "border-primary bg-primary-bg text-text-on-primary hover:border-primary-hover hover:bg-primary-hover"
+        }`}
+      >
+        {isRevealed ? "Hide answer" : "View answer"}
+      </button>
+
+      {/* Revealed Answer Box */}
+      {isRevealed && (
+        <div
+          id={panelId}
+          className="border border-border border-l-4 border-l-primary bg-background p-4 text-sm leading-relaxed"
+        >
+          {hasAnswerContent && record ? (
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="overline-label text-primary">
+                  {mode === "ecg" ? "ECG interpretation" : "Answer"}
+                </p>
+                {showUserResult && (
+                  <Badge variant={isUserCorrect ? "success" : "error"} uppercase>
+                    {isUserCorrect ? "Correct" : "Try reviewing"}
+                  </Badge>
+                )}
+              </div>
+
+              {record.answer && (
+                <p className="font-serif text-[15px] font-bold leading-snug text-text-primary">
+                  {record.answer}
+                </p>
+              )}
+
+              {record.details.length > 0 && (
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 border-y border-border py-2.5 text-xs sm:grid-cols-3">
+                  {record.details.map((detail) => (
+                    <div key={detail.label}>
+                      <dt className="font-semibold uppercase tracking-[0.05em] text-text-secondary">
+                        {detail.label}
+                      </dt>
+                      <dd className="mt-0.5 tabular-nums text-text-primary">
+                        {detail.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {record.explanation && (
+                <p className="text-[13px] leading-relaxed text-text-secondary">
+                  {record.explanation}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-[13px] text-text-secondary">
+              The answer for this case is being finalized and will appear here
+              shortly.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function DriveMediaGallery({
   result,
@@ -13,6 +272,8 @@ export function DriveMediaGallery({
   emptyMessage = "No cases have been published yet. Please check back soon.",
   standalone = false,
   hideHeader = false,
+  mode = "generic",
+  answers,
 }: {
   result: DriveFolderResult;
   title: string;
@@ -20,20 +281,149 @@ export function DriveMediaGallery({
   emptyMessage?: string;
   standalone?: boolean;
   hideHeader?: boolean;
+  mode?: "ecg" | "echo" | "generic";
+  answers?: CaseAnswerDatabase;
 }) {
   const searchId = useId();
+  const categorySelectId = useId();
+  const difficultySelectId = useId();
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "image" | "video">("all");
-  const [activeItem, setActiveItem] = useState<DriveFileItem | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [difficultyFilter, setDifficultyFilter] = useState("all");
+  const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
+
+  const progressStore = useMemo(
+    () => createProgressStore(`tcj-reviewed-${mode}`),
+    [mode]
+  );
+  const reviewedIds = useSyncExternalStore(
+    progressStore.subscribe,
+    () => progressStore.getSnapshot(),
+    () => progressStore.getServerSnapshot()
+  );
+
+  // Pair each media file with its matched spreadsheet answer record
+  const entries = useMemo(() => {
+    const records = answers?.records ?? [];
+    return result.items
+      .filter(
+        (item) =>
+          item.kind !== "sheet" &&
+          item.kind !== "doc" &&
+          item.mimeType !== "application/vnd.google-apps.spreadsheet"
+      )
+      .map((item) => ({
+        item,
+        answer: matchCaseAnswer(item, records),
+      }));
+  }, [result.items, answers]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    entries.forEach((e) => {
+      if (e.answer?.category) set.add(e.answer.category);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [entries]);
+
+  const difficulties = useMemo(() => {
+    const set = new Set<string>();
+    entries.forEach((e) => {
+      if (e.answer?.difficulty) set.add(e.answer.difficulty);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [entries]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return entries.filter(({ item, answer }) => {
+      const matchesType = typeFilter === "all" || item.kind === typeFilter;
+      const matchesCategory =
+        categoryFilter === "all" || answer?.category === categoryFilter;
+      const matchesDifficulty =
+        difficultyFilter === "all" || answer?.difficulty === difficultyFilter;
+      const matchesQuery =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.displayName.toLowerCase().includes(q) ||
+        (answer?.question.toLowerCase().includes(q) ?? false) ||
+        (answer?.category.toLowerCase().includes(q) ?? false) ||
+        (answer?.caseLabel.toLowerCase().includes(q) ?? false);
+      return matchesType && matchesCategory && matchesDifficulty && matchesQuery;
+    });
+  }, [entries, query, typeFilter, categoryFilter, difficultyFilter]);
+
+  const activeIndex = useMemo(
+    () =>
+      activeItemId
+        ? filtered.findIndex((entry) => entry.item.id === activeItemId)
+        : -1,
+    [filtered, activeItemId]
+  );
+  const activeEntry = activeIndex >= 0 ? filtered[activeIndex] : null;
+
+  const hasVideos = useMemo(
+    () => entries.some((e) => e.item.kind === "video"),
+    [entries]
+  );
+
+  const reviewedCount = useMemo(() => {
+    const validIds = new Set(entries.map((e) => e.item.id));
+    return reviewedIds.filter((id) => validIds.has(id)).length;
+  }, [entries, reviewedIds]);
+
+  const allFilteredRevealed =
+    filtered.length > 0 && filtered.every(({ item }) => revealedIds[item.id]);
+
+  const toggleReveal = useCallback(
+    (id: string) => {
+      setRevealedIds((prev) => {
+        const nextVal = !prev[id];
+        if (nextVal) progressStore.markReviewed(id);
+        return { ...prev, [id]: nextVal };
+      });
+    },
+    [progressStore]
+  );
+
+  const toggleRevealAll = () => {
+    if (allFilteredRevealed) {
+      setRevealedIds((prev) => {
+        const copy = { ...prev };
+        filtered.forEach(({ item }) => {
+          delete copy[item.id];
+        });
+        return copy;
+      });
+    } else {
+      setRevealedIds((prev) => {
+        const copy = { ...prev };
+        filtered.forEach(({ item }) => {
+          copy[item.id] = true;
+          progressStore.markReviewed(item.id);
+        });
+        return copy;
+      });
+    }
+  };
 
   useLayoutEffect(() => {
-    return () => setActiveItem(null);
+    return () => setActiveItemId(null);
   }, []);
 
   useEffect(() => {
-    if (!activeItem) return;
+    if (!activeEntry) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveItem(null);
+      if (e.key === "Escape") {
+        setActiveItemId(null);
+      } else if (e.key === "ArrowRight" && activeIndex < filtered.length - 1) {
+        setActiveItemId(filtered[activeIndex + 1].item.id);
+      } else if (e.key === "ArrowLeft" && activeIndex > 0) {
+        setActiveItemId(filtered[activeIndex - 1].item.id);
+      }
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -42,7 +432,12 @@ export function DriveMediaGallery({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [activeItem]);
+  }, [activeEntry, activeIndex, filtered]);
+
+  const isStudyMode = mode === "ecg" || mode === "echo";
+  const gridClasses = isStudyMode
+    ? "grid grid-cols-1 gap-6 md:grid-cols-2"
+    : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
   return (
     <section className={standalone ? "" : "mt-14 border-t border-border pt-10"}>
@@ -74,136 +469,291 @@ export function DriveMediaGallery({
         </Callout>
       ) : (
         <>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-border bg-surface p-4">
-            <div className="relative w-full max-w-sm">
-              <label htmlFor={searchId} className="sr-only">
-                Search media files
-              </label>
-              <SearchIcon
-                width={16}
-                height={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
-              />
-              <input
-                id={searchId}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by file name"
-                className="h-11 w-full border border-border bg-surface pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary/70 hover:border-text-secondary focus:border-border-strong"
-              />
+          {/* Filter & Study Progress Bar */}
+          <div className="mb-6 space-y-4 border border-border bg-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="relative w-full max-w-sm">
+                <label htmlFor={searchId} className="sr-only">
+                  Search cases
+                </label>
+                <SearchIcon
+                  width={16}
+                  height={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+                />
+                <input
+                  id={searchId}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search cases by name or topic"
+                  className="h-11 w-full border border-border bg-background pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary/70 hover:border-text-secondary focus:border-border-strong"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {hasVideos &&
+                  (["all", "image", "video"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={typeFilter === t}
+                      onClick={() => setTypeFilter(t)}
+                      className={`min-h-[40px] border px-3.5 text-xs font-semibold capitalize transition-colors duration-150 ease-out ${
+                        typeFilter === t
+                          ? "border-primary-bg bg-primary-bg text-text-on-primary"
+                          : "border-border bg-background text-text-primary hover:border-primary hover:text-primary"
+                      }`}
+                    >
+                      {t === "all" ? `All (${entries.length})` : `${t}s`}
+                    </button>
+                  ))}
+
+                {isStudyMode && filtered.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={toggleRevealAll}
+                    className="min-h-[40px] border border-border bg-background px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary"
+                  >
+                    {allFilteredRevealed ? "Hide all answers" : "Show all answers"}
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {(["all", "image", "video"] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={typeFilter === t}
-                  onClick={() => setTypeFilter(t)}
-                  className={`min-h-[40px] border px-3.5 text-xs font-semibold capitalize transition-colors duration-150 ease-out ${
-                    typeFilter === t
-                      ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                      : "border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
-                  }`}
-                >
-                  {t === "all" ? `All (${result.items.length})` : `${t}s`}
-                </button>
-              ))}
-            </div>
+            {(categories.length > 0 || difficulties.length > 0 || (isStudyMode && entries.length > 0)) && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  {categories.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor={categorySelectId}
+                        className="text-xs font-semibold uppercase tracking-[0.06em] text-text-secondary"
+                      >
+                        Category
+                      </label>
+                      <select
+                        id={categorySelectId}
+                        value={categoryFilter}
+                        onChange={(e) => setCategoryFilter(e.target.value)}
+                        className="h-9 border border-border bg-background px-2.5 text-xs text-text-primary"
+                      >
+                        <option value="all">All</option>
+                        {categories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {difficulties.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor={difficultySelectId}
+                        className="text-xs font-semibold uppercase tracking-[0.06em] text-text-secondary"
+                      >
+                        Level
+                      </label>
+                      <select
+                        id={difficultySelectId}
+                        value={difficultyFilter}
+                        onChange={(e) => setDifficultyFilter(e.target.value)}
+                        className="h-9 border border-border bg-background px-2.5 text-xs text-text-primary"
+                      >
+                        <option value="all">All</option>
+                        {difficulties.map((diff) => (
+                          <option key={diff} value={diff}>
+                            {diff}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {isStudyMode && entries.length > 0 && (
+                  <div className="flex items-center gap-3 text-xs text-text-secondary">
+                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                      <CheckSquareIcon width={14} height={14} className="text-primary" />
+                      <span>
+                        <strong className="text-text-primary">{reviewedCount}</strong> /{" "}
+                        {entries.length} reviewed
+                      </span>
+                    </span>
+                    {reviewedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => progressStore.reset()}
+                        className="font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {(() => {
-            const q = query.trim().toLowerCase();
-            const filtered = result.items.filter((item) => {
-              const matchesType =
-                typeFilter === "all" || item.kind === typeFilter;
-              const matchesQuery =
-                !q || item.name.toLowerCase().includes(q);
-              return matchesType && matchesQuery;
-            });
+          {filtered.length === 0 ? (
+            <div className="border border-border bg-surface p-6 text-sm text-text-secondary">
+              {entries.length === 0
+                ? emptyMessage
+                : "No cases match your current search or filter."}
+            </div>
+          ) : (
+            <div className={gridClasses}>
+              {filtered.map(({ item, answer }) => {
+                const isReviewed = reviewedIds.includes(item.id);
+                const isRevealed = Boolean(revealedIds[item.id]);
 
-            if (filtered.length === 0) {
-              return (
-                <div className="border border-border bg-surface p-6 text-sm text-text-secondary">
-                  {result.items.length === 0
-                    ? emptyMessage
-                    : "No uploaded media matches your current filter."}
-                </div>
-              );
-            }
-
-            return (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((item) => (
-                  <button
+                return (
+                  <article
                     key={item.id}
-                    type="button"
-                    onClick={() => setActiveItem(item)}
-                    className="group flex flex-col border border-border bg-surface p-3 text-left transition-colors duration-150 ease-out hover:border-primary"
+                    className="flex flex-col border border-border bg-surface p-4 transition-colors duration-150 ease-out hover:border-border-strong"
                   >
-                    <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden border border-border bg-background">
-                      {/* Drive thumbnails serve dynamic external URLs */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.thumbnailUrl}
-                        alt={item.displayName}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
+                    {/* Clickable ECG / Echo image or video thumbnail */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveItemId(item.id)}
+                      className="group relative mb-3 block w-full overflow-hidden border border-border bg-background text-left focus:outline-none"
+                      aria-label={`Inspect ${item.displayName}`}
+                    >
+                      <div
+                        className={
+                          mode === "ecg"
+                            ? "aspect-[16/9] w-full overflow-hidden bg-background"
+                            : "aspect-[4/3] w-full overflow-hidden bg-background"
+                        }
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.thumbnailUrl}
+                          alt={item.displayName}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                        />
+                      </div>
                       {item.kind === "video" && (
                         <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 border border-border bg-surface/95 px-2 py-1 text-xs font-semibold text-primary">
                           <PlayIcon width={12} height={12} />
-                          Video
+                          Play video
+                        </span>
+                      )}
+                      <span className="absolute right-2 top-2 border border-border bg-surface/90 px-2 py-0.5 text-[11px] font-semibold text-text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                        Expand
+                      </span>
+                    </button>
+
+                    {/* Meta badges & title */}
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          variant={item.kind === "video" ? "warning" : "brand"}
+                          uppercase
+                        >
+                          {item.kindLabel}
+                        </Badge>
+                        {answer?.category && (
+                          <Badge variant="neutral">{answer.category}</Badge>
+                        )}
+                        {answer?.difficulty && (
+                          <Badge variant="info">{answer.difficulty}</Badge>
+                        )}
+                      </div>
+                      {isStudyMode && isReviewed && (
+                        <span
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-success"
+                          title="Reviewed"
+                        >
+                          <CheckSquareIcon width={13} height={13} />
+                          Reviewed
                         </span>
                       )}
                     </div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <Badge
-                        variant={item.kind === "video" ? "warning" : "brand"}
-                        uppercase
-                      >
-                        {item.kindLabel}
-                      </Badge>
-                      <span className="text-xs tabular-nums text-text-secondary">
-                        {item.sizeLabel}
-                      </span>
-                    </div>
-                    <span className="truncate text-sm font-semibold text-text-primary group-hover:text-primary group-hover:underline underline-offset-4">
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveItemId(item.id)}
+                      className="text-left font-serif text-base font-bold leading-snug text-text-primary transition-colors hover:text-primary hover:underline underline-offset-4"
+                    >
                       {item.displayName}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            );
-          })()}
+                    </button>
+
+                    {/* Inline Options + View Answer Panel below every ECG / Echo item */}
+                    <div className="mt-auto">
+                      <CaseAnswerPanel
+                        record={answer}
+                        mode={mode}
+                        selectedOptionIndex={selectedOptions[item.id]}
+                        onSelectOption={(idx) =>
+                          setSelectedOptions((prev) => ({
+                            ...prev,
+                            [item.id]: idx,
+                          }))
+                        }
+                        isRevealed={isRevealed}
+                        onToggleReveal={() => toggleReveal(item.id)}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
 
-      {activeItem && (
+      {/* Fullscreen Viewer Modal with Prev/Next Navigation & Answer Panel */}
+      {activeEntry && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`View ${activeItem.displayName}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6"
-          onClick={() => setActiveItem(null)}
+          aria-label={`View ${activeEntry.item.displayName}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5"
+          onClick={() => setActiveItemId(null)}
         >
           <div
-            className="flex h-[88vh] w-full max-w-5xl flex-col border border-border bg-surface"
+            className="flex h-[92vh] w-full max-w-6xl flex-col border border-border bg-surface"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-text-primary">
-                  {activeItem.displayName}
+                  {activeEntry.item.displayName}
                 </p>
-                <p className="text-xs text-text-secondary">
-                  {activeItem.kindLabel} · {activeItem.sizeLabel}
+                <p className="text-xs tabular-nums text-text-secondary">
+                  Case {activeIndex + 1} of {filtered.length} ·{" "}
+                  {activeEntry.item.kindLabel}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={activeIndex <= 0}
+                  onClick={() =>
+                    setActiveItemId(filtered[activeIndex - 1].item.id)
+                  }
+                  aria-label="Previous case"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-border bg-surface text-text-primary hover:border-primary hover:text-primary disabled:opacity-40"
+                >
+                  <ArrowLeftIcon width={16} height={16} />
+                </button>
+                <button
+                  type="button"
+                  disabled={activeIndex >= filtered.length - 1}
+                  onClick={() =>
+                    setActiveItemId(filtered[activeIndex + 1].item.id)
+                  }
+                  aria-label="Next case"
+                  className="inline-flex h-10 w-10 items-center justify-center border border-border bg-surface text-text-primary hover:border-primary hover:text-primary disabled:opacity-40"
+                >
+                  <ArrowRightIcon width={16} height={16} />
+                </button>
                 <a
-                  href={activeItem.viewUrl}
+                  href={activeEntry.item.viewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hidden min-h-[40px] items-center gap-1 border border-border bg-surface px-3 text-xs font-semibold text-text-primary no-underline hover:border-primary hover:text-primary sm:inline-flex"
@@ -213,7 +763,7 @@ export function DriveMediaGallery({
                 </a>
                 <button
                   type="button"
-                  onClick={() => setActiveItem(null)}
+                  onClick={() => setActiveItemId(null)}
                   aria-label="Close viewer"
                   className="inline-flex h-10 w-10 items-center justify-center border border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
                 >
@@ -222,12 +772,38 @@ export function DriveMediaGallery({
               </div>
             </div>
 
-            <iframe
-              src={activeItem.previewUrl}
-              title={activeItem.displayName}
-              className="h-full w-full flex-1 border-0 bg-background"
-              allow="autoplay; fullscreen"
-            />
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row">
+              <div className="min-h-[340px] flex-1 bg-background lg:min-h-0">
+                <iframe
+                  src={activeEntry.item.previewUrl}
+                  title={activeEntry.item.displayName}
+                  className="h-full w-full border-0 bg-background"
+                  allow="autoplay; fullscreen"
+                />
+              </div>
+
+              {isStudyMode && (
+                <aside className="w-full shrink-0 border-t border-border bg-surface p-5 lg:w-[360px] lg:overflow-y-auto lg:border-l lg:border-t-0">
+                  <p className="overline-label mb-3 text-primary">
+                    {mode === "ecg" ? "Self-check" : "Case question"}
+                  </p>
+                  <CaseAnswerPanel
+                    compact
+                    record={activeEntry.answer}
+                    mode={mode}
+                    selectedOptionIndex={selectedOptions[activeEntry.item.id]}
+                    onSelectOption={(idx) =>
+                      setSelectedOptions((prev) => ({
+                        ...prev,
+                        [activeEntry.item.id]: idx,
+                      }))
+                    }
+                    isRevealed={Boolean(revealedIds[activeEntry.item.id])}
+                    onToggleReveal={() => toggleReveal(activeEntry.item.id)}
+                  />
+                </aside>
+              )}
+            </div>
           </div>
         </div>
       )}

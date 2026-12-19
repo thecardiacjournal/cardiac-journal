@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { getEcgAnswers, getEchoAnswers } from "@/lib/case-answers";
 import { getDriveApiKey } from "@/lib/drive";
 import {
   getQuizSheetSource,
@@ -9,8 +10,8 @@ import {
 
 /**
  * On-demand cache invalidation endpoint for Google Drive & Google Sheets content.
- * Call after uploading new files to Drive or adding rows to Sheets if you want
- * them live immediately instead of waiting for the automatic 1-minute revalidation.
+ * Call after uploading new files or adding rows if you want them live immediately
+ * instead of waiting for the automatic 1-minute revalidation.
  *
  * Example:
  *   POST /api/drive/sync
@@ -57,13 +58,23 @@ export async function POST(request: Request) {
   });
 }
 
-export function GET() {
+export async function GET() {
+  const [ecg, echo] = await Promise.all([getEcgAnswers(), getEchoAnswers()]);
+
   return NextResponse.json({
     status: "ready",
     configured: Boolean(getDriveApiKey()),
     sheetsApiConfigured: Boolean(getSheetsApiKey()),
     quizSheetConfigured: Boolean(getQuizSheetSource()),
     videosSheetConfigured: Boolean(getVideosSheetSource()),
+    ecgSheetFound: ecg.found,
+    ecgSheetName: ecg.sourceLabel,
+    ecgAnswerCount: ecg.records.length,
+    ecgSheetError: ecg.error,
+    echoSheetFound: echo.found,
+    echoSheetName: echo.sourceLabel,
+    echoAnswerCount: echo.records.length,
+    echoSheetError: echo.error,
     syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
   });
 }

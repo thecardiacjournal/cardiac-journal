@@ -1,3 +1,4 @@
+import { getEcgAnswers, getEchoAnswers } from "@/lib/case-answers";
 import { getDriveFolderContents } from "@/lib/drive";
 import { DRIVE_ROOTS, EXAM_PREP_DRIVE_FOLDERS, getSubjectDriveFolderId } from "@/lib/drive-config";
 import { getYouTubeVideos } from "@/lib/youtube";
@@ -74,9 +75,10 @@ export async function ExamPrepDriveSection({
 }
 
 export async function EcgDriveSection({ standalone = false }: { standalone?: boolean }) {
-  const result = await getDriveFolderContents(DRIVE_ROOTS.ecgLibrary, {
-    recursive: false,
-  });
+  const [result, answers] = await Promise.all([
+    getDriveFolderContents(DRIVE_ROOTS.ecgLibrary, { recursive: false }),
+    getEcgAnswers(),
+  ]);
 
   return (
     <DriveMediaGallery
@@ -86,14 +88,17 @@ export async function EcgDriveSection({ standalone = false }: { standalone?: boo
       emptyMessage="No ECG cases have been published yet. Please check back soon."
       standalone={standalone}
       hideHeader={standalone}
+      mode="ecg"
+      answers={answers}
     />
   );
 }
 
 export async function EchoDriveSection({ standalone = false }: { standalone?: boolean }) {
-  const result = await getDriveFolderContents(DRIVE_ROOTS.echoLibrary, {
-    recursive: false,
-  });
+  const [result, answers] = await Promise.all([
+    getDriveFolderContents(DRIVE_ROOTS.echoLibrary, { recursive: false }),
+    getEchoAnswers(),
+  ]);
 
   return (
     <DriveMediaGallery
@@ -103,6 +108,8 @@ export async function EchoDriveSection({ standalone = false }: { standalone?: bo
       emptyMessage="No Echo images have been published yet. Please check back soon."
       standalone={standalone}
       hideHeader={standalone}
+      mode="echo"
+      answers={answers}
     />
   );
 }

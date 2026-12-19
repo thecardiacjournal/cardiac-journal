@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ButtonLink } from "@/components/Button";
 import { SectionCard } from "@/components/Card";
 import { Callout } from "@/components/Callout";
@@ -67,9 +68,17 @@ export function HomeView() {
         <div className="page-container py-16 md:py-20 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <p className="overline-label text-primary">
-                Welcome to The Cardiac Journal
-              </p>
+              <div className="flex items-center gap-3.5">
+                <BrandLogo
+                  sizeClass="h-12 w-12 md:h-14 md:w-14"
+                  width={56}
+                  height={56}
+                  decorative
+                />
+                <p className="overline-label text-primary">
+                  Welcome to The Cardiac Journal
+                </p>
+              </div>
               <h1 className="mt-4 text-text-primary">{SITE.name}</h1>
               <h2 className="mt-4 font-serif text-[1.375rem] font-bold text-text-secondary md:text-[1.5rem]">
                 {SITE.tagline}

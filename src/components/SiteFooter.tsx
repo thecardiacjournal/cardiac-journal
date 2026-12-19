@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   EXAM_PREP_LINKS,
   NOTES_HIERARCHY,
@@ -14,9 +15,16 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Link
               href="/"
-              className="font-serif text-xl font-bold text-footer-text no-underline hover:text-primary-tint"
+              className="inline-flex items-center gap-3 font-serif text-xl font-bold text-footer-text no-underline hover:text-primary-tint"
             >
-              {SITE.name}
+              <BrandLogo
+                sizeClass="h-11 w-11"
+                width={44}
+                height={44}
+                decorative
+                className="border-footer-border"
+              />
+              <span>{SITE.name}</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-footer-muted">
               {SITE.tagline}. Structured academic resources, diagnostic

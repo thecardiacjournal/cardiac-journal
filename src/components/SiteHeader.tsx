@@ -15,6 +15,7 @@ import {
   PRIMARY_NAV,
   SITE,
 } from "@/lib/site";
+import { BrandLogo } from "./BrandLogo";
 import {
   ChevronDownIcon,
   CloseIcon,
@@ -105,10 +106,16 @@ export function SiteHeader() {
         <Link
           href="/"
           onNavigate={closeAll}
-          className="font-serif text-[1.125rem] font-bold leading-none tracking-[-0.01em] text-primary no-underline transition-colors duration-150 ease-out hover:text-primary-hover lg:text-[1.25rem] whitespace-nowrap"
+          className="inline-flex items-center gap-2.5 whitespace-nowrap font-serif text-[1.125rem] font-bold leading-none tracking-[-0.01em] text-primary no-underline transition-colors duration-150 ease-out hover:text-primary-hover lg:text-[1.25rem]"
           aria-current={pathname === "/" || pathname === "/home" ? "page" : undefined}
         >
-          {SITE.name}
+          <BrandLogo
+            sizeClass="h-9 w-9 lg:h-11 lg:w-11"
+            width={44}
+            height={44}
+            decorative
+          />
+          <span>{SITE.name}</span>
         </Link>
 
         {/* Desktop navigation (lg+) */}
