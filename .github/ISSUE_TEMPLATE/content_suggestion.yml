@@ -1,0 +1,43 @@
+name: Content & ECG Pattern Suggestion
+description: Suggest a new ECG Lab pattern, correct clinical criteria, or flag a typo.
+title: "[Content]: "
+labels: ["content", "academic"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Academic accuracy matters! Please never attach unredacted patient data (PHI).
+
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Type of suggestion
+      options:
+        - New ECG Lab pattern (e.g., LAFB, Pericarditis, Wellens)
+        - Clinical criteria or interval correction
+        - Typo or formatting fix
+        - New mock test topic / study note suggestion
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Page or file location
+      placeholder: e.g., /ecg-lab (LBBB), /animation-lab
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested content or correction
+      description: Include lead, rate, P wave, PR, QRS, ST-T, diagnostic criteria, and clinical pearl if proposing an ECG pattern.
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Academic reference (optional)
+      placeholder: e.g., AHA/ACCF/HRS recommendations, standard ECG textbook

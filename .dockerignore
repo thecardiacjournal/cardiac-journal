@@ -1,0 +1,46 @@
+# Dependencies & build artifacts
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+
+# Environment & secret files (pass runtime secrets via Docker / Compose)
+.env
+.env.*
+!.env.example
+
+# Version control & CI
+.git
+.gitignore
+.github
+
+# Docker files themselves
+Dockerfile
+Dockerfile.dev
+.dockerignore
+compose.yaml
+compose.yml
+docker-compose.yml
+
+# Logs & OS clutter
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.pem
+
+# Non-runtime documentation & reference folders
+README.md
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+SECURITY.md
+LICENSE
+AGENTS.md
+docs
+olddesign
+Collection

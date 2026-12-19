@@ -1,0 +1,73 @@
+name: Bug Report
+description: Report a bug, broken layout, animation issue, or unexpected behavior.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **The Cardiac Journal**!
+        Please do **not** include API keys, private credentials, or patient-identifiable information (PHI).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug.
+      placeholder: Describe what went wrong...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '/ecg-lab'
+        2. Select '...'
+        3. Click '...'
+        4. Observe error / layout issue
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: What should have happened?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Active theme
+      options:
+        - Light
+        - Dark
+        - Red Grid (Crimson)
+        - All themes / Not applicable
+    validations:
+      required: true
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device / viewport
+      options:
+        - Mobile (< 640px)
+        - Tablet (640px - 1023px)
+        - Desktop (1024px - 1279px)
+        - Large Desktop (1280px+)
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: e.g., Chrome 131 on Windows 11, Safari on iOS 18
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or console logs
+      description: Optional screenshots or error output.

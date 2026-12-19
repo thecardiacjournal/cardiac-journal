@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Visit The Cardiac Journal
+    url: https://cardiac-journal.vercel.app
+    about: Open the live web app for Cardiac Care Technology students.
+  - name: Security Vulnerability Report
+    url: https://github.com/thecardiacjournal/cardiac-journal/security/policy
+    about: Please review SECURITY.md before reporting security issues.
