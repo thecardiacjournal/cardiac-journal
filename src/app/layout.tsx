@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Libre_Baskerville } from "next/font/google";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -21,13 +21,34 @@ const inter = Inter({
   fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#A30F2D" },
+    { media: "(prefers-color-scheme: dark)", color: "#14070A" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
   title: {
     default: SITE.name,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  keywords: [
+    "cardiology notes",
+    "cardiac care technology",
+    "ECG library",
+    "echocardiography library",
+    "cardiology exam preparation",
+    "cardiology mock tests",
+  ],
+  appleWebApp: {
+    capable: true,
+    title: "Cardiac Journal",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     type: "website",
     siteName: SITE.name,
