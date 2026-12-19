@@ -106,16 +106,11 @@ export function SiteHeader() {
         <Link
           href="/"
           onNavigate={closeAll}
-          className="inline-flex items-center gap-2.5 whitespace-nowrap font-serif text-[1.125rem] font-bold leading-none tracking-[-0.01em] text-primary no-underline transition-colors duration-150 ease-out hover:text-primary-hover lg:text-[1.25rem]"
+          className="inline-flex shrink-0 items-center no-underline transition-opacity duration-150 ease-out hover:opacity-90"
+          aria-label={SITE.name}
           aria-current={pathname === "/" || pathname === "/home" ? "page" : undefined}
         >
-          <BrandLogo
-            sizeClass="h-9 w-9 lg:h-11 lg:w-11"
-            width={44}
-            height={44}
-            decorative
-          />
-          <span>{SITE.name}</span>
+          <BrandLogo className="h-9 w-auto sm:h-10 lg:h-11" />
         </Link>
 
         {/* Desktop navigation (lg+) */}

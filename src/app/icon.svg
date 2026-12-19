@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" fill="#A30F2D"/>
-  <text
-    x="32"
-    y="47"
-    text-anchor="middle"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="44"
-    font-weight="700"
-    fill="#FFFFFF"
-  >C</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="64" height="64">
+  <rect width="88" height="88" fill="#14070A"/>
+  <g transform="translate(4, 6)">
+    <path d="M 40 65 C 40 65, 11 47, 11 29 C 11 19, 19 12, 28.5 12 C 34 12, 37.8 14.8, 40 18.8 C 42.2 14.8, 46 12, 51.5 12 C 61 12, 69 19, 69 29 C 69 47, 40 65, 40 65 Z"
+          fill="none" stroke="#E11D48" stroke-width="5.8" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="6,39 24,39 29,31 35,47 41,22 47,53 52,39 74,39"
+              fill="none" stroke="#F8FAFC" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
 </svg>

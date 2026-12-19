@@ -18,8 +18,8 @@ export default function AboutPage() {
       <Breadcrumbs items={[{ label: "About" }]} />
 
       <article className="max-w-[720px] border border-border bg-surface p-6 md:p-10">
-        <div className="flex flex-wrap items-center gap-4">
-          <BrandLogo sizeClass="h-16 w-16 md:h-20 md:w-20" width={80} height={80} />
+        <div className="flex flex-col items-start gap-4">
+          <BrandLogo className="h-14 w-auto md:h-16" />
           <div>
             <p className="overline-label text-primary">About the journal</p>
             <h1 className="mt-1">About {SITE.name}</h1>

@@ -68,13 +68,8 @@ export function HomeView() {
         <div className="page-container py-16 md:py-20 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <div className="flex items-center gap-3.5">
-                <BrandLogo
-                  sizeClass="h-12 w-12 md:h-14 md:w-14"
-                  width={56}
-                  height={56}
-                  decorative
-                />
+              <div className="flex items-center gap-3">
+                <BrandLogo markOnly className="h-10 w-auto md:h-12" />
                 <p className="overline-label text-primary">
                   Welcome to The Cardiac Journal
                 </p>

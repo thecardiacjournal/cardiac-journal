@@ -46,6 +46,14 @@
   --color-echo-liver: #eaeaea;
   --color-echo-liver-stroke: #9a9a9a;
 
+  /* Brand logo tokens (Light / White theme) */
+  --logo-heart: #a30f2d;
+  --logo-ecg: #1c1c1c;
+  --logo-divider: rgba(28, 28, 28, 0.22);
+  --logo-the: #a30f2d;
+  --logo-cardiac: #1c1c1c;
+  --logo-journal: #4a4a4a;
+
   /* Typography */
   --font-heading-stack: var(--font-libre-baskerville), Georgia, "Times New Roman", serif;
   --font-body-stack: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -106,6 +114,76 @@
   --color-ecg-grid-major: #44272d;
   --color-echo-liver: #242424;
   --color-echo-liver-stroke: #595959;
+
+  /* Brand logo tokens (Dark theme — matches Collection/svg.md) */
+  --logo-heart: #e11d48;
+  --logo-ecg: #f8fafc;
+  --logo-divider: rgba(248, 250, 252, 0.22);
+  --logo-the: #fb7185;
+  --logo-cardiac: #f8fafc;
+  --logo-journal: #cbd5e1;
+}
+
+/* Dark Red ECG Grid theme */
+:root[data-theme="crimson"] {
+  color-scheme: dark;
+
+  --color-primary: #fb7185;
+  --color-primary-bg: #be123c;
+  --color-primary-bg-hover: #e11d48;
+  --color-accent: #fb7185;
+  --color-background: #14070a;
+  --color-surface: #1f0c11;
+  --color-text-primary: #fff1f2;
+  --color-text-secondary: #e2b9bf;
+  --color-text-on-primary: #ffffff;
+  --color-link: #fb7185;
+  --color-primary-hover: #fda4af;
+  --color-primary-pressed: #9f1239;
+  --color-primary-tint: #3a121c;
+  --color-border: #4d1e29;
+  --color-border-strong: #fda4af;
+  --color-focus-ring: #fb7185;
+
+  --color-success: #5eead4;
+  --color-success-tint: #0d2a28;
+  --color-warning: #fcd34d;
+  --color-warning-tint: #32210b;
+  --color-error: #ff8a8a;
+  --color-error-tint: #3d1218;
+  --color-info: #93c5fd;
+  --color-info-tint: #13223b;
+
+  --color-footer-bg: #0d0406;
+  --color-footer-text: #fff1f2;
+  --color-footer-muted: #e2b9bf;
+  --color-footer-subtle: #c09098;
+  --color-footer-border: #3d1620;
+
+  --color-ecg-grid-minor: rgba(225, 29, 72, 0.12);
+  --color-ecg-grid-major: rgba(225, 29, 72, 0.28);
+  --color-echo-liver: #2b1118;
+  --color-echo-liver-stroke: #883244;
+
+  /* Brand logo tokens (Dark Red Grid theme) */
+  --logo-heart: #fb7185;
+  --logo-ecg: #fff1f2;
+  --logo-divider: rgba(255, 228, 230, 0.3);
+  --logo-the: #fda4af;
+  --logo-cardiac: #fff1f2;
+  --logo-journal: #fecdd3;
+}
+
+/* Full-page subtle ECG grid texture exclusively in Dark Red Grid theme */
+:root[data-theme="crimson"] body {
+  background-color: var(--color-background);
+  background-image:
+    linear-gradient(to right, rgba(225, 29, 72, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(225, 29, 72, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(225, 29, 72, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(225, 29, 72, 0.18) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+  background-attachment: fixed;
 }
 
 @theme inline {
@@ -317,31 +395,44 @@
   text-decoration: none;
 }
 
-/* Theme toggle icon visibility driven by data-theme (prevents hydration flicker) */
-.theme-icon-sun {
-  display: none;
-}
-.theme-icon-moon {
-  display: block;
-}
-:root[data-theme="dark"] .theme-icon-sun {
-  display: block;
-}
-:root[data-theme="dark"] .theme-icon-moon {
+/* Theme toggle icon & label visibility driven by data-theme (prevents hydration flicker) */
+.theme-icon-sun,
+.theme-icon-moon,
+.theme-icon-grid,
+.theme-label-light,
+.theme-label-dark,
+.theme-label-crimson {
   display: none;
 }
 
-.theme-label-light {
-  display: none;
+/* Default / Light theme shows next state: Dark */
+:root:not([data-theme]),
+:root[data-theme="light"] {
+  --toggle-state: light;
 }
-.theme-label-dark {
+:root:not([data-theme]) .theme-icon-sun,
+:root[data-theme="light"] .theme-icon-sun {
+  display: block;
+}
+:root:not([data-theme]) .theme-label-light,
+:root[data-theme="light"] .theme-label-light {
   display: inline;
 }
-:root[data-theme="dark"] .theme-label-light {
-  display: inline;
+
+/* Dark theme */
+:root[data-theme="dark"] .theme-icon-moon {
+  display: block;
 }
 :root[data-theme="dark"] .theme-label-dark {
-  display: none;
+  display: inline;
+}
+
+/* Dark Red Grid (crimson) theme */
+:root[data-theme="crimson"] .theme-icon-grid {
+  display: block;
+}
+:root[data-theme="crimson"] .theme-label-crimson {
+  display: inline;
 }
 
 .skip-link:focus {

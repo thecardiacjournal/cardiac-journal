@@ -15,16 +15,10 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-3 font-serif text-xl font-bold text-footer-text no-underline hover:text-primary-tint"
+              aria-label={SITE.name}
+              className="inline-flex items-center no-underline transition-opacity duration-150 ease-out hover:opacity-90"
             >
-              <BrandLogo
-                sizeClass="h-11 w-11"
-                width={44}
-                height={44}
-                decorative
-                className="border-footer-border"
-              />
-              <span>{SITE.name}</span>
+              <BrandLogo onDark className="h-11 w-auto sm:h-12" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-footer-muted">
               {SITE.tagline}. Structured academic resources, diagnostic

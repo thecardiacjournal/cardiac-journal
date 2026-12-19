@@ -1,11 +1,16 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "./Icons";
+import { GridIcon, MoonIcon, SunIcon } from "./Icons";
+
+const THEME_ORDER = ["light", "dark", "crimson"] as const;
+type ThemeMode = (typeof THEME_ORDER)[number];
 
 export function ThemeToggle() {
-  const toggleTheme = () => {
+  const cycleTheme = () => {
     const root = document.documentElement;
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    const current = (root.dataset.theme as ThemeMode) || "light";
+    const idx = THEME_ORDER.indexOf(current);
+    const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
     root.dataset.theme = next;
     try {
       window.localStorage.setItem("tcj-theme", next);
@@ -17,18 +22,19 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
-      title="Toggle light or dark mode"
+      onClick={cycleTheme}
+      title="Switch theme: Light, Dark, or Dark Red Grid"
+      aria-label="Switch theme between Light, Dark, and Dark Red Grid"
       className="inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-2 border border-border bg-surface px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary"
     >
-      <MoonIcon width={18} height={18} className="theme-icon-moon" />
-      <SunIcon width={18} height={18} className="theme-icon-sun" />
-      <span className="sr-only">Switch to </span>
-      <span className="hidden sm:inline lg:hidden xl:inline">
-        <span className="theme-label-dark">Dark</span>
+      <SunIcon width={17} height={17} className="theme-icon-sun" />
+      <MoonIcon width={17} height={17} className="theme-icon-moon" />
+      <GridIcon width={17} height={17} className="theme-icon-grid text-primary" />
+      <span className="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">
         <span className="theme-label-light">Light</span>
+        <span className="theme-label-dark">Dark</span>
+        <span className="theme-label-crimson">Red Grid</span>
       </span>
-      <span className="sr-only"> mode</span>
     </button>
   );
 }
