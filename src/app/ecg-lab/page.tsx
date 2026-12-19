@@ -6,7 +6,7 @@ import { EcgLabClient } from "@/components/EcgLabClient";
 export const metadata: Metadata = {
   title: "ECG Lab",
   description:
-    "Live interactive dual-channel ECG Lab covering 29 rhythms and morphologies including LVH, RVH, LAE, RAE, LBBB, RBBB, AV blocks, arrhythmias, ischemia, and electrolyte patterns.",
+    "Live interactive dual-channel ECG Lab covering 39 rhythms and morphologies including LVH, RVH, LAE, RAE, LBBB, RBBB, LAFB, LPFB, AV blocks, arrhythmias, ischemia, and electrolyte patterns with interactive measurement calipers.",
 };
 
 export default function EcgLabPage() {
@@ -18,11 +18,12 @@ export default function EcgLabPage() {
         <p className="overline-label text-primary">Interactive simulator</p>
         <h1 className="mt-3">ECG Lab</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-text-secondary">
-          Live dual-channel oscilloscope covering 29 essential rhythms, atrial
+          Live dual-channel oscilloscope covering 39 essential rhythms, atrial
           enlargements (LAE, RAE), ventricular hypertrophies (LVH, RVH), bundle
-          branch blocks (LBBB, RBBB), AV blocks, arrhythmias, ischemia, and
-          electrolyte changes. Switch sweep speed, gain, or Quiz mode to
-          sharpen bedside recognition.
+          branch and fascicular blocks (LBBB, RBBB, LAFB, LPFB), AV blocks,
+          arrhythmias, ischemia, and electrolyte changes. Switch sweep speed,
+          gain, interactive calipers, or Quiz mode to sharpen bedside
+          recognition.
         </p>
       </header>
 

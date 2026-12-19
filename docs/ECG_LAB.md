@@ -10,7 +10,7 @@ The **ECG Lab** (`/ecg-lab`) is a real-time 60 fps dual-channel `<canvas>` oscil
 | :--- | :--- |
 | [`src/app/ecg-lab/page.tsx`](../src/app/ecg-lab/page.tsx) | App Router page shell, metadata, breadcrumbs, and educational notice. |
 | [`src/components/EcgLabClient.tsx`](../src/components/EcgLabClient.tsx) | Live `<canvas>` oscilloscope, offscreen grid caching, RAF loop, controls, quiz mode, search, and category filters. |
-| [`src/lib/ecg-lab-data.ts`](../src/lib/ecg-lab-data.ts) | Structured catalog of all 29 patterns (`EcgLabId`, categories, HR, SpO₂, intervals, criteria, pearls). |
+| [`src/lib/ecg-lab-data.ts`](../src/lib/ecg-lab-data.ts) | Structured catalog of all 39 patterns (`EcgLabId`, categories, HR, SpO₂, intervals, criteria, pearls). |
 | [`src/lib/ecg-lab-waveforms.ts`](../src/lib/ecg-lab-waveforms.ts) | Pure, allocation-free mathematical waveform synthesizer returning `{ ecg, pleth, isRPeak }`. |
 
 ### Performance Design
@@ -29,13 +29,14 @@ The **ECG Lab** (`/ecg-lab`) is a real-time 60 fps dual-channel `<canvas>` oscil
 | **Sweep Speed** | `25 mm/s` (4.2 s window) or `50 mm/s` (2.1 s zoomed window). |
 | **Gain** | `5 mm/mV` (0.5×), `10 mm/mV` (1× standard), or `20 mm/mV` (2× amplified). |
 | **SpO₂ PLETH** | Shows or hides the lower pulse oximetry channel. |
+| **Calipers** | Pauses trace and lets you click two points (**A** and **B**) to measure `Δt` in `ms`, small boxes, and equivalent `bpm`. |
 | **Quiz Mode** | Hides diagnosis, intervals, and criteria until **Reveal diagnosis** is pressed. |
 | **Navigation** | **Prev / Next** buttons or `←` / `→` arrow keys. |
 | **Search & Filter** | Filter by any of the 7 clinical categories or search by name, lead, clue, or abbreviation. |
 
 ---
 
-## Complete Pattern Catalog (29 Patterns)
+## Complete Pattern Catalog (39 Patterns)
 
 ### Sinus Rhythms (4)
 1. **Normal Sinus Rhythm (NSR)** — Lead II · 72 bpm · Core
@@ -49,36 +50,46 @@ The **ECG Lab** (`/ecg-lab`) is a real-time 60 fps dual-channel `<canvas>` oscil
 7. **Left Ventricular Hypertrophy (LVH with Strain)** — Lead V5/V6 · 74 bpm · Intermediate *(default)*
 8. **Right Ventricular Hypertrophy (RVH)** — Lead V1 · 84 bpm · Intermediate
 
-### Bundle Branch Blocks (4)
+### Bundle Branch & Fascicular Blocks (7)
 9. **Left Bundle Branch Block (LBBB)** — Lead V6 · 70 bpm · Intermediate
 10. **Right Bundle Branch Block (RBBB)** — Lead V1 · 74 bpm · Intermediate
 11. **Incomplete RBBB** — Lead V1 · 72 bpm · Intermediate
-12. **Trifascicular Block (1st° AVB + RBBB)** — Lead V1 · 54 bpm · Advanced
+12. **Left Anterior Fascicular Block (LAFB)** — Lead II · 74 bpm · Intermediate
+13. **Left Posterior Fascicular Block (LPFB)** — Lead II · 72 bpm · Advanced
+14. **Bifascicular Block (RBBB + LAFB)** — Lead V1 · 66 bpm · Advanced
+15. **Trifascicular Block (1st° AVB + RBBB)** — Lead V1 · 54 bpm · Advanced
 
 ### Atrial & SVT (5)
-13. **Atrial Fibrillation (AFib)** — Lead II · 110 bpm · Core
-14. **Atrial Flutter (Typical 3:1)** — Lead II · 100 bpm · Core
-15. **Premature Atrial Contraction (PAC)** — Lead II · 76 bpm · Intermediate
-16. **Supraventricular Tachycardia (AVNRT)** — Lead II · 182 bpm · Intermediate
-17. **Wolff-Parkinson-White (WPW) Pattern** — Lead II · 82 bpm · Advanced
+16. **Atrial Fibrillation (AFib)** — Lead II · 110 bpm · Core
+17. **Atrial Flutter (Typical 3:1)** — Lead II · 100 bpm · Core
+18. **Premature Atrial Contraction (PAC)** — Lead II · 76 bpm · Intermediate
+19. **Supraventricular Tachycardia (AVNRT)** — Lead II · 182 bpm · Intermediate
+20. **Wolff-Parkinson-White (WPW) Pattern** — Lead II · 82 bpm · Advanced
 
-### AV Blocks (4)
-18. **First-Degree AV Block** — Lead II · 68 bpm · Core
-19. **2nd-Degree AV Block — Mobitz I (Wenckebach)** — Lead II · 62 bpm · Intermediate
-20. **2nd-Degree AV Block — Mobitz II** — Lead II · 54 bpm · Intermediate
-21. **Third-Degree (Complete) AV Block** — Lead II · 38 bpm · Advanced
+### AV Blocks & Escape Rhythms (5)
+21. **First-Degree AV Block** — Lead II · 68 bpm · Core
+22. **2nd-Degree AV Block — Mobitz I (Wenckebach)** — Lead II · 62 bpm · Intermediate
+23. **2nd-Degree AV Block — Mobitz II** — Lead II · 54 bpm · Intermediate
+24. **Third-Degree (Complete) AV Block** — Lead II · 38 bpm · Advanced
+25. **Junctional Escape Rhythm** — Lead II · 48 bpm · Intermediate
 
-### Ventricular Arrhythmias (3)
-22. **Premature Ventricular Contraction (PVC)** — Lead II · 74 bpm · Core
-23. **Monomorphic Ventricular Tachycardia (VT)** — Lead II · 176 bpm · Core
-24. **Torsades de Pointes (Polymorphic VT)** — Lead II · 215 bpm · Advanced
+### Ventricular Arrhythmias (5)
+26. **Premature Ventricular Contraction (PVC)** — Lead II · 74 bpm · Core
+27. **Monomorphic Ventricular Tachycardia (VT)** — Lead II · 176 bpm · Core
+28. **Torsades de Pointes (Polymorphic VT)** — Lead II · 215 bpm · Advanced
+29. **Ventricular Fibrillation (VFib)** — Lead II · 0 bpm · Core
+30. **Asystole (Flatline)** — Lead II · 0 bpm · Core
 
-### Ischemia, Electrolytes & Channels (5)
-25. **Acute STEMI (Convex ST Elevation)** — Lead II · 86 bpm · Core
-26. **Subendocardial Ischemia / NSTEMI** — Lead V5 · 90 bpm · Intermediate
-27. **Hyperkalemia (Peaked T Waves)** — Lead V3 · 64 bpm · Intermediate
-28. **Hypokalemia (Prominent U Waves)** — Lead V3 · 70 bpm · Intermediate
-29. **Brugada Pattern (Type 1 Coved)** — Lead V1/V2 · 72 bpm · Advanced
+### Ischemia, Electrolytes & Channels (9)
+31. **Acute STEMI (Convex ST Elevation)** — Lead II · 86 bpm · Core
+32. **Subendocardial Ischemia / NSTEMI** — Lead V5 · 90 bpm · Intermediate
+33. **Acute Pericarditis (Diffuse Concave ST↑)** — Lead II · 96 bpm · Intermediate
+34. **Wellens Syndrome (Type A Biphasic T)** — Lead V2/V3 · 70 bpm · Advanced
+35. **Hyperkalemia (Peaked T Waves)** — Lead V3 · 64 bpm · Intermediate
+36. **Hypokalemia (Prominent U Waves)** — Lead V3 · 70 bpm · Intermediate
+37. **Long QT Syndrome (Prolonged QTc)** — Lead II · 62 bpm · Intermediate
+38. **Digoxin Effect (Scooped ST Depression)** — Lead V5 · 66 bpm · Intermediate
+39. **Brugada Pattern (Type 1 Coved)** — Lead V1/V2 · 72 bpm · Advanced
 
 ---
 

@@ -9,7 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **ECG Lab (`/ecg-lab`)** — Dedicated live 60 fps dual-channel `<canvas>` oscilloscope simulator modeled on the home page bedside monitor with **29 synthesized ECG patterns** across 7 categories (including **LVH, RVH, LAE, RAE, LBBB, RBBB**, AV blocks, atrial/SVT rhythms, ventricular arrhythmias, ischemia, electrolytes, and Brugada).
+- **ECG Lab (`/ecg-lab`)** — Dedicated live 60 fps dual-channel `<canvas>` oscilloscope simulator modeled on the home page bedside monitor with **39 synthesized ECG patterns** across 7 categories (including **LVH, RVH, LAE, RAE, LBBB, RBBB, LAFB, LPFB, Bifascicular, Trifascicular, Junctional Escape, Pericarditis, Wellens, Long QT, Digoxin Effect, VFib, Asystole**, AV blocks, atrial/SVT rhythms, ventricular arrhythmias, ischemia, electrolytes, and Brugada) plus **interactive measurement calipers** (`Δt` ms, small boxes, equiv. bpm).
+- **Animation Lab Module 02 (`ConductionSystemModule`)** — Interactive Cardiac Conduction System schematic synced with Lead II ECG, slow-mo playback, stage selector, and clinical pathology correlates.
+- **Security, Quality & Repo Hygiene** — Added HTTP security headers in `next.config.ts`, sliding-window API rate limiting (`src/lib/rate-limit.ts`) on `/api/case-answer` and `/api/chat`, CodeQL workflow, `CODEOWNERS`, `public/.well-known/security.txt`, `.editorconfig`, `.gitattributes`, `.nvmrc`, `!.env.example` fix in `.gitignore`, removed unused Next.js starter SVGs, and added Node built-in unit tests (`npm test`) wired into CI.
 - Interactive ECG Lab controls: Play/Pause (`Space`), sweep speed (`25` / `50 mm/s`), gain (`5` / `10` / `20 mm/mV`), `SpO₂` PLETH toggle, blind **Quiz mode**, Prev/Next (`←` / `→`), search, and category filters.
 - **3D Animation Lab (`/animation-lab`)** — Interactive Three.js Cardiac Cycle simulation (Module 01) with hinged damped valves, cutaway mode, 4 camera presets, synchronized Lead II ECG & Wiggers pressure curves, 3D-projected anatomy labels, and Web Audio S1/S2 heart sound synthesis.
 - **3-Theme Editorial Design System** — Switchable **Light**, **Dark**, and **Red Grid** (GPU-composited millimeter ECG grid) themes with an inline theme-reactive brand logo.
@@ -17,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Server-Verified Answer Reveal** — `POST /api/case-answer` (`Cache-Control: no-store`) for ECG Library (answers only) and Echo Library (MCQ options + answer reveal).
 - **Free Study Assistant** — `POST /api/chat` searching notes, question banks, ECG/Echo cases, and video lectures without paid LLM keys.
 - **PWA & Social Metadata** — Dynamic `icon.svg`, `apple-icon`, `icon-192`, `icon-512`, maskable icon, `manifest.ts`, `opengraph-image`, and `twitter-image`.
+- **Study Assistant Mascot ("Pulsey")** — Upgraded `StudyChatbot.tsx` with a playful, theme-reactive heart mascot avatar (`PulseyAvatar.tsx`), mobile-first `dvh` responsive panel, typing indicator, Copy & Clear buttons, safe inline formatting, and upgraded `/api/chat` searching all **39 ECG Lab patterns**, bedside normal ranges, comparison cards (LBBB vs RBBB, LAE vs RAE, STEMI vs Pericarditis), clinical synonyms, and greetings.
+- **Phase 1 Screenshot Gallery** — Embedded 8 live screenshots under `docs/assets/` in `README.md`.
 - **Docker Support** — Multi-stage non-root standalone `Dockerfile`, `Dockerfile.dev`, `.dockerignore`, `compose.yaml` (production + optional `dev` profile), conditional `output: "standalone"` in `next.config.ts`, and `docs/DOCKER.md`.
 - **GitHub Community & Documentation** — Detailed `README.md`, `docs/SETUP.md`, `docs/ECG_LAB.md`, `LICENSE` (MIT), `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue templates, PR template, Dependabot config, and GitHub Actions CI workflow.
 
@@ -25,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added row-number key fallback (`EchoN` / `ECG N`) when spreadsheets omit an explicit `Case Number` column.
 - Resolved scroll and animation lag by replacing `background-attachment: fixed` with GPU-composited `body::before`, using ref-driven scroll progress, adding offscreen canvas grid caching, and auto-pausing `HeroMonitor`, `EcgLabClient`, and `CardiacCycle3D` when off-screen or hidden.
 - Removed hardcoded dummy notes, hardcoded SVG card libraries, and student-facing backend infrastructure mentions.
-- Prevented repeated pattern names in ECG Lab catalog cards and tightened desktop header spacing at `1024px`.
+- Prevented repeated pattern names in ECG Lab catalog cards and fixed desktop header `Red Grid` button clipping across `1024px–1280px` viewports.
 
 ---
 

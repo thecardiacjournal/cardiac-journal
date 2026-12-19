@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CardiacCycle3D } from "@/components/CardiacCycle3D";
+import { ConductionSystemModule } from "@/components/ConductionSystemModule";
 import {
   DriveLoadingSkeleton,
   YouTubeVideosSection,
@@ -29,6 +30,8 @@ export default function AnimationLabPage() {
       </header>
 
       <CardiacCycle3D />
+
+      <ConductionSystemModule />
 
       <Suspense
         fallback={

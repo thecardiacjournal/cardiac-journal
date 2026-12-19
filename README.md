@@ -39,6 +39,7 @@ A fast, academic learning hub built for **Cardiac Care Technology (CCT)** studen
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots (Phase 1)](#screenshots-phase-1)
 - [Key Features](#key-features)
 - [Live ECG Lab — 29 Patterns](#live-ecg-lab--29-patterns)
 - [Interactive 3D Animation Lab](#interactive-3d-animation-lab)
@@ -69,24 +70,75 @@ A fast, academic learning hub built for **Cardiac Care Technology (CCT)** studen
 
 ---
 
+## Screenshots (Phase 1)
+
+<div align="center">
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/home-monitor.png" alt="Home page with live dual-channel ECG monitor" width="100%" /><br />
+      <sub><b>Home &amp; Live Monitor</b> — Dual-channel Lead II + SpO₂ (Red Grid theme)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/bedside-tools.png" alt="Quick bedside tools and live cardiac cycle" width="100%" /><br />
+      <sub><b>Quick Bedside Tools</b> — Live cycle, HR/QTc calculator &amp; references</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/ecg-lab-monitor.png" alt="ECG Lab live LVH monitor" width="100%" /><br />
+      <sub><b>ECG Lab Monitor</b> — Live LVH waveform, speed, gain &amp; calipers</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/ecg-lab-catalog.png" alt="ECG Lab searchable pattern catalog" width="100%" /><br />
+      <sub><b>ECG Lab Catalog</b> — Searchable, filterable rhythm library</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/ecg-library.jpg" alt="ECG Library real case strips" width="100%" /><br />
+      <sub><b>ECG Library</b> — Real anonymized cases with on-demand answers</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/echo-library.jpg" alt="Echo Library cases and MCQs" width="100%" /><br />
+      <sub><b>Echo Library</b> — Echo frames &amp; loops with MCQs and answers</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/mock-tests.png" alt="AI Mock Tests configuration screen" width="100%" /><br />
+      <sub><b>AI Mock Tests</b> — Randomized timed quizzes &amp; score breakdown</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/animation-lab-3d.jpg" alt="Animation Lab Module 01 3D Cardiac Cycle" width="100%" /><br />
+      <sub><b>Animation Lab (3D)</b> — Interactive cardiac cycle, valves &amp; Wiggers curves</sub>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+---
+
 ## Key Features
 
 | Module | What Students Get |
 | :--- | :--- |
 | **Cardiology Notes** | Year-wise Second & Third Year CCT libraries organized by subject (presentations, typed notes, handwritten notes). |
 | **Exam Preparation** | Dedicated Second Year and Third Year PYQ & most-repeated question archives. |
-| **ECG Lab** | Live 60 fps dual-channel `<canvas>` oscilloscope with **29 synthesized ECG patterns** (incl. LVH, RVH, LAE, RAE, LBBB, RBBB), sweep speed (`25`/`50 mm/s`), gain (`5`/`10`/`20 mm/mV`), `SpO₂` PLETH trace, and blind **Quiz mode**. |
+| **ECG Lab** | Live 60 fps dual-channel `<canvas>` oscilloscope with **39 synthesized ECG patterns** (incl. LVH, RVH, LAE, RAE, LBBB, RBBB, LAFB, LPFB, Pericarditis, Wellens, VFib, Asystole), sweep speed (`25`/`50 mm/s`), gain (`5`/`10`/`20 mm/mV`), `SpO₂` PLETH trace, **interactive calipers** (`Δt` ms / boxes / bpm), and blind **Quiz mode**. |
 | **ECG Library** | Real anonymized ECG case gallery with zoomable viewer and on-demand **View answer** reveal (answers only — no MCQ spoilers). |
 | **Echo Library** | Transthoracic echocardiography still frames & loops with interactive MCQ options and server-verified answer reveal. |
 | **AI Mock Tests** | Randomized MCQ assessments with timer, topic filtering, instant explanations, and score breakdowns. |
-| **Animation Lab** | Interactive **3D Cardiac Cycle** (Three.js) with hinged valve motion, cutaway mode, 4 camera presets, synchronized Lead II ECG & Wiggers pressure curves, 3D-projected anatomy labels, and Web Audio **S1/S2** heart sound synthesis. |
+| **Animation Lab** | **Module 01:** Interactive **3D Cardiac Cycle** (Three.js) with hinged valves, cutaway mode, 4 camera presets, Lead II ECG & Wiggers curves, anatomy labels, and Web Audio **S1/S2** sounds. **Module 02:** Interactive **Cardiac Conduction System** schematic synced with Lead II ECG. |
 | **Bedside Tools Strip** | Quick-access interactive heart beat demo, clinical calculators, normal reference ranges, and cardiac conduction timeline on the home page. |
-| **Study Assistant** | Built-in search chatbot (`/api/chat`) querying notes, question banks, ECG/Echo cases, and video lectures — **100% free, zero paid LLM API keys**. |
+| **Study Assistant (Pulsey)** | Friendly heart-mascot chatbot (`/api/chat`) searching all **39 ECG Lab patterns**, bedside reference intervals, note libraries, question banks, ECG/Echo cases, and video lectures — **100% free, zero paid LLM API keys**. |
 | **3-Theme Engine** | Instant switching between **Light** (editorial white), **Dark** (charcoal), and **Red Grid** (dark crimson millimeter ECG grid) — with a theme-reactive brand logo. |
 
 ---
 
-## Live ECG Lab — 29 Patterns
+## Live ECG Lab — 39 Patterns
 
 Modeled directly after the home page bedside monitor (`HeroMonitor`), [`/ecg-lab`](https://cardiac-journal.vercel.app/ecg-lab) synthesizes every waveform in real time inside pure TypeScript functions ([`src/lib/ecg-lab-waveforms.ts`](./src/lib/ecg-lab-waveforms.ts)) with zero per-frame allocations.
 
@@ -94,13 +146,13 @@ Modeled directly after the home page bedside monitor (`HeroMonitor`), [`/ecg-lab
 | :--- | :--- |
 | **Sinus Rhythms (4)** | Normal Sinus Rhythm (NSR), Sinus Bradycardia, Sinus Tachycardia, Sinus Arrhythmia |
 | **Hypertrophy & Atrial Enlargement (4)** | **LAE** (*P mitrale*), **RAE** (*P pulmonale*), **LVH** (with strain), **RVH** (dominant R in V1) |
-| **Bundle Branch Blocks (4)** | **LBBB** (broad notched M in V6), **RBBB** (*rsR'* in V1), Incomplete RBBB, Trifascicular Block |
+| **Bundle Branch & Fascicular Blocks (7)** | **LBBB**, **RBBB**, Incomplete RBBB, **LAFB**, **LPFB**, Bifascicular (RBBB+LAFB), Trifascicular |
 | **Atrial & SVT (5)** | Atrial Fibrillation (AFib), Atrial Flutter (3:1 sawtooth), PAC, SVT (AVNRT), WPW (delta wave) |
-| **AV Blocks (4)** | 1st° AV Block, Mobitz I (Wenckebach), Mobitz II, 3rd° Complete AV Block |
-| **Ventricular Arrhythmias (3)** | PVC, Monomorphic VT, Torsades de Pointes |
-| **Ischemia, Electrolytes & Channels (5)** | Acute STEMI, NSTEMI, Hyperkalemia (peaked T), Hypokalemia (U wave), Brugada (Type 1 coved) |
+| **AV Blocks & Escape (5)** | 1st° AV Block, Mobitz I (Wenckebach), Mobitz II, 3rd° Complete AV Block, Junctional Escape |
+| **Ventricular Arrhythmias (5)** | PVC, Monomorphic VT, Torsades de Pointes, Ventricular Fibrillation (VFib), Asystole |
+| **Ischemia, Electrolytes & Channels (9)** | Acute STEMI, NSTEMI, Acute Pericarditis, Wellens (Type A), Hyperkalemia, Hypokalemia, Long QT, Digoxin Effect, Brugada (Type 1) |
 
-**Interactive controls:** `Play/Pause` · `25 / 50 mm/s` sweep · `5 / 10 / 20 mm/mV` gain · `SpO₂` toggle · `Quiz mode` (blind rhythm ID + reveal) · `Prev/Next` · Keyboard shortcuts (`Space`, `←`, `→`).
+**Interactive controls:** `Play/Pause` · `25 / 50 mm/s` sweep · `5 / 10 / 20 mm/mV` gain · `SpO₂` toggle · **`Calipers`** (`Δt` ms, small boxes, equiv. bpm) · `Quiz mode` (blind rhythm ID + reveal) · `Prev/Next` · Keyboard shortcuts (`Space`, `←`, `→`).
 
 See the full catalog & developer guide in [**`docs/ECG_LAB.md`**](./docs/ECG_LAB.md).
 
@@ -256,6 +308,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```bash
 npm run lint
 npx tsc --noEmit
+npm test
 npm run build
 ```
 
@@ -320,8 +373,12 @@ the-cardiac-journal/
 │   ├── content/               # Subject metadata, updates, fallback quizzes
 │   └── lib/                   # API loaders, waveform engine, search, site config
 ├── .dockerignore              # Excludes secrets, node_modules & docs from images
+├── .editorconfig              # Consistent indentation & UTF-8 LF rules
 ├── .env.example               # Environment variable template
+├── .gitattributes             # Cross-platform line-ending rules
+├── .nvmrc                     # Pinned Node.js version (22)
 ├── AGENTS.md                  # Next.js 16 workspace instructions
+├── tests/                     # Node built-in unit test suite (`npm test`)
 ├── CHANGELOG.md               # Release & feature history
 ├── CODE_OF_CONDUCT.md         # Community standards
 ├── compose.yaml               # Production & dev Docker Compose config
@@ -339,6 +396,8 @@ the-cardiac-journal/
 
 - **Server-only credentials:** API keys are read strictly inside server components and route handlers.
 - **No answer leakage:** ECG and Echo answers are never serialized into initial HTML, props, or client bundles; they are returned exclusively by `POST /api/case-answer` with `Cache-Control: no-store`.
+- **Rate limiting & HTTP headers:** Per-instance sliding-window rate limits protect `/api/case-answer` and `/api/chat` (`429` + `Retry-After`), and `next.config.ts` applies `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Automated security scanning:** Weekly & PR **CodeQL** analysis (`.github/workflows/codeql.yml`) plus `public/.well-known/security.txt`.
 - **Clean student UI:** No internal backend configuration, keys, or admin folder identifiers are exposed to students.
 - **Safe cache refresh:** `POST /api/drive/sync` fails closed (`503`) if `DRIVE_REVALIDATE_SECRET` is unset, and returns `401` on mismatch.
 

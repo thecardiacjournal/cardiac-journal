@@ -25,7 +25,7 @@ export function ThemeToggle() {
       onClick={cycleTheme}
       title="Switch theme: Light, Dark, or Dark Red Grid"
       aria-label="Switch theme between Light, Dark, and Dark Red Grid"
-      className="inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-2 border border-border bg-surface px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary"
+      className="inline-flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-1.5 border border-border bg-surface px-2 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary sm:h-11 sm:min-w-[44px] sm:px-2.5"
     >
       <SunIcon width={17} height={17} className="theme-icon-sun" />
       <MoonIcon width={17} height={17} className="theme-icon-moon" />

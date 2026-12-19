@@ -8,14 +8,15 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
-import { Badge } from "./Badge";
 import {
   ArrowUpRightIcon,
+  CheckSquareIcon,
   CloseIcon,
-  MessageSquareIcon,
   SendIcon,
 } from "./Icons";
+import { PulseyAvatar } from "./PulseyAvatar";
 
 interface ChatSource {
   title: string;
@@ -28,31 +29,75 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
-  mode?: "ai" | "library";
   sources?: ChatSource[];
 }
 
 const STARTER_PROMPTS = [
-  "Pharmacology",
-  "ECG Library",
-  "Echo Library",
-  "Animation Lab",
+  "LVH criteria",
+  "RBBB vs LBBB",
+  "Normal PR & QRS",
+  "Pericarditis",
+  "LAE vs RAE",
+  "3D Cardiac Cycle",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Ask a cardiology question or search subject notes, ECG cases, Echo views, and exam preparation resources.",
-  mode: "library",
+  text: "Hey! I'm **Pulsey**, your cardiology study buddy. Ask about any of our **39 ECG patterns**, normal intervals, notes, Echo views, or mock test topics.",
 };
+
+/** Safe lightweight inline markdown renderer (**bold** and *italic* only — no HTML injection). */
+function renderFormattedLine(line: string, lineKey: string): ReactNode[] {
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    const key = `${lineKey}-${idx}`;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={key} className="font-semibold text-text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={key} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return <span key={key}>{part}</span>;
+  });
+}
+
+function RichMessageText({ text, isUser }: { text: string; isUser: boolean }) {
+  if (isUser) {
+    return <p className="whitespace-pre-line">{text}</p>;
+  }
+  const lines = text.split("\n");
+  return (
+    <div className="space-y-1">
+      {lines.map((line, i) => {
+        if (!line.trim()) return <div key={`sp-${i}`} className="h-1" />;
+        return (
+          <p key={`ln-${i}`} className="leading-relaxed">
+            {renderFormattedLine(line, `ln-${i}`)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export function StudyChatbot() {
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const seqRef = useRef(0);
 
   // Close floating panel when Activity hides a route.
@@ -62,11 +107,15 @@ export function StudyChatbot() {
 
   useEffect(() => {
     if (!open) return;
-    endRef.current?.scrollIntoView({ behavior: "auto" });
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, open, loading]);
 
   useEffect(() => {
     if (!open) return;
+    // Focus input on desktop without popping keyboard awkwardly on small phones
+    if (window.innerWidth >= 640) {
+      inputRef.current?.focus();
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
@@ -99,7 +148,6 @@ export function StudyChatbot() {
       const data = (await res.json()) as {
         answer?: string;
         error?: string;
-        mode?: "ai" | "library";
         sources?: ChatSource[];
       };
 
@@ -112,8 +160,7 @@ export function StudyChatbot() {
           text:
             data.answer ??
             data.error ??
-            "Sorry, I could not look that up right now. Please browse Cardiology Notes directly.",
-          mode: data.mode ?? "library",
+            "Sorry, I couldn't look that up right now. Please browse Cardiology Notes or ECG Lab directly.",
           sources: data.sources ?? [],
         },
       ]);
@@ -125,7 +172,6 @@ export function StudyChatbot() {
           id: `e-${seqRef.current}`,
           role: "assistant",
           text: "Connection error while searching study resources. Please try again.",
-          mode: "library",
         },
       ]);
     } finally {
@@ -138,109 +184,176 @@ export function StudyChatbot() {
     void sendMessage(input);
   };
 
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text.replace(/\*\*/g, "").replace(/\*/g, ""));
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
+    } catch {
+      // Ignore clipboard failures in restricted contexts
+    }
+  };
+
+  const handleClear = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setCopiedId(null);
+  };
+
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+    <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       {open && (
         <section
           role="dialog"
-          aria-label="Study Assistant"
-          className="chat-slide-up mb-3 flex h-[min(78vh,540px)] w-[calc(100vw-2rem)] flex-col border border-border bg-surface sm:w-[390px]"
+          aria-label="Pulsey Study Assistant"
+          className="chat-slide-up mb-3 flex h-[min(78dvh,560px)] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden border border-border bg-surface shadow-xl"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
-            <div>
-              <p className="font-serif text-sm font-bold text-text-primary">
-                Study Assistant
-              </p>
-              <p className="text-[11px] text-text-secondary">
-                Educational search &amp; quick revision · Not for clinical care
-              </p>
+          {/* Header with playful mascot avatar */}
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-background px-3.5 py-2.5 sm:px-4 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <PulseyAvatar size={38} pulse={loading} />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate font-serif text-sm font-bold text-text-primary">
+                    Pulsey
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-success"
+                  />
+                </div>
+                <p className="truncate text-[11px] text-text-secondary">
+                  Study buddy · Educational use only
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close study assistant"
-              className="inline-flex h-10 w-10 items-center justify-center border border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
-            >
-              <CloseIcon width={16} height={16} />
-            </button>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex h-9 items-center border border-border bg-surface px-2 text-[11px] font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close study assistant"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text-primary transition-colors hover:border-primary hover:text-primary"
+              >
+                <CloseIcon width={16} height={16} />
+              </button>
+            </div>
           </div>
 
           {/* Message area */}
-          <div className="flex-1 space-y-4 overflow-y-auto p-4">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={msg.role === "user" ? "flex justify-end" : "flex justify-start"}
-              >
+          <div
+            aria-live="polite"
+            className="flex-1 space-y-3.5 overflow-y-auto overscroll-contain p-3.5 sm:p-4"
+          >
+            {messages.map((msg) => {
+              const isUser = msg.role === "user";
+              return (
                 <div
-                  className={`max-w-[90%] border p-3 text-sm leading-relaxed ${
-                    msg.role === "user"
-                      ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                      : "border-border bg-background text-text-primary"
-                  }`}
+                  key={msg.id}
+                  className={`flex items-start gap-2 ${isUser ? "justify-end" : "justify-start"}`}
                 >
-                  {msg.role === "assistant" && msg.mode && (
-                    <div className="mb-1.5">
-                      <Badge
-                        variant={msg.mode === "ai" ? "info" : "neutral"}
-                        uppercase
-                      >
-                        {msg.mode === "ai" ? "AI-assisted" : "Journal search"}
-                      </Badge>
-                    </div>
-                  )}
+                  {!isUser && <PulseyAvatar size={28} className="mt-0.5" />}
 
-                  <p className="whitespace-pre-line">{msg.text}</p>
+                  <div
+                    className={`min-w-0 max-w-[85%] border p-3 text-[13px] sm:text-sm ${
+                      isUser
+                        ? "border-primary-bg bg-primary-bg text-text-on-primary"
+                        : "border-border bg-background text-text-primary"
+                    }`}
+                  >
+                    <RichMessageText text={msg.text} isUser={isUser} />
 
-                  {msg.sources && msg.sources.length > 0 && (
-                    <div className="mt-3 border-t border-border pt-2.5">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
-                        Related resources
-                      </p>
-                      <ul className="space-y-1.5">
-                        {msg.sources.map((src) => (
-                          <li key={`${src.href}-${src.title}`}>
-                            {src.external ? (
-                              <a
-                                href={src.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="prose-link inline-flex items-center gap-1 text-xs font-semibold"
-                              >
-                                <span>
-                                  {src.title} ({src.category})
-                                </span>
-                                <ArrowUpRightIcon width={12} height={12} />
-                              </a>
-                            ) : (
-                              <Link
-                                href={src.href}
-                                onNavigate={() => setOpen(false)}
-                                className="prose-link text-xs font-semibold"
-                              >
-                                {src.title} · {src.category}
-                              </Link>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                    {msg.sources && msg.sources.length > 0 && (
+                      <div className="mt-2.5 border-t border-border pt-2">
+                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
+                          Jump to resource
+                        </p>
+                        <ul className="space-y-1">
+                          {msg.sources.map((src) => (
+                            <li key={`${src.href}-${src.title}`}>
+                              {src.external ? (
+                                <a
+                                  href={src.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="prose-link inline-flex items-center gap-1 text-xs font-semibold"
+                                >
+                                  <span>
+                                    {src.title} ({src.category})
+                                  </span>
+                                  <ArrowUpRightIcon width={12} height={12} />
+                                </a>
+                              ) : (
+                                <Link
+                                  href={src.href}
+                                  onNavigate={() => setOpen(false)}
+                                  className="prose-link inline-block text-xs font-semibold"
+                                >
+                                  {src.title} ·{" "}
+                                  <span className="font-normal text-text-secondary">
+                                    {src.category}
+                                  </span>
+                                </Link>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {!isUser && msg.id !== "welcome" && (
+                      <div className="mt-2 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(msg.id, msg.text)}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.05em] text-text-secondary transition-colors hover:text-primary"
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <CheckSquareIcon width={11} height={11} />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <span>Copy</span>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {loading && (
-              <p className="text-xs text-text-secondary" role="status">
-                Searching study library…
-              </p>
+              <div className="flex items-center gap-2" role="status">
+                <PulseyAvatar size={28} pulse />
+                <div className="flex items-center gap-1 border border-border bg-background px-3 py-2.5">
+                  <span className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span
+                    className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary"
+                    style={{ animationDelay: "0.15s" }}
+                  />
+                  <span
+                    className="pulsey-dot h-1.5 w-1.5 rounded-full bg-primary"
+                    style={{ animationDelay: "0.3s" }}
+                  />
+                  <span className="sr-only">Pulsey is thinking…</span>
+                </div>
+              </div>
             )}
 
             {messages.length === 1 && !loading && (
-              <div className="pt-1">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
-                  Try asking
+              <div className="pl-9 pt-1">
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
+                  Quick questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {STARTER_PROMPTS.map((prompt) => (
@@ -248,7 +361,7 @@ export function StudyChatbot() {
                       key={prompt}
                       type="button"
                       onClick={() => void sendMessage(prompt)}
-                      className="min-h-[36px] border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary"
+                      className="min-h-[34px] border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary active:scale-[0.98]"
                     >
                       {prompt}
                     </button>
@@ -263,17 +376,18 @@ export function StudyChatbot() {
           {/* Composer */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-border bg-surface p-3"
+            className="flex items-center gap-2 border-t border-border bg-surface p-2.5 sm:p-3"
           >
             <label htmlFor={inputId} className="sr-only">
-              Ask a cardiology study question
+              Ask Pulsey a cardiology study question
             </label>
             <input
+              ref={inputRef}
               id={inputId}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about ECG, echo, drugs, or notes…"
+              placeholder="Ask LVH, PR interval, Echo, drugs…"
               maxLength={400}
               className="h-11 min-w-0 flex-1 border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-border-strong"
             />
@@ -281,7 +395,7 @@ export function StudyChatbot() {
               type="submit"
               disabled={!input.trim() || loading}
               aria-label="Send question"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-primary-bg bg-primary-bg text-text-on-primary transition-colors duration-150 ease-out hover:border-primary-bg-hover hover:bg-primary-bg-hover disabled:border-border disabled:bg-border disabled:text-text-secondary disabled:cursor-not-allowed"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-primary-bg bg-primary-bg text-text-on-primary transition-colors duration-150 ease-out hover:border-primary-bg-hover hover:bg-primary-bg-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-text-secondary"
             >
               <SendIcon width={17} height={17} />
             </button>
@@ -289,25 +403,24 @@ export function StudyChatbot() {
         </section>
       )}
 
-      {/* Toggle Button */}
+      {/* Playful floating launcher button */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={open ? "Close study assistant" : "Open study assistant"}
-        className="inline-flex h-12 items-center gap-2 border-2 border-primary-bg bg-primary-bg px-4 text-sm font-semibold text-text-on-primary transition-colors duration-150 ease-out hover:border-primary-bg-hover hover:bg-primary-bg-hover"
+        aria-label={open ? "Close Pulsey study assistant" : "Open Pulsey study assistant"}
+        className="group inline-flex h-12 items-center gap-2 border-2 border-primary-bg bg-primary-bg pl-1.5 pr-3.5 text-sm font-semibold text-text-on-primary transition-transform duration-150 ease-out hover:bg-primary-bg-hover active:scale-[0.97] sm:h-13 sm:pl-2 sm:pr-4"
       >
         {open ? (
-          <>
+          <span className="inline-flex h-9 w-9 items-center justify-center">
             <CloseIcon width={18} height={18} />
-            <span>Close</span>
-          </>
+          </span>
         ) : (
-          <>
-            <MessageSquareIcon width={18} height={18} />
-            <span>Study help</span>
-          </>
+          <PulseyAvatar size={36} pulse />
         )}
+        <span className="whitespace-nowrap">
+          {open ? "Close" : "Ask Pulsey"}
+        </span>
       </button>
     </div>
   );

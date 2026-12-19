@@ -4,6 +4,9 @@ import {
   matchCaseAnswer,
   type RevealedCaseAnswer,
 } from "@/lib/case-answer-types";
+import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
+
+const answerLimiter = createRateLimiter({ limit: 45, windowMs: 60_000 });
 
 interface CaseLookupInput {
   fileId: string;
@@ -62,6 +65,20 @@ function buildRevealed(
  * only when "View answer" is pressed.
  */
 export async function POST(request: Request) {
+  const rl = answerLimiter.check(getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many answer requests. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rl.retryAfterSec),
+        },
+      }
+    );
+  }
+
   let body: {
     kind?: string;
     fileId?: string;

@@ -24,7 +24,7 @@ export interface EcgSample {
 }
 
 /**
- * Real-time mathematical synthesizer for all 29 ECG Lab patterns.
+ * Real-time mathematical synthesizer for all 39 ECG Lab patterns.
  * Pure functions — zero allocations, safe to run at 60 fps in <canvas>.
  */
 export function sampleEcgLabWaveform(
@@ -211,6 +211,46 @@ export function sampleEcgLabWaveform(
       return { ecg, pleth, isRPeak: p > 0.36 && p < 0.41 };
     }
 
+    case "lafb": {
+      // Lead II rS pattern: small initial r followed by deep dominant S wave
+      const rr = 0.81;
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.17, 0.026, 0.15) +
+        gaussian(p, 0.315, 0.01, 0.28) + // small r
+        gaussian(p, 0.345, 0.016, -0.92) + // deep dominant S
+        gaussian(p, 0.6, 0.055, 0.28);
+      const pleth = gaussian(p, 0.52, 0.075, 0.78) + gaussian(p, 0.7, 0.055, 0.28);
+      return { ecg, pleth, isRPeak: p > 0.305 && p < 0.33 };
+    }
+
+    case "lpfb": {
+      // Lead II qR pattern: small q followed by tall R wave
+      const rr = 0.833;
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.17, 0.026, 0.15) +
+        gaussian(p, 0.305, 0.01, -0.24) + // small q
+        gaussian(p, 0.335, 0.014, 1.08) + // tall R
+        gaussian(p, 0.6, 0.055, 0.26);
+      const pleth = gaussian(p, 0.52, 0.075, 0.76) + gaussian(p, 0.7, 0.055, 0.28);
+      return { ecg, pleth, isRPeak: p > 0.32 && p < 0.35 };
+    }
+
+    case "bifascicular": {
+      // RBBB rsR' with normal PR
+      const rr = 0.909;
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.16, 0.025, 0.14) + // normal PR
+        gaussian(p, 0.3, 0.01, 0.4) +
+        gaussian(p, 0.328, 0.011, -0.3) +
+        gaussian(p, 0.375, 0.022, 1.04) +
+        gaussian(p, 0.54, 0.052, -0.24);
+      const pleth = gaussian(p, 0.54, 0.07, 0.75) + gaussian(p, 0.71, 0.05, 0.26);
+      return { ecg, pleth, isRPeak: p > 0.35 && p < 0.4 };
+    }
+
     case "afib": {
       let rem = timeSec % AFIB_TOTAL_LEN;
       let curLen = AFIB_INTERVALS[0];
@@ -381,6 +421,20 @@ export function sampleEcgLabWaveform(
       return { ecg, pleth, isRPeak: qPhase > 0.23 && qPhase < 0.27 };
     }
 
+    case "junctional": {
+      // Slow regular narrow QRS (~48 bpm) with inverted retrograde P wave after QRS
+      const rr = 1.25;
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.285, 0.007, -0.1) +
+        gaussian(p, 0.3, 0.009, 1.0) +
+        gaussian(p, 0.318, 0.008, -0.22) +
+        gaussian(p, 0.365, 0.018, -0.17) + // retrograde inverted P
+        gaussian(p, 0.51, 0.045, 0.28);
+      const pleth = gaussian(p, 0.44, 0.06, 0.74) + gaussian(p, 0.58, 0.045, 0.26);
+      return { ecg, pleth, isRPeak: p > 0.285 && p < 0.315 };
+    }
+
     case "pvc": {
       // Normal sinus beats interrupted by wide bizarre PVC + full compensatory pause
       const seq = 3.1;
@@ -425,6 +479,24 @@ export function sampleEcgLabWaveform(
       const ecg = env * Math.sin(timeSec * 22 + 0.6 * Math.sin(timeSec * 3.8));
       const pleth = 0.18 + 0.14 * Math.sin(timeSec * 11);
       return { ecg, pleth, isRPeak: ecg > 0.85 };
+    }
+
+    case "vfib": {
+      // Chaotic uncoordinated fibrillatory waves — no QRS
+      const ecg =
+        0.34 * Math.sin(timeSec * 19.3) +
+        0.26 * Math.sin(timeSec * 29.7 + 1.4) +
+        0.2 * Math.cos(timeSec * 41.1 + 0.7) +
+        0.14 * Math.sin(timeSec * 57.3 + 2.1);
+      const pleth = 0.04 * Math.sin(timeSec * 9.5) + 0.02 * Math.cos(timeSec * 17.2);
+      return { ecg, pleth, isRPeak: false };
+    }
+
+    case "asystole": {
+      // Near-flatline with minimal baseline drift
+      const ecg = 0.012 * Math.sin(timeSec * 1.7) + 0.008 * Math.cos(timeSec * 3.1);
+      const pleth = 0.005 * Math.sin(timeSec * 1.3);
+      return { ecg, pleth, isRPeak: false };
     }
 
     case "stemi": {
@@ -497,6 +569,66 @@ export function sampleEcgLabWaveform(
         gaussian(p, 0.53, 0.042, -0.34); // symmetric inverted T
       const pleth = gaussian(p, 0.52, 0.075, 0.78) + gaussian(p, 0.7, 0.05, 0.28);
       return { ecg, pleth, isRPeak: p > 0.3 && p < 0.34 };
+    }
+
+    case "pericarditis": {
+      // PR segment depression + diffuse concave "smiling" ST elevation
+      const rr = 0.625; // ~96 bpm
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.14, 0.024, 0.15) +
+        gaussian(p, 0.23, 0.032, -0.1) + // PR depression
+        gaussian(p, 0.315, 0.009, -0.08) +
+        gaussian(p, 0.335, 0.012, 1.0) +
+        gaussian(p, 0.36, 0.01, -0.12) +
+        gaussian(p, 0.435, 0.06, 0.24) + // concave ST elevation
+        gaussian(p, 0.6, 0.055, 0.46); // upright tall T
+      const pleth = gaussian(p, 0.53, 0.075, 0.74) + gaussian(p, 0.71, 0.05, 0.26);
+      return { ecg, pleth, isRPeak: p > 0.32 && p < 0.355 };
+    }
+
+    case "wellens": {
+      // Type A biphasic T wave (+ then deep −) in V2/V3 with isoelectric ST
+      const rr = 0.857;
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.16, 0.026, 0.14) +
+        gaussian(p, 0.315, 0.008, -0.09) +
+        gaussian(p, 0.335, 0.011, 1.0) +
+        gaussian(p, 0.36, 0.009, -0.2) +
+        gaussian(p, 0.54, 0.034, 0.28) + // initial positive T
+        gaussian(p, 0.635, 0.04, -0.44); // deep negative terminal T
+      const pleth = gaussian(p, 0.52, 0.075, 0.76) + gaussian(p, 0.7, 0.055, 0.28);
+      return { ecg, pleth, isRPeak: p > 0.32 && p < 0.355 };
+    }
+
+    case "long-qt": {
+      // Markedly prolonged QT stretching past half the R-R interval
+      const rr = 0.968; // ~62 bpm
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.12, 0.026, 0.15) +
+        gaussian(p, 0.255, 0.008, -0.12) +
+        gaussian(p, 0.275, 0.011, 1.02) +
+        gaussian(p, 0.298, 0.009, -0.22) +
+        gaussian(p, 0.74, 0.072, 0.34); // very late broad T wave
+      const pleth = gaussian(p, 0.46, 0.07, 0.78) + gaussian(p, 0.62, 0.05, 0.28);
+      return { ecg, pleth, isRPeak: p > 0.26 && p < 0.295 };
+    }
+
+    case "digoxin": {
+      // Classic concave "Salvador Dali mustache" scooped ST depression + short QT
+      const rr = 0.909; // ~66 bpm
+      const p = (timeSec % rr) / rr;
+      const ecg =
+        gaussian(p, 0.15, 0.026, 0.15) +
+        gaussian(p, 0.325, 0.008, -0.1) +
+        gaussian(p, 0.345, 0.011, 1.02) +
+        gaussian(p, 0.37, 0.01, -0.14) +
+        gaussian(p, 0.465, 0.055, -0.32) + // concave scooped ST
+        gaussian(p, 0.56, 0.04, 0.14); // short QT upright lip
+      const pleth = gaussian(p, 0.52, 0.075, 0.78) + gaussian(p, 0.7, 0.055, 0.28);
+      return { ecg, pleth, isRPeak: p > 0.33 && p < 0.365 };
     }
   }
 }

@@ -29,6 +29,9 @@ export type EcgLabId =
   | "lbbb"
   | "rbbb"
   | "incomplete-rbbb"
+  | "lafb"
+  | "lpfb"
+  | "bifascicular"
   | "trifascicular"
   | "afib"
   | "aflutter"
@@ -39,13 +42,20 @@ export type EcgLabId =
   | "avb-2-m1"
   | "avb-2-m2"
   | "avb-3"
+  | "junctional"
   | "pvc"
   | "vt"
   | "torsades"
+  | "vfib"
+  | "asystole"
   | "stemi"
   | "nstemi"
+  | "pericarditis"
+  | "wellens"
   | "hyperkalemia"
   | "hypokalemia"
+  | "long-qt"
+  | "digoxin"
   | "brugada";
 
 export interface EcgLabPattern {
@@ -321,6 +331,74 @@ export const ECG_LAB_PATTERNS: EcgLabPattern[] = [
     pearl: "Frequently a benign variant or seen with right-heart volume overload (e.g., atrial septal defect — ASD).",
   },
   {
+    id: "lafb",
+    name: "Left Anterior Fascicular Block (LAFB)",
+    shortName: "LAFB",
+    category: "Bundle Branch Blocks",
+    lead: "LEAD II",
+    hr: 74,
+    spo2: 98,
+    difficulty: "Intermediate",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "162 ms",
+    qrsDuration: "106 ms (mildly prolonged)",
+    stT: "Normal",
+    clue: "Small r + deep dominant S ('rS') in II, III, aVF · Marked left axis (−45° to −90°)",
+    criteria: [
+      "Left axis deviation between −45° and −90°.",
+      "rS complex (small r, deep S) in inferior leads II, III, and aVF.",
+      "qR complex (small q, tall R) in lateral leads I and aVL.",
+      "QRS duration < 120 ms (usually 90–115 ms).",
+    ],
+    pearl: "Most common intraventricular conduction delay — can mimic or mask inferior MI because of deep inferior forces.",
+  },
+  {
+    id: "lpfb",
+    name: "Left Posterior Fascicular Block (LPFB)",
+    shortName: "LPFB",
+    category: "Bundle Branch Blocks",
+    lead: "LEAD II",
+    hr: 72,
+    spo2: 97,
+    difficulty: "Advanced",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "164 ms",
+    qrsDuration: "108 ms",
+    stT: "Normal",
+    clue: "Tall qR complex in inferior leads II, III, aVF · Right axis (> +90° to +120°)",
+    criteria: [
+      "Right axis deviation (> +90° to +120°) with no RVH or vertical heart.",
+      "qR complex in II, III, and aVF.",
+      "rS complex in I and aVL.",
+      "QRS duration < 120 ms.",
+    ],
+    pearl: "Rare in isolation because the posterior fascicle is thick and has a dual blood supply — always exclude RVH and PE first.",
+  },
+  {
+    id: "bifascicular",
+    name: "Bifascicular Block (RBBB + LAFB)",
+    shortName: "Bifascic.",
+    category: "Bundle Branch Blocks",
+    lead: "LEAD V1",
+    hr: 66,
+    spo2: 97,
+    difficulty: "Advanced",
+    rhythm: "Regular",
+    pWave: "Normal, 1:1",
+    prInterval: "172 ms (normal)",
+    qrsDuration: "136 ms (broad)",
+    stT: "Secondary T inversion in V1–V2",
+    clue: "RBBB pattern (rsR' in V1) PLUS left axis deviation (LAFB) with normal PR",
+    criteria: [
+      "Complete RBBB (QRS ≥ 120 ms, rsR' in V1, slurred S in I/V6).",
+      "Combined with LAFB (left axis −45° to −90°) or LPFB (right axis > +90°).",
+      "PR interval remains normal (< 200 ms) — if prolonged, consider trifascicular disease.",
+    ],
+    pearl: "Only one fascicle remains intact to conduct impulses to the ventricles — monitor closely in acute MI or syncope.",
+  },
+  {
     id: "trifascicular",
     name: "Trifascicular Block (1st° AVB + RBBB)",
     shortName: "Trifascic.",
@@ -544,6 +622,28 @@ export const ECG_LAB_PATTERNS: EcgLabPattern[] = [
     ],
     pearl: "Medical emergency! Prepare transcutaneous pacing / urgent specialist escalation if unstable.",
   },
+  {
+    id: "junctional",
+    name: "Junctional Escape Rhythm",
+    shortName: "Junctional",
+    category: "AV Blocks",
+    lead: "LEAD II",
+    hr: 48,
+    spo2: 96,
+    difficulty: "Intermediate",
+    rhythm: "Regular",
+    pWave: "Absent or inverted (retrograde)",
+    prInterval: "Absent or short (< 120 ms)",
+    qrsDuration: "84 ms (narrow)",
+    stT: "Normal",
+    clue: "Slow regular narrow QRS (40–60 bpm) with absent or inverted retrograde P",
+    criteria: [
+      "Intrinsic junctional escape rate typically 40–60 beats/min.",
+      "Regular rhythm with narrow QRS (< 120 ms).",
+      "P waves absent, buried inside QRS, or inverted immediately before/after QRS.",
+    ],
+    pearl: "AV junction acts as a backup pacemaker when the SA node fails or slows — avoid suppressing it with nodal blockers.",
+  },
 
   // ---- VENTRICULAR ARRHYTHMIAS ----
   {
@@ -613,6 +713,50 @@ export const ECG_LAB_PATTERNS: EcgLabPattern[] = [
     ],
     pearl: "First-line treatment in recurrent/stable episodes is IV magnesium sulfate; defibrillate immediately if pulseless/unstable.",
   },
+  {
+    id: "vfib",
+    name: "Ventricular Fibrillation (VFib)",
+    shortName: "VFib",
+    category: "Ventricular Arrhythmias",
+    lead: "LEAD II",
+    hr: 0,
+    spo2: 68,
+    difficulty: "Core",
+    rhythm: "Chaotic / uncoordinated",
+    pWave: "Absent",
+    prInterval: "None",
+    qrsDuration: "No identifiable QRS complexes",
+    stT: "Indeterminate",
+    clue: "Erratic, chaotic undulating waveform · No QRS · Cardiac arrest emergency",
+    criteria: [
+      "Completely irregular, disorganized fibrillatory waves of varying amplitude.",
+      "No recognizable P waves, QRS complexes, or T waves.",
+      "Zero effective cardiac output / pulseless arrest.",
+    ],
+    pearl: "Shockable cardiac arrest rhythm: start immediate high-quality CPR and early unsynchronized defibrillation!",
+  },
+  {
+    id: "asystole",
+    name: "Asystole (Flatline)",
+    shortName: "Asystole",
+    category: "Ventricular Arrhythmias",
+    lead: "LEAD II",
+    hr: 0,
+    spo2: 0,
+    difficulty: "Core",
+    rhythm: "Absent ventricular activity",
+    pWave: "Absent (rare P-wave asystole)",
+    prInterval: "None",
+    qrsDuration: "Absent",
+    stT: "Flat baseline with minimal drift",
+    clue: "Near-flat isoelectric baseline · Confirm in ≥ 2 leads · Non-shockable arrest",
+    criteria: [
+      "Complete absence of ventricular electrical complexes.",
+      "Verify lead connections, increase gain, and confirm in a second perpendicular lead.",
+      "Rules out fine VFib masquerading as flatline.",
+    ],
+    pearl: "Non-shockable arrest rhythm: continue CPR, administer epinephrine per protocol, and treat reversible Hs & Ts.",
+  },
 
   // ---- ISCHEMIA, ELECTROLYTES & CHANNELS ----
   {
@@ -660,6 +804,50 @@ export const ECG_LAB_PATTERNS: EcgLabPattern[] = [
     pearl: "Serial 12-lead ECGs and high-sensitivity troponin trend are essential because ischemic changes evolve rapidly.",
   },
   {
+    id: "pericarditis",
+    name: "Acute Pericarditis (Diffuse Concave ST↑)",
+    shortName: "Pericarditis",
+    category: "Ischemia, Electrolytes & Channels",
+    lead: "LEAD II",
+    hr: 96,
+    spo2: 97,
+    difficulty: "Intermediate",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "155 ms (PR depression)",
+    qrsDuration: "84 ms",
+    stT: "Concave 'saddle-shaped' ST elevation",
+    clue: "Widespread concave (smiling) ST elevation + PR segment depression",
+    criteria: [
+      "Diffuse concave ('smiley face') ST elevation across multiple non-contiguous territories.",
+      "PR-segment depression (most specific early sign, opposite PR elevation in aVR).",
+      "No pathologic Q waves and no reciprocal ST depression (except aVR/V1).",
+    ],
+    pearl: "Compare with STEMI: pericarditis is diffuse + concave + PR depression; STEMI is territorial + convex + reciprocal changes.",
+  },
+  {
+    id: "wellens",
+    name: "Wellens Syndrome (Type A Biphasic T)",
+    shortName: "Wellens",
+    category: "Ischemia, Electrolytes & Channels",
+    lead: "LEAD V2/V3",
+    hr: 70,
+    spo2: 97,
+    difficulty: "Advanced",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "160 ms",
+    qrsDuration: "86 ms (no pathologic Q)",
+    stT: "Isoelectric ST + biphasic T wave (+/−)",
+    clue: "Biphasic positive-then-negative T waves in V2–V3 · Critical proximal LAD warning",
+    criteria: [
+      "Type A (~25%): biphasic T waves (initial positive, terminal negative) in V2–V3.",
+      "Type B (~75%): deeply inverted symmetric T waves in V2–V3.",
+      "Minimal/no ST elevation, preserved R waves, and normal/minimally elevated troponin.",
+    ],
+    pearl: "Often recorded when chest pain has temporarily resolved — NEVER send for exercise stress testing (risk of massive anterior MI)!",
+  },
+  {
     id: "hyperkalemia",
     name: "Hyperkalemia (Peaked T Waves)",
     shortName: "High K⁺",
@@ -702,6 +890,50 @@ export const ECG_LAB_PATTERNS: EcgLabPattern[] = [
       "Mild ST-segment sagging and apparent 'pseudo-QT' prolongation.",
     ],
     pearl: "Predisposes to PVCs, atrial arrhythmias, digoxin toxicity, and Torsades de Pointes — always check magnesium alongside potassium.",
+  },
+  {
+    id: "long-qt",
+    name: "Long QT Syndrome (Prolonged QTc)",
+    shortName: "Long QT",
+    category: "Ischemia, Electrolytes & Channels",
+    lead: "LEAD II",
+    hr: 62,
+    spo2: 98,
+    difficulty: "Intermediate",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "160 ms",
+    qrsDuration: "84 ms",
+    stT: "Markedly prolonged ST + broad late T",
+    clue: "QT interval > half of the R–R interval (QTc > 500 ms high Torsades risk)",
+    criteria: [
+      "QTc > 450 ms (men) or > 460 ms (women); high risk when QTc > 500 ms.",
+      "Quick rule: if QT stretches past the halfway point of the R–R interval, suspect Long QT.",
+      "May be congenital or acquired (hypokalemia, hypomagnesemia, antiarrhythmics, macrolides, haloperidol).",
+    ],
+    pearl: "Marked QTc prolongation predisposes to R-on-T phenomenon triggering Torsades de Pointes.",
+  },
+  {
+    id: "digoxin",
+    name: "Digoxin Effect (Scooped ST Depression)",
+    shortName: "Digoxin",
+    category: "Ischemia, Electrolytes & Channels",
+    lead: "LEAD V5",
+    hr: 66,
+    spo2: 97,
+    difficulty: "Intermediate",
+    rhythm: "Regular",
+    pWave: "Normal",
+    prInterval: "188 ms (mildly prolonged)",
+    qrsDuration: "86 ms",
+    stT: "Downsloping 'scooped' ST depression",
+    clue: "Classic concave 'Salvador Dali mustache' scooping of ST segment + short QT",
+    criteria: [
+      "Concave, sagging ('hockey-stick' / scooped) ST depression in lateral leads.",
+      "Shortened QT interval with flattened or biphasic T waves.",
+      "Indicates therapeutic digoxin presence — NOT toxicity by itself.",
+    ],
+    pearl: "True digoxin toxicity causes arrhythmias (bidirectional VT, paroxysmal atrial tachycardia with block, AV blocks) plus nausea/visual halos.",
   },
   {
     id: "brugada",

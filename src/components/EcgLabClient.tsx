@@ -79,6 +79,11 @@ export function EcgLabClient() {
   const [showPleth, setShowPleth] = useState(true);
   const [blindMode, setBlindMode] = useState(false);
   const [blindRevealed, setBlindRevealed] = useState(false);
+  const [caliperMode, setCaliperMode] = useState(false);
+  const [caliperPins, setCaliperPins] = useState<[number | null, number | null]>([
+    null,
+    null,
+  ]);
 
   // Refs synced to RAF loop (zero React re-renders per frame)
   const activePatternRef = useRef<EcgLabPattern>(
@@ -118,6 +123,7 @@ export function EcgLabClient() {
   const selectPattern = useCallback((id: EcgLabId, scrollToMonitor = false) => {
     setActiveId(id);
     setBlindRevealed(false);
+    setCaliperPins([null, null]);
     const next = ECG_LAB_PATTERNS.find((p) => p.id === id);
     if (next) {
       activePatternRef.current = next;
@@ -423,6 +429,27 @@ export function EcgLabClient() {
   }, []);
 
   const hideAnswer = blindMode && !blindRevealed;
+  const windowSec = speedMm === 50 ? 2.1 : 4.2;
+  const pinA = caliperPins[0];
+  const pinB = caliperPins[1];
+  const hasBothPins = pinA !== null && pinB !== null;
+  const leftPin = hasBothPins ? Math.min(pinA, pinB) : null;
+  const rightPin = hasBothPins ? Math.max(pinA, pinB) : null;
+  const caliperMs = hasBothPins ? Math.round(Math.abs(pinB - pinA) * windowSec * 1000) : 0;
+  const caliperBoxes = caliperMs / 40;
+  const caliperBpm =
+    caliperMs >= 200 && caliperMs <= 3000 ? Math.round(60000 / caliperMs) : null;
+
+  const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!caliperMode) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    setCaliperPins(([a, b]) => {
+      if (a === null || (a !== null && b !== null)) return [ratio, null];
+      return [a, ratio];
+    });
+  };
 
   return (
     <div
@@ -497,9 +524,63 @@ export function EcgLabClient() {
           <div className="relative h-[250px] w-full sm:h-[300px] lg:h-[340px]">
             <canvas
               ref={canvasRef}
+              onClick={handleCanvasClick}
               aria-label={`Live ECG Lab monitor showing ${hideAnswer ? "mystery rhythm" : activePattern.name}`}
-              className="block h-full w-full"
+              className={`block h-full w-full ${caliperMode ? "cursor-crosshair" : ""}`}
             />
+
+            {caliperMode && (
+              <div className="pointer-events-none absolute inset-0">
+                {pinA !== null && (
+                  <div
+                    className="absolute inset-y-0 w-px bg-warning"
+                    style={{ left: `${pinA * 100}%` }}
+                  >
+                    <span className="absolute left-1 top-2 bg-warning px-1 text-[10px] font-bold text-background">
+                      A
+                    </span>
+                  </div>
+                )}
+                {pinB !== null && (
+                  <div
+                    className="absolute inset-y-0 w-px bg-warning"
+                    style={{ left: `${pinB * 100}%` }}
+                  >
+                    <span className="absolute left-1 top-2 bg-warning px-1 text-[10px] font-bold text-background">
+                      B
+                    </span>
+                  </div>
+                )}
+                {leftPin !== null && rightPin !== null && (
+                  <div
+                    className="absolute inset-y-0 border-x border-warning/70 bg-warning/15"
+                    style={{
+                      left: `${leftPin * 100}%`,
+                      width: `${(rightPin - leftPin) * 100}%`,
+                    }}
+                  />
+                )}
+                <div className="absolute bottom-2 right-2 flex flex-wrap items-center gap-2 border border-warning bg-surface/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-text-primary">
+                  {hasBothPins ? (
+                    <>
+                      <span>Δt: {caliperMs} ms</span>
+                      <span className="text-text-secondary">
+                        ({caliperBoxes.toFixed(1)} sm box)
+                      </span>
+                      {caliperBpm !== null && (
+                        <span className="text-primary">≈ {caliperBpm} bpm</span>
+                      )}
+                    </>
+                  ) : (
+                    <span>
+                      {pinA === null
+                        ? "Click waveform to place caliper A"
+                        : "Click waveform to place caliper B"}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Controls strip */}
@@ -511,7 +592,10 @@ export function EcgLabClient() {
                     key={s}
                     type="button"
                     aria-pressed={speedMm === s}
-                    onClick={() => setSpeedMm(s)}
+                    onClick={() => {
+                      setSpeedMm(s);
+                      setCaliperPins([null, null]);
+                    }}
                     className={`min-h-[34px] px-2.5 text-[11px] font-semibold transition-colors ${
                       speedMm === s
                         ? "bg-primary-bg text-text-on-primary"
@@ -552,6 +636,26 @@ export function EcgLabClient() {
                 }`}
               >
                 SpO₂
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={caliperMode}
+                onClick={() => {
+                  setCaliperMode((prev) => {
+                    const next = !prev;
+                    if (next) setPlaying(false);
+                    setCaliperPins([null, null]);
+                    return next;
+                  });
+                }}
+                className={`min-h-[34px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                  caliperMode
+                    ? "border-warning bg-warning-tint text-warning"
+                    : "border-border bg-surface text-text-primary hover:border-primary hover:text-primary"
+                }`}
+              >
+                {caliperMode ? "Calipers: ON" : "Calipers"}
               </button>
 
               <button
