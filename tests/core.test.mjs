@@ -34,6 +34,8 @@ const notes = loadTsModule("src/content/notes.ts");
 const studySearch = loadTsModule("src/lib/study-search.ts", {
   "@/content/notes": notes,
 });
+const inayaBrain = loadTsModule("src/lib/inaya-brain.ts");
+const inayaPersonas = loadTsModule("src/lib/inaya-personas.ts");
 
 test("ECG Lab catalog contains all 39 unique patterns", () => {
   const patterns = ecgData.ECG_LAB_PATTERNS;
@@ -159,4 +161,54 @@ test("searchStudyLibrary finds ECG Lab for hypertrophy and caliper queries", () 
   const hits = studySearch.searchStudyLibrary("lvh rbbb calipers");
   assert.ok(hits.length > 0);
   assert.equal(hits[0].href, "/ecg-lab");
+});
+
+test("Inaya AI brain includes 35+ guides, 30 viva questions, calculators & fuzzy match", () => {
+  assert.ok(inayaBrain.INAYA_GUIDES.length >= 35);
+  assert.equal(inayaBrain.INAYA_VIVA_QUIZ.length, 30);
+
+  // Fuzzy typo matching
+  assert.equal(inayaBrain.fuzzyTokenMatch("pericardits", "pericarditis"), true);
+  assert.equal(inayaBrain.fuzzyTokenMatch("wenkebach", "wenckebach"), true);
+  assert.equal(inayaBrain.fuzzyTokenMatch("furosimide", "furosemide"), true);
+  assert.equal(inayaBrain.fuzzyTokenMatch("pizza", "pericarditis"), false);
+
+  // Live inline calculators
+  const hrRes = inayaBrain.tryInlineCalculator("hr 4 boxes");
+  assert.ok(hrRes?.messages[0].includes("75 bpm"));
+
+  const mapRes = inayaBrain.tryInlineCalculator("map 120/80");
+  assert.ok(mapRes?.messages[0].includes("93 mmHg"));
+
+  const qtcRes = inayaBrain.tryInlineCalculator("qtc 400 hr 75");
+  assert.ok(qtcRes?.messages[0].includes("447 ms"));
+
+  const coRes = inayaBrain.tryInlineCalculator("co hr 70 sv 65");
+  assert.ok(coRes?.messages[0].includes("4.55 L/min"));
+
+  const efRes = inayaBrain.tryInlineCalculator("ef edv 120 esv 50");
+  assert.ok(efRes?.messages[0].includes("58.3%"));
+});
+
+test("Inaya AI detects moods, safety crisis, and builds persona responses", () => {
+  assert.equal(inayaPersonas.detectUserMood("i want to kill myself"), "crisis");
+  const crisisReply = inayaPersonas.buildMoodResponse("crisis", []);
+  assert.equal(crisisReply?.mood, "caring");
+  assert.ok(crisisReply?.messages.join(" ").includes("14416"));
+  assert.ok(crisisReply?.messages.join(" ").includes("988"));
+
+  assert.equal(inayaPersonas.detectUserMood("i feel depressed"), "depressed");
+  assert.equal(inayaPersonas.detectUserMood("i feel so lonely tonight"), "lonely");
+  assert.equal(inayaPersonas.detectUserMood("i am scared and anxious"), "scared");
+  assert.equal(inayaPersonas.detectUserMood("you are so cute"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("sing me a song"), "singing");
+  assert.equal(inayaPersonas.detectUserMood("roast me"), "roast");
+  assert.equal(inayaPersonas.detectUserMood("give me angry motivation"), "angry_motivation");
+  assert.equal(inayaPersonas.detectUserMood("motivate me please"), "funny_motivation");
+  assert.equal(inayaPersonas.detectUserMood("i have a doubt"), "doubtful");
+  assert.equal(inayaPersonas.detectUserMood("give me study advice"), "advice");
+  assert.equal(inayaPersonas.detectUserMood("what is lvh"), null);
+
+  const song = inayaPersonas.buildMoodResponse("singing", []);
+  assert.ok(song && song.messages.length >= 2);
 });

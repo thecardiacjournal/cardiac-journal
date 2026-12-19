@@ -175,10 +175,15 @@ export function StudyChatbot() {
     setLoading(true);
 
     try {
+      const historyPayload = messages
+        .filter((m) => m.id !== "welcome")
+        .slice(-8)
+        .map((m) => ({ role: m.role, text: m.text }));
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, history: historyPayload }),
       });
 
       const data = (await res.json()) as {
@@ -349,7 +354,9 @@ export function StudyChatbot() {
                         ? "border-primary-bg bg-primary-bg text-text-on-primary"
                         : msg.mood === "angry"
                           ? "border-error/70 bg-error-tint text-text-primary"
-                          : "border-border bg-background text-text-primary"
+                          : msg.mood === "caring"
+                            ? "border-info/60 bg-info-tint text-text-primary"
+                            : "border-border bg-background text-text-primary"
                     }`}
                   >
                     <RichMessageText text={msg.text} isUser={isUser} />

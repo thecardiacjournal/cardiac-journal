@@ -133,7 +133,7 @@ A fast, academic learning hub built for **Cardiac Care Technology (CCT)** studen
 | **AI Mock Tests** | Randomized MCQ assessments with timer, topic filtering, instant explanations, and score breakdowns. |
 | **Animation Lab** | **Module 01:** Interactive **3D Cardiac Cycle** (Three.js) with hinged valves, cutaway mode, 4 camera presets, Lead II ECG & Wiggers curves, anatomy labels, and Web Audio **S1/S2** sounds. **Module 02:** Interactive **Cardiac Conduction System** schematic synced with Lead II ECG. |
 | **Bedside Tools Strip** | Quick-access interactive heart beat demo, clinical calculators, normal reference ranges, and cardiac conduction timeline on the home page. |
-| **Inaya AI** | Theme-reactive chatbot (`/api/chat`) with a sweet, calm, witty & slightly sassy mentor persona — handles greetings, jokes, **20 high-yield cardiology guides**, all **39 ECG Lab patterns**, note libraries, question banks, ECG/Echo cases, and video lectures (**100% free, zero paid LLM API keys**). |
+| **Inaya AI** | Curly-hair portrait chatbot (`/api/chat`) — **100% local (zero external AI APIs or limits)** with **40 CCT study guides**, all **39 ECG Lab patterns**, **30-question interactive viva quiz**, **5 live calculators** (`hr`, `map`, `qtc`, `co`, `ef`), fuzzy typo matching, English/Hinglish banter, jokes, crying/laughing/angry reactions, and live notes search. |
 | **3-Theme Engine** | Instant switching between **Light** (editorial white), **Dark** (charcoal), and **Red Grid** (dark crimson millimeter ECG grid) — with a theme-reactive brand logo. |
 
 ---
