@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getDriveApiKey } from "./drive";
-import { DRIVE_ROOTS } from "./drive-config";
+import { CASE_SPREADSHEET_IDS, DRIVE_ROOTS } from "./drive-config";
 import {
   extractSpreadsheetId,
   fetchSheetValuesApi,
@@ -18,6 +18,9 @@ const SHEET_MIME = "application/vnd.google-apps.spreadsheet";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
 const ECG_SHEET_PATTERNS = [
+  "the cardiac journal - ecg answer manager",
+  "the cardiac journal ecg answer manager",
+  "ecg answer manager",
   "the cardiac journal ecg manager",
   "cardiac journal ecg manager",
   "ecg manager",
@@ -380,10 +383,16 @@ function parseCaseRows(
     "topic",
   ]);
   const caseIdCol = findColumn(headers, [
+    "ecg number",
+    "ecg no",
+    "ecg id",
+    "echo number",
+    "echo no",
+    "echo id",
+    "case number",
+    "case no",
     "case id",
     "case_id",
-    "case no",
-    "case number",
     "case",
     "id",
     "sr no",
@@ -509,10 +518,10 @@ function parseCaseRows(
       .filter((d) => d.col !== -1 && r[d.col]?.trim())
       .map((d) => ({ label: d.label, value: r[d.col].trim() }));
 
-    // Skip rows that have neither an answer nor options nor explanation
+    // Skip completely empty rows
     const explanation = explanationCol !== -1 ? (r[explanationCol] ?? "").trim() : "";
     const question = questionCol !== -1 ? (r[questionCol] ?? "").trim() : "";
-    if (!formattedAnswer && !explanation && options.length === 0) continue;
+    if (!formattedAnswer && !explanation && !question && options.length === 0) continue;
 
     records.push({
       id: `${kind}-ans-${i}`,
@@ -544,12 +553,12 @@ export async function getEcgAnswers(): Promise<CaseAnswerDatabase> {
     const explicitSource =
       process.env.GOOGLE_SHEET_ECG_URL?.trim() ||
       process.env.GOOGLE_SHEET_ECG_ID?.trim() ||
-      "";
+      CASE_SPREADSHEET_IDS.ecgManager;
     const { id, label } = await discoverSpreadsheetId({
       explicitSource,
       searchFolders: [DRIVE_ROOTS.ecgLibrary, DRIVE_ROOTS.studentLibrary],
       patterns: ECG_SHEET_PATTERNS,
-      globalQueryTerm: "ecg manager",
+      globalQueryTerm: "ecg answer manager",
     });
 
     if (!id) {
@@ -565,12 +574,12 @@ export async function getEcgAnswers(): Promise<CaseAnswerDatabase> {
 
     const rows = await loadSpreadsheetRows(
       id,
-      process.env.GOOGLE_SHEET_ECG_TAB?.trim()
+      process.env.GOOGLE_SHEET_ECG_TAB?.trim() || "Sheet1"
     );
     const records = parseCaseRows(rows, "ecg");
     return {
       found: true,
-      sourceLabel: label,
+      sourceLabel: "The Cardiac Journal - ECG Answer Manager",
       records,
       categories: uniqueSorted(records.map((r) => r.category)),
       difficulties: uniqueSorted(records.map((r) => r.difficulty)),
@@ -597,7 +606,7 @@ export async function getEchoAnswers(): Promise<CaseAnswerDatabase> {
     const explicitSource =
       process.env.GOOGLE_SHEET_ECHO_URL?.trim() ||
       process.env.GOOGLE_SHEET_ECHO_ID?.trim() ||
-      "";
+      CASE_SPREADSHEET_IDS.echoCaseDatabase;
     const { id, label } = await discoverSpreadsheetId({
       explicitSource,
       searchFolders: [DRIVE_ROOTS.echoLibrary, DRIVE_ROOTS.studentLibrary],
@@ -618,12 +627,12 @@ export async function getEchoAnswers(): Promise<CaseAnswerDatabase> {
 
     const rows = await loadSpreadsheetRows(
       id,
-      process.env.GOOGLE_SHEET_ECHO_TAB?.trim()
+      process.env.GOOGLE_SHEET_ECHO_TAB?.trim() || "Sheet1"
     );
     const records = parseCaseRows(rows, "echo");
     return {
       found: true,
-      sourceLabel: label,
+      sourceLabel: "The Cardiac Journal - Echo Case Database",
       records,
       categories: uniqueSorted(records.map((r) => r.category)),
       difficulties: uniqueSorted(records.map((r) => r.difficulty)),

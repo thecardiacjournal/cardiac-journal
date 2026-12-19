@@ -1,0 +1,141 @@
+import { NextResponse } from "next/server";
+import { getEcgAnswers, getEchoAnswers } from "@/lib/case-answers";
+import {
+  matchCaseAnswer,
+  type RevealedCaseAnswer,
+} from "@/lib/case-answer-types";
+
+interface CaseLookupInput {
+  fileId: string;
+  fileName: string;
+  displayName: string;
+  selectedOptionIndex?: number;
+}
+
+function buildRevealed(
+  item: CaseLookupInput,
+  records: Awaited<ReturnType<typeof getEcgAnswers>>["records"]
+): RevealedCaseAnswer {
+  const matched = matchCaseAnswer(
+    {
+      id: item.fileId,
+      name: item.fileName,
+      displayName: item.displayName,
+    },
+    records
+  );
+
+  if (
+    !matched ||
+    (!matched.answer && !matched.explanation && matched.details.length === 0)
+  ) {
+    return {
+      found: false,
+      answer: "",
+      correctOptionIndex: null,
+      explanation: "",
+      details: [],
+      isCorrect: null,
+    };
+  }
+
+  const hasSelection =
+    typeof item.selectedOptionIndex === "number" &&
+    matched.correctOptionIndex !== null;
+
+  return {
+    found: true,
+    answer: matched.answer,
+    correctOptionIndex: matched.correctOptionIndex,
+    explanation: matched.explanation,
+    details: matched.details,
+    isCorrect: hasSelection
+      ? item.selectedOptionIndex === matched.correctOptionIndex
+      : null,
+  };
+}
+
+/**
+ * Server-only answer endpoint for ECG & Echo libraries.
+ * Students never receive spreadsheet IDs, links, or preloaded answers in page HTML.
+ * Answers are read on the server via Google Sheets API and returned strictly here
+ * only when "View answer" is pressed.
+ */
+export async function POST(request: Request) {
+  let body: {
+    kind?: string;
+    fileId?: string;
+    fileName?: string;
+    displayName?: string;
+    selectedOptionIndex?: number;
+    items?: CaseLookupInput[];
+  };
+
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 }
+    );
+  }
+
+  const kind = body.kind;
+  if (kind !== "ecg" && kind !== "echo") {
+    return NextResponse.json(
+      { error: "Invalid library kind." },
+      { status: 400 }
+    );
+  }
+
+  const db = kind === "ecg" ? await getEcgAnswers() : await getEchoAnswers();
+
+  // Batch lookup (used by "Show all answers" button)
+  if (Array.isArray(body.items)) {
+    const safeItems = body.items
+      .filter(
+        (it): it is CaseLookupInput =>
+          Boolean(it) &&
+          typeof it.fileId === "string" &&
+          typeof it.fileName === "string" &&
+          typeof it.displayName === "string"
+      )
+      .slice(0, 60);
+
+    const answers: Record<string, RevealedCaseAnswer> = {};
+    for (const item of safeItems) {
+      answers[item.fileId] = buildRevealed(item, db.records);
+    }
+
+    return NextResponse.json(
+      { answers },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  // Single case lookup (used by "View answer" button below a card)
+  if (
+    typeof body.fileId !== "string" ||
+    typeof body.fileName !== "string" ||
+    typeof body.displayName !== "string"
+  ) {
+    return NextResponse.json(
+      { error: "Missing case identifiers." },
+      { status: 400 }
+    );
+  }
+
+  const result = buildRevealed(
+    {
+      fileId: body.fileId,
+      fileName: body.fileName,
+      displayName: body.displayName,
+      selectedOptionIndex: body.selectedOptionIndex,
+    },
+    db.records
+  );
+
+  return NextResponse.json(result, {
+    headers: { "Cache-Control": "no-store" },
+  });
+}

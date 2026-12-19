@@ -1,4 +1,9 @@
 import { getEcgAnswers, getEchoAnswers } from "@/lib/case-answers";
+import {
+  matchCaseAnswer,
+  toPublicCaseMeta,
+  type PublicCaseMeta,
+} from "@/lib/case-answer-types";
 import { getDriveFolderContents } from "@/lib/drive";
 import { DRIVE_ROOTS, EXAM_PREP_DRIVE_FOLDERS, getSubjectDriveFolderId } from "@/lib/drive-config";
 import { getYouTubeVideos } from "@/lib/youtube";
@@ -74,11 +79,27 @@ export async function ExamPrepDriveSection({
   );
 }
 
+function buildPublicMetaMap(
+  items: { id: string; name: string; displayName: string }[],
+  records: Awaited<ReturnType<typeof getEcgAnswers>>["records"]
+): Record<string, PublicCaseMeta> {
+  const map: Record<string, PublicCaseMeta> = {};
+  for (const item of items) {
+    const matched = matchCaseAnswer(item, records);
+    if (matched) {
+      map[item.id] = toPublicCaseMeta(item.id, matched);
+    }
+  }
+  return map;
+}
+
 export async function EcgDriveSection({ standalone = false }: { standalone?: boolean }) {
   const [result, answers] = await Promise.all([
     getDriveFolderContents(DRIVE_ROOTS.ecgLibrary, { recursive: false }),
     getEcgAnswers(),
   ]);
+  // Strip all answers/explanations before sending to client — fetched only via POST /api/case-answer.
+  const caseMeta = buildPublicMetaMap(result.items, answers.records);
 
   return (
     <DriveMediaGallery
@@ -89,7 +110,7 @@ export async function EcgDriveSection({ standalone = false }: { standalone?: boo
       standalone={standalone}
       hideHeader={standalone}
       mode="ecg"
-      answers={answers}
+      caseMeta={caseMeta}
     />
   );
 }
@@ -99,6 +120,8 @@ export async function EchoDriveSection({ standalone = false }: { standalone?: bo
     getDriveFolderContents(DRIVE_ROOTS.echoLibrary, { recursive: false }),
     getEchoAnswers(),
   ]);
+  // Strip all answers/correctOptionIndex before sending to client — fetched only via POST /api/case-answer.
+  const caseMeta = buildPublicMetaMap(result.items, answers.records);
 
   return (
     <DriveMediaGallery
@@ -109,7 +132,7 @@ export async function EchoDriveSection({ standalone = false }: { standalone?: bo
       standalone={standalone}
       hideHeader={standalone}
       mode="echo"
-      answers={answers}
+      caseMeta={caseMeta}
     />
   );
 }

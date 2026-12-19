@@ -9,10 +9,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  matchCaseAnswer,
-  type CaseAnswerDatabase,
-  type CaseAnswerRecord,
+import type {
+  PublicCaseMeta,
+  RevealedCaseAnswer,
 } from "@/lib/case-answer-types";
 import type { DriveFolderResult } from "@/lib/drive-types";
 import { Badge } from "./Badge";
@@ -102,7 +101,10 @@ function createProgressStore(storageKey: string) {
 }
 
 function CaseAnswerPanel({
-  record,
+  meta,
+  revealedAnswer,
+  isLoading,
+  errorText,
   mode,
   selectedOptionIndex,
   onSelectOption,
@@ -110,7 +112,10 @@ function CaseAnswerPanel({
   onToggleReveal,
   compact = false,
 }: {
-  record: CaseAnswerRecord | null;
+  meta: PublicCaseMeta | null;
+  revealedAnswer: RevealedCaseAnswer | null;
+  isLoading: boolean;
+  errorText: string | null;
   mode: "ecg" | "echo" | "generic";
   selectedOptionIndex: number | undefined;
   onSelectOption: (idx: number) => void;
@@ -119,46 +124,50 @@ function CaseAnswerPanel({
   compact?: boolean;
 }) {
   const panelId = useId();
-  const hasOptions = Boolean(record && record.options.length > 0);
-  const hasAnswerContent = Boolean(
-    record && (record.answer || record.explanation || record.details.length > 0)
-  );
+  const hasOptions = Boolean(meta && meta.options.length > 0);
   const showUserResult =
     isRevealed &&
-    record !== null &&
-    record.correctOptionIndex !== null &&
+    revealedAnswer?.found &&
+    revealedAnswer.correctOptionIndex !== null &&
     selectedOptionIndex !== undefined;
   const isUserCorrect =
-    showUserResult && selectedOptionIndex === record.correctOptionIndex;
+    showUserResult && selectedOptionIndex === revealedAnswer.correctOptionIndex;
 
-  if (mode === "generic" && !record) {
+  if (mode === "generic" && !meta) {
     return null;
   }
 
   return (
-    <div className={compact ? "space-y-3" : "mt-4 space-y-3 border-t border-border pt-4"}>
-      {record?.question && (
+    <div
+      className={
+        compact ? "space-y-3" : "mt-4 space-y-3 border-t border-border pt-4"
+      }
+    >
+      {meta?.question && (
         <p className="text-sm font-medium leading-relaxed text-text-primary">
-          {record.question}
+          {meta.question}
         </p>
       )}
 
-      {/* Interactive MCQ Options (shown for Echo cases or any ECG with options) */}
-      {hasOptions && record && (
+      {/* Interactive MCQ Options (answers are NOT loaded until "View answer" is pressed) */}
+      {hasOptions && meta && (
         <div
           className="space-y-2"
           role="radiogroup"
           aria-label="Answer options"
         >
-          {record.options.map((option, idx) => {
+          {meta.options.map((option, idx) => {
             const isSelected = selectedOptionIndex === idx;
             const isCorrectOption =
-              isRevealed && record.correctOptionIndex === idx;
+              isRevealed &&
+              revealedAnswer?.found &&
+              revealedAnswer.correctOptionIndex === idx;
             const isWrongSelection =
               isRevealed &&
               isSelected &&
-              record.correctOptionIndex !== null &&
-              record.correctOptionIndex !== idx;
+              revealedAnswer?.found &&
+              revealedAnswer.correctOptionIndex !== null &&
+              revealedAnswer.correctOptionIndex !== idx;
 
             let optionClasses =
               "border-border bg-background text-text-primary hover:border-primary hover:bg-primary-tint/50";
@@ -166,8 +175,7 @@ function CaseAnswerPanel({
               optionClasses =
                 "border-success bg-success-tint text-success font-semibold";
             } else if (isWrongSelection) {
-              optionClasses =
-                "border-error bg-error-tint text-error";
+              optionClasses = "border-error bg-error-tint text-error";
             } else if (isSelected) {
               optionClasses =
                 "border-primary bg-primary-tint text-primary font-semibold";
@@ -192,19 +200,24 @@ function CaseAnswerPanel({
         </div>
       )}
 
-      {/* View Answer Toggle Button */}
+      {/* View Answer Toggle Button (fetches strictly from server API on press) */}
       <button
         type="button"
         aria-expanded={isRevealed}
         aria-controls={panelId}
+        disabled={isLoading}
         onClick={onToggleReveal}
-        className={`inline-flex min-h-[40px] w-full items-center justify-center gap-2 border-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ease-out ${
+        className={`inline-flex min-h-[40px] w-full items-center justify-center gap-2 border-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ease-out disabled:opacity-60 ${
           isRevealed
             ? "border-border-strong bg-background text-text-primary hover:border-primary hover:text-primary"
             : "border-primary bg-primary-bg text-text-on-primary hover:border-primary-hover hover:bg-primary-hover"
         }`}
       >
-        {isRevealed ? "Hide answer" : "View answer"}
+        {isLoading
+          ? "Loading answer…"
+          : isRevealed
+            ? "Hide answer"
+            : "View answer"}
       </button>
 
       {/* Revealed Answer Box */}
@@ -213,28 +226,35 @@ function CaseAnswerPanel({
           id={panelId}
           className="border border-border border-l-4 border-l-primary bg-background p-4 text-sm leading-relaxed"
         >
-          {hasAnswerContent && record ? (
+          {isLoading ? (
+            <p className="text-[13px] text-text-secondary">Fetching answer…</p>
+          ) : errorText ? (
+            <p className="text-[13px] text-error">{errorText}</p>
+          ) : revealedAnswer?.found ? (
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="overline-label text-primary">
                   {mode === "ecg" ? "ECG interpretation" : "Answer"}
                 </p>
                 {showUserResult && (
-                  <Badge variant={isUserCorrect ? "success" : "error"} uppercase>
+                  <Badge
+                    variant={isUserCorrect ? "success" : "error"}
+                    uppercase
+                  >
                     {isUserCorrect ? "Correct" : "Try reviewing"}
                   </Badge>
                 )}
               </div>
 
-              {record.answer && (
+              {revealedAnswer.answer && (
                 <p className="font-serif text-[15px] font-bold leading-snug text-text-primary">
-                  {record.answer}
+                  {revealedAnswer.answer}
                 </p>
               )}
 
-              {record.details.length > 0 && (
+              {revealedAnswer.details.length > 0 && (
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 border-y border-border py-2.5 text-xs sm:grid-cols-3">
-                  {record.details.map((detail) => (
+                  {revealedAnswer.details.map((detail) => (
                     <div key={detail.label}>
                       <dt className="font-semibold uppercase tracking-[0.05em] text-text-secondary">
                         {detail.label}
@@ -247,9 +267,9 @@ function CaseAnswerPanel({
                 </dl>
               )}
 
-              {record.explanation && (
+              {revealedAnswer.explanation && (
                 <p className="text-[13px] leading-relaxed text-text-secondary">
-                  {record.explanation}
+                  {revealedAnswer.explanation}
                 </p>
               )}
             </div>
@@ -273,7 +293,7 @@ export function DriveMediaGallery({
   standalone = false,
   hideHeader = false,
   mode = "generic",
-  answers,
+  caseMeta = {},
 }: {
   result: DriveFolderResult;
   title: string;
@@ -282,7 +302,8 @@ export function DriveMediaGallery({
   standalone?: boolean;
   hideHeader?: boolean;
   mode?: "ecg" | "echo" | "generic";
-  answers?: CaseAnswerDatabase;
+  /** Answer-free metadata only — actual answers load strictly from POST /api/case-answer. */
+  caseMeta?: Record<string, PublicCaseMeta>;
 }) {
   const searchId = useId();
   const categorySelectId = useId();
@@ -293,7 +314,15 @@ export function DriveMediaGallery({
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
+  const [revealedAnswers, setRevealedAnswers] = useState<
+    Record<string, RevealedCaseAnswer>
+  >({});
+  const [loadingIds, setLoadingIds] = useState<Record<string, boolean>>({});
+  const [errorIds, setErrorIds] = useState<Record<string, string | null>>({});
+  const [batchLoading, setBatchLoading] = useState(false);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>(
+    {}
+  );
 
   const progressStore = useMemo(
     () => createProgressStore(`tcj-reviewed-${mode}`),
@@ -305,9 +334,7 @@ export function DriveMediaGallery({
     () => progressStore.getServerSnapshot()
   );
 
-  // Pair each media file with its matched spreadsheet answer record
   const entries = useMemo(() => {
-    const records = answers?.records ?? [];
     return result.items
       .filter(
         (item) =>
@@ -317,14 +344,14 @@ export function DriveMediaGallery({
       )
       .map((item) => ({
         item,
-        answer: matchCaseAnswer(item, records),
+        meta: caseMeta[item.id] ?? null,
       }));
-  }, [result.items, answers]);
+  }, [result.items, caseMeta]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
     entries.forEach((e) => {
-      if (e.answer?.category) set.add(e.answer.category);
+      if (e.meta?.category) set.add(e.meta.category);
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [entries]);
@@ -332,26 +359,26 @@ export function DriveMediaGallery({
   const difficulties = useMemo(() => {
     const set = new Set<string>();
     entries.forEach((e) => {
-      if (e.answer?.difficulty) set.add(e.answer.difficulty);
+      if (e.meta?.difficulty) set.add(e.meta.difficulty);
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [entries]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return entries.filter(({ item, answer }) => {
+    return entries.filter(({ item, meta }) => {
       const matchesType = typeFilter === "all" || item.kind === typeFilter;
       const matchesCategory =
-        categoryFilter === "all" || answer?.category === categoryFilter;
+        categoryFilter === "all" || meta?.category === categoryFilter;
       const matchesDifficulty =
-        difficultyFilter === "all" || answer?.difficulty === difficultyFilter;
+        difficultyFilter === "all" || meta?.difficulty === difficultyFilter;
       const matchesQuery =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.displayName.toLowerCase().includes(q) ||
-        (answer?.question.toLowerCase().includes(q) ?? false) ||
-        (answer?.category.toLowerCase().includes(q) ?? false) ||
-        (answer?.caseLabel.toLowerCase().includes(q) ?? false);
+        (meta?.question.toLowerCase().includes(q) ?? false) ||
+        (meta?.category.toLowerCase().includes(q) ?? false) ||
+        (meta?.caseLabel.toLowerCase().includes(q) ?? false);
       return matchesType && matchesCategory && matchesDifficulty && matchesQuery;
     });
   }, [entries, query, typeFilter, categoryFilter, difficultyFilter]);
@@ -378,18 +405,58 @@ export function DriveMediaGallery({
   const allFilteredRevealed =
     filtered.length > 0 && filtered.every(({ item }) => revealedIds[item.id]);
 
-  const toggleReveal = useCallback(
-    (id: string) => {
-      setRevealedIds((prev) => {
-        const nextVal = !prev[id];
-        if (nextVal) progressStore.markReviewed(id);
-        return { ...prev, [id]: nextVal };
-      });
+  const fetchSingleAnswer = useCallback(
+    async (item: { id: string; name: string; displayName: string }) => {
+      if (mode !== "ecg" && mode !== "echo") return;
+      if (revealedAnswers[item.id]) return;
+
+      setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
+      setErrorIds((prev) => ({ ...prev, [item.id]: null }));
+
+      try {
+        const res = await fetch("/api/case-answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: mode,
+            fileId: item.id,
+            fileName: item.name,
+            displayName: item.displayName,
+            selectedOptionIndex: selectedOptions[item.id],
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error("Unable to fetch answer right now.");
+        }
+
+        const data = (await res.json()) as RevealedCaseAnswer;
+        setRevealedAnswers((prev) => ({ ...prev, [item.id]: data }));
+      } catch {
+        setErrorIds((prev) => ({
+          ...prev,
+          [item.id]: "Unable to load this answer right now. Please try again.",
+        }));
+      } finally {
+        setLoadingIds((prev) => ({ ...prev, [item.id]: false }));
+      }
     },
-    [progressStore]
+    [mode, revealedAnswers, selectedOptions]
   );
 
-  const toggleRevealAll = () => {
+  const toggleReveal = useCallback(
+    (item: { id: string; name: string; displayName: string }) => {
+      const nextVal = !revealedIds[item.id];
+      setRevealedIds((prev) => ({ ...prev, [item.id]: nextVal }));
+      if (nextVal) {
+        progressStore.markReviewed(item.id);
+        void fetchSingleAnswer(item);
+      }
+    },
+    [revealedIds, progressStore, fetchSingleAnswer]
+  );
+
+  const toggleRevealAll = async () => {
     if (allFilteredRevealed) {
       setRevealedIds((prev) => {
         const copy = { ...prev };
@@ -398,15 +465,54 @@ export function DriveMediaGallery({
         });
         return copy;
       });
-    } else {
-      setRevealedIds((prev) => {
-        const copy = { ...prev };
-        filtered.forEach(({ item }) => {
-          copy[item.id] = true;
-          progressStore.markReviewed(item.id);
-        });
-        return copy;
+      return;
+    }
+
+    if (mode !== "ecg" && mode !== "echo") return;
+
+    const toReveal = filtered.map(({ item }) => item);
+    setRevealedIds((prev) => {
+      const copy = { ...prev };
+      toReveal.forEach((item) => {
+        copy[item.id] = true;
+        progressStore.markReviewed(item.id);
       });
+      return copy;
+    });
+
+    const missing = toReveal.filter((item) => !revealedAnswers[item.id]);
+    if (missing.length === 0) return;
+
+    setBatchLoading(true);
+    try {
+      const res = await fetch("/api/case-answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: mode,
+          items: missing.map((item) => ({
+            fileId: item.id,
+            fileName: item.name,
+            displayName: item.displayName,
+            selectedOptionIndex: selectedOptions[item.id],
+          })),
+        }),
+      });
+      if (!res.ok) throw new Error("Unable to fetch answers.");
+      const data = (await res.json()) as {
+        answers?: Record<string, RevealedCaseAnswer>;
+      };
+      if (data.answers) {
+        setRevealedAnswers((prev) => ({ ...prev, ...data.answers }));
+      }
+    } catch {
+      const nextErrors: Record<string, string | null> = {};
+      missing.forEach((item) => {
+        nextErrors[item.id] = "Unable to load answers right now. Please try again.";
+      });
+      setErrorIds((prev) => ({ ...prev, ...nextErrors }));
+    } finally {
+      setBatchLoading(false);
     }
   };
 
@@ -512,16 +618,23 @@ export function DriveMediaGallery({
                 {isStudyMode && filtered.length > 0 && (
                   <button
                     type="button"
-                    onClick={toggleRevealAll}
-                    className="min-h-[40px] border border-border bg-background px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary"
+                    disabled={batchLoading}
+                    onClick={() => void toggleRevealAll()}
+                    className="min-h-[40px] border border-border bg-background px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 ease-out hover:border-primary hover:text-primary disabled:opacity-60"
                   >
-                    {allFilteredRevealed ? "Hide all answers" : "Show all answers"}
+                    {batchLoading
+                      ? "Loading answers…"
+                      : allFilteredRevealed
+                        ? "Hide all answers"
+                        : "Show all answers"}
                   </button>
                 )}
               </div>
             </div>
 
-            {(categories.length > 0 || difficulties.length > 0 || (isStudyMode && entries.length > 0)) && (
+            {(categories.length > 0 ||
+              difficulties.length > 0 ||
+              (isStudyMode && entries.length > 0)) && (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                 <div className="flex flex-wrap items-center gap-3">
                   {categories.length > 0 && (
@@ -576,10 +689,16 @@ export function DriveMediaGallery({
                 {isStudyMode && entries.length > 0 && (
                   <div className="flex items-center gap-3 text-xs text-text-secondary">
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
-                      <CheckSquareIcon width={14} height={14} className="text-primary" />
+                      <CheckSquareIcon
+                        width={14}
+                        height={14}
+                        className="text-primary"
+                      />
                       <span>
-                        <strong className="text-text-primary">{reviewedCount}</strong> /{" "}
-                        {entries.length} reviewed
+                        <strong className="text-text-primary">
+                          {reviewedCount}
+                        </strong>{" "}
+                        / {entries.length} reviewed
                       </span>
                     </span>
                     {reviewedCount > 0 && (
@@ -605,7 +724,7 @@ export function DriveMediaGallery({
             </div>
           ) : (
             <div className={gridClasses}>
-              {filtered.map(({ item, answer }) => {
+              {filtered.map(({ item, meta }) => {
                 const isReviewed = reviewedIds.includes(item.id);
                 const isRevealed = Boolean(revealedIds[item.id]);
 
@@ -656,11 +775,11 @@ export function DriveMediaGallery({
                         >
                           {item.kindLabel}
                         </Badge>
-                        {answer?.category && (
-                          <Badge variant="neutral">{answer.category}</Badge>
+                        {meta?.category && (
+                          <Badge variant="neutral">{meta.category}</Badge>
                         )}
-                        {answer?.difficulty && (
-                          <Badge variant="info">{answer.difficulty}</Badge>
+                        {meta?.difficulty && (
+                          <Badge variant="info">{meta.difficulty}</Badge>
                         )}
                       </div>
                       {isStudyMode && isReviewed && (
@@ -685,7 +804,10 @@ export function DriveMediaGallery({
                     {/* Inline Options + View Answer Panel below every ECG / Echo item */}
                     <div className="mt-auto">
                       <CaseAnswerPanel
-                        record={answer}
+                        meta={meta}
+                        revealedAnswer={revealedAnswers[item.id] ?? null}
+                        isLoading={Boolean(loadingIds[item.id]) || (batchLoading && isRevealed && !revealedAnswers[item.id])}
+                        errorText={errorIds[item.id] ?? null}
                         mode={mode}
                         selectedOptionIndex={selectedOptions[item.id]}
                         onSelectOption={(idx) =>
@@ -695,7 +817,7 @@ export function DriveMediaGallery({
                           }))
                         }
                         isRevealed={isRevealed}
-                        onToggleReveal={() => toggleReveal(item.id)}
+                        onToggleReveal={() => toggleReveal(item)}
                       />
                     </div>
                   </article>
@@ -706,7 +828,7 @@ export function DriveMediaGallery({
         </>
       )}
 
-      {/* Fullscreen Viewer Modal with Prev/Next Navigation & Answer Panel */}
+      {/* Fullscreen Viewer Modal with Prev/Next Navigation & API Answer Panel */}
       {activeEntry && (
         <div
           role="dialog"
@@ -789,7 +911,15 @@ export function DriveMediaGallery({
                   </p>
                   <CaseAnswerPanel
                     compact
-                    record={activeEntry.answer}
+                    meta={activeEntry.meta}
+                    revealedAnswer={revealedAnswers[activeEntry.item.id] ?? null}
+                    isLoading={
+                      Boolean(loadingIds[activeEntry.item.id]) ||
+                      (batchLoading &&
+                        Boolean(revealedIds[activeEntry.item.id]) &&
+                        !revealedAnswers[activeEntry.item.id])
+                    }
+                    errorText={errorIds[activeEntry.item.id] ?? null}
                     mode={mode}
                     selectedOptionIndex={selectedOptions[activeEntry.item.id]}
                     onSelectOption={(idx) =>
@@ -799,7 +929,7 @@ export function DriveMediaGallery({
                       }))
                     }
                     isRevealed={Boolean(revealedIds[activeEntry.item.id])}
-                    onToggleReveal={() => toggleReveal(activeEntry.item.id)}
+                    onToggleReveal={() => toggleReveal(activeEntry.item)}
                   />
                 </aside>
               )}

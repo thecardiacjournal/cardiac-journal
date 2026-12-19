@@ -68,13 +68,9 @@ export async function GET() {
     quizSheetConfigured: Boolean(getQuizSheetSource()),
     videosSheetConfigured: Boolean(getVideosSheetSource()),
     ecgSheetFound: ecg.found,
-    ecgSheetName: ecg.sourceLabel,
     ecgAnswerCount: ecg.records.length,
-    ecgSheetError: ecg.error,
     echoSheetFound: echo.found,
-    echoSheetName: echo.sourceLabel,
     echoAnswerCount: echo.records.length,
-    echoSheetError: echo.error,
     syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
   });
 }

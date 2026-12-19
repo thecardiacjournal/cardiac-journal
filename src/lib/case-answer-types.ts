@@ -3,29 +3,48 @@ export interface CaseAnswerOption {
   text: string;
 }
 
+/**
+ * Public, answer-free metadata sent with the initial page render.
+ * Answers, explanations, and correctOptionIndex are NEVER sent until the
+ * student clicks "View answer" and calls POST /api/case-answer.
+ */
+export interface PublicCaseMeta {
+  fileId: string;
+  caseLabel: string;
+  question: string;
+  options: CaseAnswerOption[];
+  category: string;
+  difficulty: string;
+  hasAnswer: boolean;
+}
+
+/**
+ * Revealed answer payload returned strictly by POST /api/case-answer.
+ */
+export interface RevealedCaseAnswer {
+  found: boolean;
+  answer: string;
+  correctOptionIndex: number | null;
+  explanation: string;
+  details: { label: string; value: string }[];
+  isCorrect: boolean | null;
+}
+
+/**
+ * Full server-side record (never serialized directly to client components).
+ */
 export interface CaseAnswerRecord {
   id: string;
-  /** Optional Google Drive file ID extracted from a URL or ID column */
   driveFileId: string | null;
-  /** Raw filename/title/case identifier used to match media items */
   matchKeys: string[];
-  /** Case label shown if useful (e.g. "Case 01") */
   caseLabel: string;
-  /** Question prompt (primarily for Echo cases) */
   question: string;
-  /** Multiple-choice options (primarily for Echo cases) */
   options: CaseAnswerOption[];
-  /** 0-based index of the correct option when answer maps to A-E or exact option text */
   correctOptionIndex: number | null;
-  /** Primary answer / diagnosis text */
   answer: string;
-  /** Optional detailed explanation or findings */
   explanation: string;
-  /** Optional clinical parameters (e.g., ECG Rate, Rhythm, PR, QRS, QTc, Echo View) */
   details: { label: string; value: string }[];
-  /** Optional category / pathology tag */
   category: string;
-  /** Optional difficulty label */
   difficulty: string;
 }
 
@@ -90,9 +109,10 @@ export function matchCaseAnswer(
 
   // 3. Explicit case number token match (e.g., "ecg 4" == "ecg 04")
   if (fileToken) {
-    const tokenMatches = records.filter((rec) =>
-      rec.matchKeys.some((k) => extractCaseToken(k) === fileToken) ||
-      (rec.caseLabel ? extractCaseToken(rec.caseLabel) === fileToken : false)
+    const tokenMatches = records.filter(
+      (rec) =>
+        rec.matchKeys.some((k) => extractCaseToken(k) === fileToken) ||
+        (rec.caseLabel ? extractCaseToken(rec.caseLabel) === fileToken : false)
     );
     if (tokenMatches.length === 1) {
       return tokenMatches[0];
@@ -114,4 +134,21 @@ export function matchCaseAnswer(
   }
 
   return best ? best.rec : null;
+}
+
+export function toPublicCaseMeta(
+  fileId: string,
+  record: CaseAnswerRecord
+): PublicCaseMeta {
+  return {
+    fileId,
+    caseLabel: record.caseLabel,
+    question: record.question,
+    options: record.options,
+    category: record.category,
+    difficulty: record.difficulty,
+    hasAnswer: Boolean(
+      record.answer || record.explanation || record.details.length > 0
+    ),
+  };
 }

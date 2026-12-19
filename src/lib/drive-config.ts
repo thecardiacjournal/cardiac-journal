@@ -15,6 +15,15 @@ export const DRIVE_ROOTS = {
   echoLibrary: "1KSmBHKxJ2FNH16H_rWzY5dt4Z2e1CHB1",
 } as const;
 
+/**
+ * Verified public Google Spreadsheet IDs (thecardiacjournal@gmail.com)
+ * read dynamically via Google Sheets API v4 using `spsheet` / `GOOGLE_SHEETS_API_KEY`.
+ */
+export const CASE_SPREADSHEET_IDS = {
+  ecgManager: "16I063Qh_YSVEwl0R_yaIMdqj6k4qDUNx9fA6LwhdUS8",
+  echoCaseDatabase: "1kyrXxOOVl5_jk06mHIgeiYL613NP6AyYtny3MqbCE3Y",
+} as const;
+
 export const SUBJECT_DRIVE_FOLDERS: Record<string, string> = {
   // Second Year CCT
   "second-year/applied-pathology-and-microbiology":
