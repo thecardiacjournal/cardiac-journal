@@ -77,6 +77,7 @@ function findColumn(headers: string[], candidates: string[]): number {
     if (exact !== -1) return exact;
   }
   for (const candidate of candidates) {
+    if (candidate.length < 3) continue;
     const partial = headers.findIndex((h) => h.includes(candidate));
     if (partial !== -1) return partial;
   }

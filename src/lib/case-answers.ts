@@ -97,6 +97,9 @@ function findColumn(headers: string[], candidates: string[]): number {
     if (exact !== -1) return exact;
   }
   for (const cand of candidates) {
+    // Never substring-match short keys like "e", "a", "id", "pr", "qt", "hr"
+    // (otherwise "case number" wrongly matches Option E!).
+    if (cand.length < 3) continue;
     const partial = headers.findIndex((h) => h.includes(cand));
     if (partial !== -1) return partial;
   }
@@ -496,6 +499,13 @@ function parseCaseRows(
       .map((k) => k.trim())
       .filter(Boolean);
 
+    // Fallback when a sheet omits the Case Number / File Name column:
+    // row 1 maps cleanly to Echo1 / ECG 1, row 2 to Echo2 / ECG 2, etc.
+    const fallbackLabel = kind === "echo" ? `Echo${i}` : `ECG ${i}`;
+    if (rawKeys.length === 0) {
+      rawKeys.push(fallbackLabel);
+    }
+
     const matchKeys = Array.from(
       new Set(rawKeys.map(normalizeMatchKey).filter(Boolean))
     );
@@ -529,7 +539,8 @@ function parseCaseRows(
       matchKeys,
       caseLabel:
         (caseIdCol !== -1 ? (r[caseIdCol] ?? "").trim() : "") ||
-        (titleCol !== -1 ? (r[titleCol] ?? "").trim() : ""),
+        (titleCol !== -1 ? (r[titleCol] ?? "").trim() : "") ||
+        fallbackLabel,
       question,
       options,
       correctOptionIndex,

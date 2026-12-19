@@ -116,6 +116,7 @@ function findColumn(headers: string[], candidates: string[]): number {
     if (idx !== -1) return idx;
   }
   for (const cand of candidates) {
+    if (cand.length < 3) continue;
     const idx = headers.findIndex((h) => h.includes(cand));
     if (idx !== -1) return idx;
   }
