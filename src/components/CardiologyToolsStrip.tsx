@@ -2,8 +2,9 @@
 
 import { useId, useState } from "react";
 import { Badge } from "@/components/Badge";
+import { BeatingHeartDemo } from "@/components/BeatingHeartDemo";
 
-type ToolTab = "calc" | "ranges" | "conduction";
+type ToolTab = "cycle" | "calc" | "ranges" | "conduction";
 
 const CONDUCTION_STEPS = [
   {
@@ -74,7 +75,7 @@ const NORMAL_PRESSURES = [
 ];
 
 export function CardiologyToolsStrip() {
-  const [tab, setTab] = useState<ToolTab>("calc");
+  const [tab, setTab] = useState<ToolTab>("cycle");
   const [rangeMode, setRangeMode] = useState<"ecg" | "pressure">("ecg");
   const [largeBoxes, setLargeBoxes] = useState("4");
   const [qtMs, setQtMs] = useState("400");
@@ -147,6 +148,7 @@ export function CardiologyToolsStrip() {
           >
             {(
               [
+                { id: "cycle", label: "Cardiac cycle (live)" },
                 { id: "calc", label: "HR & QTc calculator" },
                 { id: "ranges", label: "Normal intervals & pressures" },
                 { id: "conduction", label: "Conduction timeline" },
@@ -173,6 +175,12 @@ export function CardiologyToolsStrip() {
           </div>
 
           <div className="p-5 md:p-8">
+            {tab === "cycle" && (
+              <div className="answer-panel-reveal">
+                <BeatingHeartDemo />
+              </div>
+            )}
+
             {tab === "calc" && (
               <div className="answer-panel-reveal grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Heart Rate from Large Boxes */}

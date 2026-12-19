@@ -147,7 +147,7 @@ export function SiteHeader() {
               {openMenu === "notes" && (
                 <div
                   id={notesMenuId}
-                  className="absolute left-0 top-full z-50 mt-0 w-[560px] border border-border bg-surface p-5"
+                  className="dropdown-slide absolute left-0 top-full z-50 mt-0 w-[560px] border border-border bg-surface p-5"
                 >
                   <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                     <span className="overline-label text-text-secondary">
@@ -226,7 +226,7 @@ export function SiteHeader() {
               {openMenu === "exams" && (
                 <div
                   id={examsMenuId}
-                  className="absolute left-0 top-full z-50 mt-0 w-[340px] border border-border bg-surface p-3"
+                  className="dropdown-slide absolute left-0 top-full z-50 mt-0 w-[340px] border border-border bg-surface p-3"
                 >
                   <ul>
                     {EXAM_PREP_LINKS.map((item) => (

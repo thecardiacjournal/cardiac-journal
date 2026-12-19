@@ -73,7 +73,7 @@ export async function fetchSheetValuesApi(
   apiKey: string
 ): Promise<string[][]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("sheet-data", "drive-content", `sheet-${spreadsheetId}`);
 
   const encodedRange = encodeURIComponent(range);

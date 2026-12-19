@@ -195,7 +195,7 @@ export async function getYouTubeVideos(options?: {
   sectionFilter?: string;
 }): Promise<VideoLibraryResult> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("sheet-videos", "sheet-data", "drive-content");
 
   const rawSource = getVideosSheetSource();

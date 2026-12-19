@@ -166,7 +166,7 @@ function buildUrls(file: RawDriveFile) {
     previewUrl: `https://drive.google.com/file/d/${id}/preview`,
     viewUrl: file.webViewLink ?? `https://drive.google.com/file/d/${id}/view`,
     downloadUrl,
-    thumbnailUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
+    thumbnailUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w640`,
   };
 }
 
@@ -280,7 +280,7 @@ export async function getDriveFolderContents(
   options?: { recursive?: boolean; maxDepth?: number }
 ): Promise<DriveFolderResult> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("drive-content", `drive-folder-${folderId}`);
 
   const apiKey = getDriveApiKey();

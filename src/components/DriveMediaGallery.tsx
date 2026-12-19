@@ -752,6 +752,7 @@ export function DriveMediaGallery({
                           src={item.thumbnailUrl}
                           alt={item.displayName}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                         />
                       </div>
@@ -838,7 +839,7 @@ export function DriveMediaGallery({
           onClick={() => setActiveItemId(null)}
         >
           <div
-            className="flex h-[92vh] w-full max-w-6xl flex-col border border-border bg-surface"
+            className="modal-pop flex h-[92vh] w-full max-w-6xl flex-col border border-border bg-surface"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">

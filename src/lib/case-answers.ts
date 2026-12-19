@@ -546,7 +546,7 @@ function parseCaseRows(
 
 export async function getEcgAnswers(): Promise<CaseAnswerDatabase> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("ecg-answers", "sheet-data", "drive-content");
 
   try {
@@ -599,7 +599,7 @@ export async function getEcgAnswers(): Promise<CaseAnswerDatabase> {
 
 export async function getEchoAnswers(): Promise<CaseAnswerDatabase> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("echo-answers", "sheet-data", "drive-content");
 
   try {

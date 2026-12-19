@@ -227,7 +227,7 @@ export function YouTubeVideoGrid({
           onClick={() => setActiveVideo(null)}
         >
           <div
-            className="flex w-full max-w-4xl flex-col border border-border bg-surface"
+            className="modal-pop flex w-full max-w-4xl flex-col border border-border bg-surface"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3">

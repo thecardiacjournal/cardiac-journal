@@ -174,16 +174,24 @@
   --logo-journal: #fecdd3;
 }
 
-/* Full-page subtle ECG grid texture exclusively in Dark Red Grid theme */
+/* GPU-composited fixed ECG grid backdrop (eliminates scroll repaint lag) */
 :root[data-theme="crimson"] body {
   background-color: var(--color-background);
+}
+
+:root[data-theme="crimson"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
   background-image:
     linear-gradient(to right, rgba(225, 29, 72, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(225, 29, 72, 0.08) 1px, transparent 1px),
     linear-gradient(to right, rgba(225, 29, 72, 0.18) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(225, 29, 72, 0.18) 1px, transparent 1px);
   background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
-  background-attachment: fixed;
+  transform: translateZ(0);
 }
 
 @theme inline {
@@ -530,14 +538,147 @@
   }
 }
 
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dropdown-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chat-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes atrium-beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(0.9); }
+  26% { transform: scale(1); }
+}
+
+@keyframes ventricle-beat {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.04); }
+  36% { transform: scale(0.87); }
+  56% { transform: scale(1); }
+}
+
+.hero-stagger-1 {
+  animation: hero-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+.hero-stagger-2 {
+  animation: hero-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+.hero-stagger-3 {
+  animation: hero-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+.hero-stagger-4 {
+  animation: hero-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ticker-scroll 34s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+.pulse-ring-anim {
+  will-change: transform, opacity;
+  animation: pulse-ring 2.2s ease-out infinite;
+}
+
+.modal-pop {
+  animation: modal-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dropdown-slide {
+  animation: dropdown-slide 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-slide-up {
+  animation: chat-slide-up 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atrium-animated {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atrium-beat var(--cycle-duration, 0.85s) ease-in-out infinite;
+}
+
+.ventricle-animated {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ventricle-beat var(--cycle-duration, 0.85s) ease-in-out infinite;
+}
+
 .ecg-trace-animated {
-  stroke-dasharray: 1800;
-  stroke-dashoffset: 0;
-  animation: ecg-sweep 3.2s linear infinite;
+  transform: translateZ(0);
 }
 
 .ecg-monitor-beam {
-  animation: ecg-beam 3.2s linear infinite;
+  will-change: transform;
+  animation: ecg-beam 2.8s linear infinite;
 }
 
 .heartbeat-pulse {
@@ -575,21 +716,20 @@
 /* Subtle interactive card lift & top accent rule */
 .interactive-card {
   position: relative;
+  contain: layout style;
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease-out,
-    box-shadow 200ms ease-out;
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease-out;
 }
 
 .interactive-card:hover {
   transform: translateY(-2px);
   border-color: var(--color-primary);
-  box-shadow: 0 8px 24px -16px rgba(163, 15, 45, 0.28);
 }
 
 :root[data-theme="dark"] .interactive-card:hover,
 :root[data-theme="crimson"] .interactive-card:hover {
-  box-shadow: 0 10px 28px -14px rgba(225, 29, 72, 0.38);
+  border-color: var(--color-primary);
 }
 
 /* Reduced motion compliance (DESIGN-v2.md Section 11) */
@@ -607,7 +747,18 @@
   .ecg-monitor-beam,
   .heartbeat-pulse,
   .live-dot,
-  .answer-panel-reveal {
+  .answer-panel-reveal,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .ticker-track,
+  .pulse-ring-anim,
+  .modal-pop,
+  .dropdown-slide,
+  .chat-slide-up,
+  .atrium-animated,
+  .ventricle-animated {
     animation: none !important;
   }
 

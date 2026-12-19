@@ -178,7 +178,7 @@ function uniqueSorted(values: string[]): string[] {
  */
 export async function getQuestionBank(): Promise<QuestionBankResult> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("sheet-questions", "sheet-data", "drive-content");
 
   const rawSource = getQuizSheetSource();

@@ -144,7 +144,7 @@ export function StudyChatbot() {
         <section
           role="dialog"
           aria-label="Study Assistant"
-          className="mb-3 flex h-[min(78vh,540px)] w-[calc(100vw-2rem)] flex-col border border-border bg-surface sm:w-[390px]"
+          className="chat-slide-up mb-3 flex h-[min(78vh,540px)] w-[calc(100vw-2rem)] flex-col border border-border bg-surface sm:w-[390px]"
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">

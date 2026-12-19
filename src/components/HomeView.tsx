@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/Button";
 import { SectionCard } from "@/components/Card";
 import { Callout } from "@/components/Callout";
 import { CardiologyToolsStrip } from "@/components/CardiologyToolsStrip";
+import { EcgTickerStrip } from "@/components/EcgTickerStrip";
 import { HeroMonitor } from "@/components/HeroMonitor";
 import { ArrowRightIcon } from "@/components/Icons";
 import { Reveal } from "@/components/Reveal";
@@ -70,25 +71,25 @@ export function HomeView() {
         <div className="page-container py-16 md:py-20 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <div className="flex items-center gap-3">
+              <div className="hero-stagger-1 flex items-center gap-3">
                 <BrandLogo markOnly className="h-10 w-auto md:h-12" />
                 <p className="overline-label text-primary">
                   Welcome to The Cardiac Journal
                 </p>
               </div>
-              <h1 className="mt-4 text-text-primary">{SITE.name}</h1>
-              <h2 className="mt-4 font-serif text-[1.375rem] font-bold text-text-secondary md:text-[1.5rem]">
+              <h1 className="hero-stagger-2 mt-4 text-text-primary">{SITE.name}</h1>
+              <h2 className="hero-stagger-2 mt-4 font-serif text-[1.375rem] font-bold text-text-secondary md:text-[1.5rem]">
                 {SITE.tagline}
               </h2>
-              <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-text-secondary md:text-[18px]">
+              <p className="hero-stagger-3 mt-5 max-w-[60ch] text-[17px] leading-relaxed text-text-secondary md:text-[18px]">
                 A dedicated academic workspace for cardiac care technology
                 students. Study organized year-wise notes, review previous year
                 questions (PYQs), interpret electrocardiogram (ECG) and
-                echocardiography (echo) schematics, and test your readiness in
+                echocardiography (echo) cases, and test your readiness in
                 one calm, focused library.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="hero-stagger-4 mt-8 flex flex-wrap items-center gap-4">
                 <ButtonLink href="/cardiology-notes" variant="primary">
                   Open notes
                 </ButtonLink>
@@ -98,12 +99,15 @@ export function HomeView() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="hero-stagger-3 lg:col-span-5">
               <HeroMonitor />
             </div>
           </div>
         </div>
       </section>
+
+      {/* Smooth scrolling reference ticker */}
+      <EcgTickerStrip />
 
       {/* Primary hub navigation grid */}
       <section className="section-spacing border-b border-border">
