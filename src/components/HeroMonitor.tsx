@@ -65,27 +65,57 @@ export function HeroMonitor() {
         <div className="flex items-center gap-2 text-xs font-semibold tabular-nums text-primary">
           <span
             aria-hidden="true"
+            style={{
+              animationDuration:
+                active.id === "vt"
+                  ? "0.65s"
+                  : active.id === "afib"
+                    ? "0.95s"
+                    : active.id === "aflutter"
+                      ? "1.05s"
+                      : "1.2s",
+            }}
             className="heartbeat-pulse inline-block h-2.5 w-2.5 border border-primary bg-primary"
           />
           <span>{active.rate}</span>
         </div>
       </div>
 
-      {/* Animated waveform screen */}
+      {/* True sweeping ECG monitor screen (base faded trace + live drawing layer + leading phosphor cursor) */}
       <div className="relative overflow-hidden border border-border bg-surface">
-        <EcgWaveformSvg
-          key={active.id}
-          waveformId={active.id}
-          title={`${active.label} reference trace`}
-          compact
-          animated
-          animationDuration={active.speedSec}
-        />
+        {/* Background faded full grid & trace */}
+        <div className="opacity-25">
+          <EcgWaveformSvg
+            key={`base-${active.id}`}
+            waveformId={active.id}
+            title={`${active.label} reference trace`}
+            compact
+          />
+        </div>
+
+        {/* Live sweeping drawn trace clipped left-to-right */}
         <div
+          key={`draw-${active.id}`}
+          style={{ animationDuration: active.speedSec }}
+          className="ecg-draw-layer pointer-events-none absolute inset-0"
+        >
+          <EcgWaveformSvg
+            waveformId={active.id}
+            title={`${active.label} live sweep`}
+            compact
+          />
+        </div>
+
+        {/* Glowing vertical cursor bar riding along the active sweep edge */}
+        <div
+          key={`cur-${active.id}`}
           aria-hidden="true"
           style={{ animationDuration: active.speedSec }}
-          className="ecg-monitor-beam pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-primary/15 to-transparent"
-        />
+          className="ecg-cursor-track"
+        >
+          <div className="absolute inset-y-0 left-0 w-[2px] bg-primary" />
+          <div className="absolute inset-y-0 left-0 w-10 -translate-x-full bg-gradient-to-r from-transparent to-primary/20" />
+        </div>
       </div>
 
       {/* Rhythm selector pills */}

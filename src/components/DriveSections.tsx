@@ -81,13 +81,15 @@ export async function ExamPrepDriveSection({
 
 function buildPublicMetaMap(
   items: { id: string; name: string; displayName: string }[],
-  records: Awaited<ReturnType<typeof getEcgAnswers>>["records"]
+  records: Awaited<ReturnType<typeof getEcgAnswers>>["records"],
+  includeOptions: boolean
 ): Record<string, PublicCaseMeta> {
   const map: Record<string, PublicCaseMeta> = {};
   for (const item of items) {
     const matched = matchCaseAnswer(item, records);
     if (matched) {
-      map[item.id] = toPublicCaseMeta(item.id, matched);
+      const meta = toPublicCaseMeta(item.id, matched);
+      map[item.id] = includeOptions ? meta : { ...meta, options: [] };
     }
   }
   return map;
@@ -98,8 +100,8 @@ export async function EcgDriveSection({ standalone = false }: { standalone?: boo
     getDriveFolderContents(DRIVE_ROOTS.ecgLibrary, { recursive: false }),
     getEcgAnswers(),
   ]);
-  // Strip all answers/explanations before sending to client — fetched only via POST /api/case-answer.
-  const caseMeta = buildPublicMetaMap(result.items, answers.records);
+  // Strip all answers/explanations and never include options for ECG Library.
+  const caseMeta = buildPublicMetaMap(result.items, answers.records, false);
 
   return (
     <DriveMediaGallery
@@ -121,7 +123,7 @@ export async function EchoDriveSection({ standalone = false }: { standalone?: bo
     getEchoAnswers(),
   ]);
   // Strip all answers/correctOptionIndex before sending to client — fetched only via POST /api/case-answer.
-  const caseMeta = buildPublicMetaMap(result.items, answers.records);
+  const caseMeta = buildPublicMetaMap(result.items, answers.records, true);
 
   return (
     <DriveMediaGallery

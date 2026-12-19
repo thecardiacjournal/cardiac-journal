@@ -469,31 +469,50 @@
 }
 
 /* Smooth clinical micro-interactions & animations */
-@keyframes ecg-sweep {
+@keyframes ecg-draw {
   0% {
-    stroke-dashoffset: 1800;
+    clip-path: inset(0 100% 0 0);
   }
-  70% {
-    stroke-dashoffset: 0;
+  88% {
+    clip-path: inset(0 0% 0 0);
   }
   100% {
-    stroke-dashoffset: 0;
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+@keyframes ecg-cursor-sweep {
+  0% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  88% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
   }
 }
 
 @keyframes ecg-beam {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(0%, 0, 0);
     opacity: 0;
   }
-  8% {
+  6% {
     opacity: 1;
   }
   88% {
+    transform: translate3d(100%, 0, 0);
     opacity: 1;
   }
   100% {
-    transform: translateX(400%);
+    transform: translate3d(100%, 0, 0);
     opacity: 0;
   }
 }
@@ -672,13 +691,26 @@
   animation: ventricle-beat var(--cycle-duration, 0.85s) ease-in-out infinite;
 }
 
+.ecg-draw-layer {
+  will-change: clip-path;
+  animation: ecg-draw 3s linear infinite;
+}
+
+.ecg-cursor-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ecg-cursor-sweep 3s linear infinite;
+}
+
 .ecg-trace-animated {
   transform: translateZ(0);
 }
 
 .ecg-monitor-beam {
-  will-change: transform;
-  animation: ecg-beam 2.8s linear infinite;
+  will-change: transform, opacity;
+  animation: ecg-beam 3s linear infinite;
 }
 
 .heartbeat-pulse {
@@ -744,6 +776,8 @@
     stroke-dashoffset: 0 !important;
   }
 
+  .ecg-draw-layer,
+  .ecg-cursor-track,
   .ecg-monitor-beam,
   .heartbeat-pulse,
   .live-dot,

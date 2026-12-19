@@ -500,7 +500,7 @@ function parseCaseRows(
       new Set(rawKeys.map(normalizeMatchKey).filter(Boolean))
     );
 
-    const options = kind === "echo" ? parseOptions(headers, r) : parseOptions(headers, r);
+    const options = kind === "echo" ? parseOptions(headers, r) : [];
     const rawAnswer = answerCol !== -1 ? (r[answerCol] ?? "").trim() : "";
     const correctOptionIndex = resolveCorrectOptionIndex(rawAnswer, options);
 

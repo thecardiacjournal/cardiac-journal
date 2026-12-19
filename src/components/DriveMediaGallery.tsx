@@ -124,7 +124,7 @@ function CaseAnswerPanel({
   compact?: boolean;
 }) {
   const panelId = useId();
-  const hasOptions = Boolean(meta && meta.options.length > 0);
+  const hasOptions = mode === "echo" && Boolean(meta && meta.options.length > 0);
   const showUserResult =
     isRevealed &&
     revealedAnswer?.found &&

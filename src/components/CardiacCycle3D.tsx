@@ -291,7 +291,17 @@ export function CardiacCycle3D() {
 
   const applyCameraPreset = useCallback((preset: CameraPreset) => {
     const cfg = CAMERA_PRESETS[preset];
-    camTargetPosRef.current.set(...cfg.pos);
+    const container = containerRef.current;
+    const aspect =
+      container && container.clientHeight > 0
+        ? container.clientWidth / container.clientHeight
+        : 1.5;
+    const pullFactor = aspect < 1 ? Math.min(1.6, 1 / Math.max(aspect, 0.62)) : 1;
+    camTargetPosRef.current.set(
+      cfg.pos[0] * pullFactor,
+      cfg.pos[1],
+      cfg.pos[2] * pullFactor
+    );
     camTargetLookRef.current.set(...cfg.target);
     camLerpingRef.current = true;
     setActiveCam(preset);
@@ -353,26 +363,41 @@ export function CardiacCycle3D() {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.minDistance = 4.2;
-    controls.maxDistance = 15;
+    controls.maxDistance = 16;
     controls.target.set(0, 0.15, 0);
     controls.addEventListener("start", () => {
       camLerpingRef.current = false;
     });
 
-    const resizeObserver = new ResizeObserver(() => {
+    const syncViewportSize = (adjustDistance: boolean) => {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
+      const aspect = w / h;
+      camera.aspect = aspect;
+      if (adjustDistance && aspect < 1) {
+        // Pull back smoothly on narrow portrait screens so the heart never clips.
+        const targetZ = Math.min(13.5, 8.4 / Math.max(aspect, 0.62));
+        camera.position.set(0, 0.35, targetZ);
+        camTargetPosRef.current.set(0, 0.35, targetZ);
+      }
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    });
+      renderer.setSize(w, h, false);
+    };
+
+    // Size synchronously before first frame (prevents initial 300x150 distortion)
+    syncViewportSize(true);
+
+    const resizeObserver = new ResizeObserver(() => syncViewportSize(false));
     resizeObserver.observe(container);
 
     // --- Studio Medical Lighting ---
@@ -820,13 +845,13 @@ export function CardiacCycle3D() {
       controls.update();
       renderer.render(scene, camera);
 
-      // Project 3D anatomy labels onto 2D viewport
+      // Project 3D anatomy labels onto 2D viewport (clamped cleanly inside bounds)
       const w = container.clientWidth;
       const h = container.clientHeight;
       for (const lbl of ANATOMY_LABELS) {
         const el = labelRefs.current[lbl.id];
         if (!el) continue;
-        if (!labelsRef.current) {
+        if (!labelsRef.current || w === 0 || h === 0) {
           el.style.opacity = "0";
           continue;
         }
@@ -834,8 +859,10 @@ export function CardiacCycle3D() {
         if (projVec.z > 1) {
           el.style.opacity = "0";
         } else {
-          const sx = (projVec.x * 0.5 + 0.5) * w;
-          const sy = (-projVec.y * 0.5 + 0.5) * h;
+          const rawX = (projVec.x * 0.5 + 0.5) * w;
+          const rawY = (-projVec.y * 0.5 + 0.5) * h;
+          const sx = Math.max(24, Math.min(w - 24, rawX));
+          const sy = Math.max(16, Math.min(h - 16, rawY));
           el.style.opacity = "1";
           el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
@@ -875,7 +902,7 @@ export function CardiacCycle3D() {
 
   return (
     <section
-      className="border border-border bg-surface"
+      className="overflow-hidden border border-border bg-surface"
       aria-label="Module 01: Interactive 3D Cardiac Cycle"
       onKeyDown={(e) => {
         if (
@@ -918,11 +945,29 @@ export function CardiacCycle3D() {
 
       {/* Main split viewport + telemetry sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* 3D Viewport */}
-        <div className="relative flex min-h-[400px] flex-col lg:col-span-7 lg:min-h-[540px] xl:col-span-8">
+        {/* 3D Viewport Column */}
+        <div className="flex min-w-0 flex-col lg:col-span-7 xl:col-span-8">
+          {/* Dedicated legend strip above canvas (never overlaps the heart on mobile) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 sm:px-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-text-primary">
+                <span className="inline-block h-2 w-2 bg-[#38bdf8]" />
+                Deoxygenated
+              </span>
+              <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-text-primary">
+                <span className="inline-block h-2 w-2 bg-[#fb7185]" />
+                Oxygenated
+              </span>
+            </div>
+            <span className="text-[11px] text-text-secondary">
+              Drag · Pinch / Scroll to zoom
+            </span>
+          </div>
+
+          {/* Unobstructed 3D Canvas */}
           <div
             ref={containerRef}
-            className="relative h-[420px] w-full flex-1 overflow-hidden lg:h-full"
+            className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-[520px]"
           >
             {webglError && (
               <div className="flex h-full items-center justify-center p-6 text-center text-sm text-text-secondary">
@@ -939,7 +984,7 @@ export function CardiacCycle3D() {
                   ref={(el) => {
                     labelRefs.current[lbl.id] = el;
                   }}
-                  className={`pointer-events-none absolute left-0 top-0 select-none border px-1.5 py-0.5 text-[10px] font-bold tracking-[0.06em] opacity-0 backdrop-blur-[2px] ${
+                  className={`pointer-events-none absolute left-0 top-0 select-none border px-1 py-0.5 text-[9px] font-bold tracking-[0.05em] opacity-0 backdrop-blur-[2px] sm:px-1.5 sm:text-[10px] ${
                     lbl.tone === "blue"
                       ? "border-sky-400/60 bg-slate-950/75 text-sky-300"
                       : lbl.tone === "red"
@@ -950,73 +995,61 @@ export function CardiacCycle3D() {
                   {lbl.text}
                 </span>
               ))}
+          </div>
 
-            {/* Floating top-left HUD legend */}
-            <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 border border-border bg-surface/90 px-2 py-1 text-[11px] font-semibold text-text-primary">
-                <span className="inline-block h-2 w-2 bg-[#38bdf8]" />
-                Deoxygenated
-              </span>
-              <span className="inline-flex items-center gap-1.5 border border-border bg-surface/90 px-2 py-1 text-[11px] font-semibold text-text-primary">
-                <span className="inline-block h-2 w-2 bg-[#fb7185]" />
-                Oxygenated
-              </span>
-            </div>
-
-            {/* Bottom floating quick camera pills */}
-            <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: "anterior", label: "Anterior" },
-                    { id: "lateral", label: "Lateral" },
-                    { id: "top", label: "Top" },
-                    { id: "posterior", label: "Posterior" },
-                  ] as const
-                ).map((cam) => (
-                  <button
-                    key={cam.id}
-                    type="button"
-                    aria-pressed={activeCam === cam.id}
-                    onClick={() => applyCameraPreset(cam.id)}
-                    className={`min-h-[32px] border px-2.5 text-[11px] font-semibold transition-colors ${
-                      activeCam === cam.id
-                        ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                        : "border-border bg-surface/90 text-text-primary hover:border-primary hover:text-primary"
-                    }`}
-                  >
-                    {cam.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-1.5">
+          {/* Dedicated camera controls strip below canvas (zero overlap on mobile) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-3 py-2.5 sm:px-4">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "anterior", label: "Anterior" },
+                  { id: "lateral", label: "Lateral" },
+                  { id: "top", label: "Top" },
+                  { id: "posterior", label: "Posterior" },
+                ] as const
+              ).map((cam) => (
                 <button
+                  key={cam.id}
                   type="button"
-                  aria-pressed={autoRotate}
-                  onClick={toggleAutoRotate}
-                  className={`min-h-[32px] border px-2.5 text-[11px] font-semibold transition-colors ${
-                    autoRotate
+                  aria-pressed={activeCam === cam.id}
+                  onClick={() => applyCameraPreset(cam.id)}
+                  className={`min-h-[34px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                    activeCam === cam.id
                       ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                      : "border-border bg-surface/90 text-text-primary hover:border-primary hover:text-primary"
+                      : "border-border bg-background text-text-primary hover:border-primary hover:text-primary"
                   }`}
                 >
-                  Auto-orbit
+                  {cam.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => applyCameraPreset("anterior")}
-                  aria-label="Reset camera"
-                  className="inline-flex min-h-[32px] items-center gap-1 border border-border bg-surface/90 px-2.5 text-[11px] font-semibold text-text-primary hover:border-primary hover:text-primary"
-                >
-                  <RotateCcwIcon width={12} height={12} />
-                  <span>Reset</span>
-                </button>
-              </div>
+              ))}
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                aria-pressed={autoRotate}
+                onClick={toggleAutoRotate}
+                className={`min-h-[34px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                  autoRotate
+                    ? "border-primary-bg bg-primary-bg text-text-on-primary"
+                    : "border-border bg-background text-text-primary hover:border-primary hover:text-primary"
+                }`}
+              >
+                Auto-orbit
+              </button>
+              <button
+                type="button"
+                onClick={() => applyCameraPreset("anterior")}
+                aria-label="Reset camera"
+                className="inline-flex min-h-[34px] items-center gap-1 border border-border bg-background px-2.5 text-[11px] font-semibold text-text-primary hover:border-primary hover:text-primary"
+              >
+                <RotateCcwIcon width={12} height={12} />
+                <span>Reset</span>
+              </button>
             </div>
           </div>
 
-          {/* 5-phase interactive timeline strip */}
-          <div className="grid grid-cols-2 border-t border-border bg-background sm:grid-cols-5">
+          {/* 5-phase interactive timeline strip (scrolls smoothly on phones, 5 cols on tablet+) */}
+          <div className="flex overflow-x-auto border-t border-border bg-background sm:grid sm:grid-cols-5">
             {PHASES.map((p, idx) => {
               const active = idx === phaseIdx;
               return (
@@ -1025,7 +1058,7 @@ export function CardiacCycle3D() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => jumpToPhase(idx)}
-                  className={`border-r border-t border-border px-2.5 py-2.5 text-left text-[11px] font-semibold transition-colors last:border-r-0 sm:border-t-0 ${
+                  className={`min-w-[116px] shrink-0 border-r border-border px-2.5 py-2.5 text-left text-[11px] font-semibold transition-colors last:border-r-0 sm:min-w-0 ${
                     active
                       ? "bg-primary-tint text-primary"
                       : "text-text-secondary hover:bg-surface hover:text-text-primary"
@@ -1102,8 +1135,7 @@ export function CardiacCycle3D() {
             </p>
             <svg
               viewBox="0 0 300 76"
-              preserveAspectRatio="none"
-              className="h-[68px] w-full border border-border bg-surface"
+              className="h-auto w-full border border-border bg-surface"
             >
               <line
                 x1="0"
@@ -1154,8 +1186,7 @@ export function CardiacCycle3D() {
             </div>
             <svg
               viewBox="0 0 300 76"
-              preserveAspectRatio="none"
-              className="h-[64px] w-full border border-border bg-surface"
+              className="h-auto w-full border border-border bg-surface"
             >
               <line
                 x1="0"
