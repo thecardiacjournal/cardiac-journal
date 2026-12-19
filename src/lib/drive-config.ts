@@ -22,6 +22,7 @@ export const DRIVE_ROOTS = {
 export const CASE_SPREADSHEET_IDS = {
   ecgManager: "16I063Qh_YSVEwl0R_yaIMdqj6k4qDUNx9fA6LwhdUS8",
   echoCaseDatabase: "1kyrXxOOVl5_jk06mHIgeiYL613NP6AyYtny3MqbCE3Y",
+  echoLibrarySheet: "1zn3n8BiFGxRpTgGbBQQ1dLJLBvPc5Tvwqz8W1gT6sQ8",
 } as const;
 
 export const SUBJECT_DRIVE_FOLDERS: Record<string, string> = {

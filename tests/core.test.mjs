@@ -38,6 +38,22 @@ const inayaBrain = loadTsModule("src/lib/inaya-brain.ts");
 const inayaPersonas = loadTsModule("src/lib/inaya-personas.ts", {
   "./inaya-brain": inayaBrain,
 });
+const youtubeLib = loadTsModule("src/lib/youtube.ts", {
+  "next/cache": { cacheLife() {}, cacheTag() {} },
+  "./sheets": {},
+});
+const echoMedia = loadTsModule("src/lib/echo-media-helper.ts", {
+  "./youtube": youtubeLib,
+});
+const echoQuizService = loadTsModule("src/lib/echo-quiz-service.ts", {
+  "next/cache": { cacheLife() {}, cacheTag() {} },
+  "./drive-config": { CASE_SPREADSHEET_IDS: { echoLibrarySheet: "test-sheet-id" } },
+  "./echo-media-helper": echoMedia,
+  "./sheets": {
+    extractSpreadsheetId: (s) => s,
+    getSheetsApiKey: () => null,
+  },
+});
 
 test("ECG Lab catalog contains all 39 unique patterns", () => {
   const patterns = ecgData.ECG_LAB_PATTERNS;
@@ -221,4 +237,64 @@ test("Inaya AI detects moods, safety crisis, and builds persona responses", () =
 
   const song = inayaPersonas.buildMoodResponse("singing", []);
   assert.ok(song && song.messages.length >= 2);
+});
+
+test("Echo Library helper handles YouTube standard, Shorts, Unlisted, and Drive images", () => {
+  // Standard raw ID
+  const std = echoMedia.buildYouTubeEmbedUrl("KSGmlWqz6hA");
+  assert.equal(std.youtubeId, "KSGmlWqz6hA");
+  assert.equal(std.explicitShort, false);
+  assert.ok(std.embedUrl.includes("youtube-nocookie.com/embed/KSGmlWqz6hA"));
+
+  // YouTube Shorts URL → portrait 9:16
+  const short = echoMedia.buildYouTubeEmbedUrl("https://www.youtube.com/shorts/Zja_SV-rbUs");
+  assert.equal(short.youtubeId, "Zja_SV-rbUs");
+  assert.equal(short.explicitShort, true);
+  assert.equal(echoMedia.resolveVideoAspectRatio(short.explicitShort), "9:16");
+
+  // Unlisted / watch URL with horizontal dims → 16:9
+  const unlisted = echoMedia.buildYouTubeEmbedUrl("https://youtu.be/wPi5T_9etzg");
+  assert.equal(unlisted.youtubeId, "wPi5T_9etzg");
+  assert.equal(echoMedia.resolveVideoAspectRatio(false, 1280, 720), "16:9");
+  assert.equal(echoMedia.resolveVideoAspectRatio(false, 720, 1280), "9:16");
+
+  // Invalid YouTube ID
+  assert.equal(echoMedia.buildYouTubeEmbedUrl("bad").embedUrl, null);
+
+  // Google Drive image raw ID & full URL
+  const imgRaw = echoMedia.buildDriveImageUrls("13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s");
+  assert.equal(imgRaw.fileId, "13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s");
+  assert.ok(imgRaw.imageUrl.includes("13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s"));
+  assert.ok(imgRaw.fallbackImageUrl.includes("lh3.googleusercontent.com"));
+
+  const imgUrl = echoMedia.buildDriveImageUrls(
+    "https://drive.google.com/file/d/13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s/view?usp=sharing"
+  );
+  assert.equal(imgUrl.fileId, "13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s");
+  assert.equal(echoMedia.buildDriveImageUrls("nope").imageUrl, null);
+});
+
+test("Echo Library parser filters Published (case-insensitive) and strips answers", async () => {
+  const rows = [
+    ["Quiz_ID", "Media_Type", "Media_ID", "Question", "Answer", "Status"],
+    ["Echo001", "video", "KSGmlWqz6hA", "Diagnose Echo", "Normal Echo", "Published"],
+    ["Echo002", "Video", "https://youtube.com/shorts/Zja_SV-rbUs", "RWMA?", "Inferior hypokinesia", "published"],
+    ["Echo007", "IMAGE", "13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s", "Diagnose Echo", "Mitral Valve Prolapse", "PUBLISHED"],
+    ["Echo008", "image", "1Lbj2Qwg4rFXUO_d0-mvCNsfQHh-c_RNh", "Diagnose Echo", "Pericardial Effusion", "Draft"],
+    ["Echo009", "Video", "ojGPkMz34s0", "Diagnose Echo", "Fistula", "draft"],
+    ["Echo010", "audio", "invalid", "Bad type", "None", "Published"],
+  ];
+
+  const records = await echoQuizService.parseEchoLibraryRows(rows, { detectAspect: false });
+  assert.equal(records.length, 3);
+  assert.equal(records[0].caseNumber, "Echo Case 001");
+  assert.equal(records[0].aspectRatio, "16:9");
+  assert.equal(records[1].caseNumber, "Echo Case 002");
+  assert.equal(records[1].aspectRatio, "9:16");
+  assert.equal(records[2].mediaType, "image");
+
+  // Answer must NOT be leaked in public object
+  const pub = echoQuizService.toPublicEchoQuiz(records[0]);
+  assert.equal("answer" in pub, false);
+  assert.equal(pub.quizId, "Echo001");
 });

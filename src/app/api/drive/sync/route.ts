@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getEcgAnswers, getEchoAnswers } from "@/lib/case-answers";
 import { getDriveApiKey } from "@/lib/drive";
+import { getPublicEchoQuizzes } from "@/lib/echo-quiz-service";
 import {
   getQuizSheetSource,
   getSheetsApiKey,
@@ -59,7 +60,11 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  const [ecg, echo] = await Promise.all([getEcgAnswers(), getEchoAnswers()]);
+  const [ecg, echo, echoQuiz] = await Promise.all([
+    getEcgAnswers(),
+    getEchoAnswers(),
+    getPublicEchoQuizzes(),
+  ]);
 
   return NextResponse.json({
     status: "ready",
@@ -71,6 +76,8 @@ export async function GET() {
     ecgAnswerCount: ecg.records.length,
     echoSheetFound: echo.found,
     echoAnswerCount: echo.records.length,
+    echoQuizSheetFound: echoQuiz.configured && !echoQuiz.error,
+    echoQuizPublishedCount: echoQuiz.totalPublished,
     syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
   });
 }
