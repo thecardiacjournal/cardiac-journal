@@ -278,8 +278,9 @@ export function EcgLabClient() {
     };
 
     initSize();
-    const ro = new ResizeObserver(initSize);
-    ro.observe(canvas);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(initSize) : null;
+    ro?.observe(canvas);
+    window.addEventListener("resize", initSize);
 
     const drawTrace = (
       buf: Float32Array,
@@ -421,7 +422,8 @@ export function EcgLabClient() {
     return () => {
       resetBufRef.current = null;
       window.cancelAnimationFrame(rafId);
-      ro.disconnect();
+      ro?.disconnect();
+      window.removeEventListener("resize", initSize);
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       themeObserver.disconnect();

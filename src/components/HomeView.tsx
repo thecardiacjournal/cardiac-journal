@@ -67,12 +67,12 @@ export function HomeView() {
   return (
     <div>
       {/* Hero section */}
-      <section className="border-b border-border bg-surface">
-        <div className="page-container py-16 md:py-20 lg:py-24">
+      <section className="relative overflow-hidden border-b border-border bg-surface">
+        <div className="page-container py-14 md:py-20 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <div className="hero-stagger-1 flex items-center gap-3">
-                <BrandLogo markOnly className="h-10 w-auto md:h-12" />
+                <BrandLogo markOnly className="hero-logo-beat h-10 w-auto md:h-12" />
                 <p className="overline-label text-primary">
                   Welcome to The Cardiac Journal
                 </p>
@@ -93,16 +93,54 @@ export function HomeView() {
                 <ButtonLink href="/cardiology-notes" variant="primary">
                   Open notes
                 </ButtonLink>
-                <ButtonLink href="/ai-mock-tests" variant="secondary">
-                  Start a mock test
+                <ButtonLink href="/ecg-lab" variant="secondary">
+                  Launch ECG Lab
                 </ButtonLink>
+              </div>
+
+              {/* Quick animated stat highlights */}
+              <div className="hero-stagger-4 mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { value: "39", label: "Live ECG Patterns", href: "/ecg-lab" },
+                  { value: "2", label: "Interactive Labs", href: "/animation-lab" },
+                  { value: "7", label: "CCT Subjects", href: "/cardiology-notes" },
+                  { value: "Free", label: "Mock Tests & Bot", href: "/ai-mock-tests" },
+                ].map((stat) => (
+                  <Link
+                    key={stat.label}
+                    href={stat.href}
+                    className="interactive-card group block border border-border bg-background px-3.5 py-2.5 no-underline"
+                  >
+                    <span className="block font-serif text-lg font-bold tabular-nums text-primary transition-transform duration-150 group-hover:translate-x-0.5">
+                      {stat.value}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] font-medium text-text-secondary">
+                      {stat.label}
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
 
-            <div className="hero-stagger-3 lg:col-span-5">
-              <HeroMonitor />
+            <div className="hero-stagger-3 relative lg:col-span-5">
+              {/* Soft breathing cardiac aura behind live monitor */}
+              <div
+                aria-hidden="true"
+                className="hero-monitor-aura pointer-events-none absolute -inset-6 z-0"
+              />
+              <div className="relative z-10">
+                <HeroMonitor />
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Sweeping pulse highlight along hero bottom border */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+        >
+          <div className="hero-scan-beam h-full w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent" />
         </div>
       </section>
 

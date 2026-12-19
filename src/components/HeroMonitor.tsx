@@ -292,8 +292,9 @@ export function HeroMonitor() {
     };
 
     initSize();
-    const ro = new ResizeObserver(initSize);
-    ro.observe(canvas);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(initSize) : null;
+    ro?.observe(canvas);
+    window.addEventListener("resize", initSize);
 
     const drawGrid = () => {
       ctx.drawImage(gridCanvas, 0, 0, width, height);
@@ -427,7 +428,8 @@ export function HeroMonitor() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      ro.disconnect();
+      ro?.disconnect();
+      window.removeEventListener("resize", initSize);
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();

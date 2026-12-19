@@ -223,7 +223,9 @@ export function CardiacCycle3D() {
           audioCtxRef.current = new AudioCtor();
         }
         const ctx = audioCtxRef.current;
-        if (ctx.state === "suspended") void ctx.resume();
+        if (ctx.state === "suspended") {
+          void ctx.resume().catch(() => {});
+        }
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const filter = ctx.createBiquadFilter();
@@ -366,6 +368,11 @@ export function CardiacCycle3D() {
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglError(true);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -901,6 +908,7 @@ export function CardiacCycle3D() {
       document.removeEventListener("visibilitychange", onVisibility);
       themeObserver.disconnect();
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       controls.dispose();
       renderer.dispose();
       scene.traverse((obj) => {

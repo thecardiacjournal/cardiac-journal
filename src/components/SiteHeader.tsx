@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import {
+  ECG_NAV_LINKS,
   EXAM_PREP_LINKS,
   NOTES_HIERARCHY,
   PRIMARY_NAV,
@@ -25,7 +26,7 @@ import {
 } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 
-type OpenMenu = "notes" | "exams" | null;
+type OpenMenu = "notes" | "exams" | "ecg" | null;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -33,10 +34,12 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
   const [mobileExamsOpen, setMobileExamsOpen] = useState(false);
+  const [mobileEcgOpen, setMobileEcgOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const notesMenuId = useId();
   const examsMenuId = useId();
+  const ecgMenuId = useId();
   const mobileDrawerId = useId();
 
   // Reset transient dropdown/drawer state when Activity hides this tree (Next.js cacheComponents).
@@ -93,6 +96,11 @@ export function SiteHeader() {
     pathname === "/cardiology-notes/third-year-exam-preparation";
   const isNotesRoute =
     pathname.startsWith("/cardiology-notes") && !isExamPrepRoute;
+  const isEcgRoute =
+    pathname === "/ecg-lab" ||
+    pathname.startsWith("/ecg-lab/") ||
+    pathname === "/ecg-library" ||
+    pathname.startsWith("/ecg-library/");
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
@@ -114,11 +122,8 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop navigation (lg+) */}
-        <nav
-          aria-label="Primary"
-          className="hidden min-w-0 items-center lg:flex"
-        >
-          <ul className="flex items-center lg:gap-2.5 xl:gap-3.5 2xl:gap-5">
+        <nav aria-label="Primary" className="hidden items-center lg:flex">
+          <ul className="flex items-center lg:gap-3 xl:gap-5">
             {/* Cardiology Notes dropdown */}
             <li className="relative">
               <button
@@ -230,6 +235,65 @@ export function SiteHeader() {
                 >
                   <ul>
                     {EXAM_PREP_LINKS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onNavigate={closeAll}
+                          aria-current={
+                            pathname === item.href ? "page" : undefined
+                          }
+                          className={`block min-h-[44px] border-b border-border p-3 last:border-b-0 transition-colors duration-150 ease-out ${
+                            pathname === item.href
+                              ? "bg-primary-tint text-primary"
+                              : "hover:bg-primary-tint"
+                          }`}
+                        >
+                          <span className="block text-sm font-semibold text-text-primary">
+                            {item.label}
+                          </span>
+                          <span className="mt-1 block text-xs leading-relaxed text-text-secondary">
+                            {item.description}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+
+            {/* ECG dropdown (ECG Lab + ECG Library) */}
+            <li className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "ecg"}
+                aria-controls={ecgMenuId}
+                onClick={() =>
+                  setOpenMenu((prev) => (prev === "ecg" ? null : "ecg"))
+                }
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 px-0.5 text-[12.5px] font-semibold transition-colors duration-150 ease-out xl:text-[14px] ${
+                  isEcgRoute
+                    ? "border-primary text-primary"
+                    : "border-transparent text-text-primary hover:text-primary"
+                }`}
+              >
+                <span>ECG</span>
+                <ChevronDownIcon
+                  width={16}
+                  height={16}
+                  className={`transition-transform duration-200 ease-out ${
+                    openMenu === "ecg" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {openMenu === "ecg" && (
+                <div
+                  id={ecgMenuId}
+                  className="dropdown-slide absolute left-0 top-full z-50 mt-0 w-[330px] border border-border bg-surface p-3"
+                >
+                  <ul>
+                    {ECG_NAV_LINKS.map((item) => (
                       <li key={item.href}>
                         <Link
                           href={item.href}
@@ -407,6 +471,47 @@ export function SiteHeader() {
                 {mobileExamsOpen && (
                   <ul className="border-t border-border bg-background px-4 py-2">
                     {EXAM_PREP_LINKS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onNavigate={closeAll}
+                          aria-current={
+                            pathname === item.href ? "page" : undefined
+                          }
+                          className={`flex min-h-[44px] items-center text-sm ${
+                            pathname === item.href
+                              ? "font-semibold text-primary"
+                              : "text-text-secondary"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+
+              {/* ECG accordion */}
+              <li>
+                <button
+                  type="button"
+                  aria-expanded={mobileEcgOpen}
+                  onClick={() => setMobileEcgOpen((prev) => !prev)}
+                  className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base font-semibold ${
+                    isEcgRoute ? "text-primary" : "text-text-primary"
+                  }`}
+                >
+                  <span>ECG</span>
+                  {mobileEcgOpen ? (
+                    <MinusIcon width={18} height={18} />
+                  ) : (
+                    <PlusIcon width={18} height={18} />
+                  )}
+                </button>
+                {mobileEcgOpen && (
+                  <ul className="border-t border-border bg-background px-4 py-2">
+                    {ECG_NAV_LINKS.map((item) => (
                       <li key={item.href}>
                         <Link
                           href={item.href}

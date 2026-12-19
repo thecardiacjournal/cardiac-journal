@@ -84,9 +84,22 @@ export const EXAM_PREP_LINKS = [
   },
 ] as const;
 
+export const ECG_NAV_LINKS = [
+  {
+    label: "ECG Lab",
+    href: "/ecg-lab",
+    description:
+      "Live 60 fps oscilloscope with 39 synthesized rhythms (LVH, RVH, LAE, RAE, LBBB, RBBB & more) and calipers.",
+  },
+  {
+    label: "ECG Library",
+    href: "/ecg-library",
+    description:
+      "Real anonymized ECG case strips with on-demand answer reveal for exam practice.",
+  },
+] as const;
+
 export const PRIMARY_NAV = [
-  { label: "ECG Lab", href: "/ecg-lab" },
-  { label: "ECG Library", href: "/ecg-library" },
   { label: "Echo Library", href: "/echo-library" },
   { label: "AI Mock Tests", href: "/ai-mock-tests" },
   { label: "Animation Lab", href: "/animation-lab" },

@@ -76,13 +76,15 @@ function createProgressStore(storageKey: string) {
       if (current.has(id)) return;
       current.add(id);
       const next = Array.from(current);
+      // Always update in-memory state first so progress ticks even when strict
+      // browser shields (e.g., Brave) block localStorage writes.
+      cachedList = next;
       try {
         const raw = JSON.stringify(next);
-        window.localStorage.setItem(storageKey, raw);
         cachedRaw = raw;
-        cachedList = next;
+        window.localStorage.setItem(storageKey, raw);
       } catch {
-        // Ignore storage errors in private mode.
+        // Ignore storage errors in private mode or strict shields.
       }
       emit();
     },
@@ -753,6 +755,16 @@ export function DriveMediaGallery({
                           alt={item.displayName}
                           loading="lazy"
                           decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (!img.dataset.fallbackTried) {
+                              img.dataset.fallbackTried = "1";
+                              img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(item.id)}=w640`;
+                            } else {
+                              img.style.display = "none";
+                            }
+                          }}
                           className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                         />
                       </div>
@@ -900,6 +912,8 @@ export function DriveMediaGallery({
                 <iframe
                   src={activeEntry.item.previewUrl}
                   title={activeEntry.item.displayName}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
                   className="h-full w-full border-0 bg-background"
                   allow="autoplay; fullscreen"
                 />
