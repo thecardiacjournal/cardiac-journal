@@ -196,9 +196,55 @@ function matchConversation(
     );
   }
 
-  // Greetings (English + Hinglish)
+  // Greetings (English + Hinglish) — time-of-day aware!
+  if (/^(good\s*morning|gm|morning|just\s*woke\s*up|woke\s*up)(\s+(inaya|dear|ma'?am|mam|ji))?$/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "Good morning! ☀️ Did you drink a glass of water first?",
+            "Grab breakfast, stretch a little, and then we'll tackle today's goal together! 💛",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Had breakfast 😊", "Quiz me", "Fun fact"],
+        },
+        {
+          messages: [
+            "Morning, sleepyhead! ☀️☕",
+            "Hope your day stays calm, kind, and in **normal sinus rhythm**. What are we learning first?",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Second Year", "Third Year", "Normal intervals"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  if (/^(good\s*night|gn|sweet\s*dreams|going\s*to\s*sleep|gonna\s*sleep|so\s*ja|so\s*raha|so\s*rahi)(\s+(inaya|dear|ma'?am|mam|ji))?$/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "Good night! 🌙 Phone down, shoulders relaxed, let your brain lock in everything you learned today.",
+            "Sleep well — I'll be right here tomorrow morning! 💛",
+          ],
+          mood: "caring" as InayaMood,
+        },
+        {
+          messages: [
+            "Sweet dreams! 😴✨ Don't stay up scrolling reels or I'll know!",
+            "Rest well, superstar. Tomorrow's yours! 🌙",
+          ],
+          mood: "happy" as InayaMood,
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
   if (
-    /^(hi+|h+e+l+o+|hey+|heya+|hii+|yo+|namaste|salam|assalam\s*alaikum|hola|sup|gm|good\s*(morning|afternoon|evening|night)|gn|howdy|wassup|what'?s\s*up|what\s*up|kya\s*haal|kaise\s*ho|kaisi\s*ho)(\s+(inaya|there|buddy|bot|ai|assistant|ma'?am|mam|miss|teacher|bro|sis|yaar|ji))?$/.test(
+    /^(hi+|h+e+l+o+|hey+|heya+|hii+|yo+|namaste|salam|assalam\s*alaikum|hola|sup|good\s*(afternoon|evening)|howdy|wassup|what'?s\s*up|what\s*up|kya\s*haal|kaise\s*ho|kaisi\s*ho)(\s+(inaya|there|buddy|bot|ai|assistant|ma'?am|mam|miss|teacher|bro|sis|yaar|ji))?$/.test(
       cleaned
     )
   ) {
@@ -347,6 +393,217 @@ function matchConversation(
       messages: ["Nice! Keep it up 💪", "Want to test yourself with a quick viva?"],
       mood: "excited",
       quickReplies: ["Quiz me", "STEMI vs Pericarditis", "Cardiology formulas"],
+    };
+  }
+
+  // Everyday caring check-ins: meals, water, health, achievements, small talk!
+  if (/(did\s*you\s*eat|had\s*(lunch|dinner|breakfast|food)|kha\s*liya|khana\s*khaya|had\s*breakfast|ate\s*already|skipped\s*meal)/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "That's what I like to hear! Good food keeps the brain sharp and blood sugar steady. 😊🍲",
+            "Now drink a glass of water too — doctor's orders!",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Drank water 💧", "Quiz me", "Fun fact"],
+        },
+        {
+          messages: [
+            "Aww I'm running on pure coffee & ECG strips! ☕",
+            "More importantly — did *you* eat properly today? Don't skip meals while studying, promise? 💛",
+          ],
+          mood: "caring" as InayaMood,
+          quickReplies: ["Yes, ate already 😊", "Not yet 😅", "Just chatting"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  if (/(drink\s*water|drank\s*water|pani|thirsty|water)/.test(cleaned) && cleaned.length < 30) {
+    return {
+      messages: [
+        "Gold star for staying hydrated! 💧✨",
+        "Even mild dehydration bumps your heart rate up slightly — keep that bottle next to your notes!",
+      ],
+      mood: "happy",
+      quickReplies: ["Fun fact", "Quiz me", "Normal intervals"],
+    };
+  }
+
+  if (/(what\s*(are|r)\s*(you|u)\s*doing|wyd|kya\s*kar\s*rahi|kya\s*ho\s*raha)/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "Just organizing ECG notes, sipping chai, and waiting for you to ask a brilliant question. ☕😊",
+            "How's your day treating you?",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Going great", "Just chatting", "Fun fact"],
+        },
+        {
+          messages: [
+            "Keeping an eye on you so you don't sneak off to scroll reels! 👀😏",
+            "Come on, tell me — study mode or chill chat mode?",
+          ],
+          mood: "sassy" as InayaMood,
+          quickReplies: ["Study mode! 📚", "Chill chat", "Tell me a joke"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  if (/(just\s*chat|chill\s*chat|talk\s*to\s*me|entertain\s*me|im\s*bored|i'?m\s*bored|bore)/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "I'm all yours for a few minutes — pull up a chair! ☕😊",
+            "Want a wild heart fun fact, a joke, a song, or a friendly roast?",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Fun fact", "Tell me a joke", "Sing for me", "Roast me"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  // Celebrations / good news
+  if (/(i\s*passed|passed\s*my|got\s*good\s*marks|topper|aced\s*it|got\s*placed|got\s*the\s*job|good\s*news|selected|won|celebrate|yay|party)/.test(cleaned)) {
+    return {
+      messages: [
+        "OH MY GOODNESS, YESSSS!! 🎉🥳",
+        "I am SO genuinely proud of you!! All those late nights and revisions paid off — go treat yourself to your favorite food today, you earned every bite! 💛✨",
+      ],
+      mood: "excited",
+      quickReplies: ["Thank you! 🥹", "Sing for me", "Fun fact"],
+    };
+  }
+
+  // Sick / unwell (caring + sensible medical caution)
+  if (/(i\s*(am|m)\s*sick|fever|headache|cold|cough|not\s*feeling\s*well|unwell|tabiyat|dizzy|migraine|body\s*pain)/.test(cleaned)) {
+    return {
+      messages: [
+        "Aww no, please close the books and rest right now! 💛",
+        "Sip warm fluids, eat something light, and check your temperature. If symptoms persist or feel severe (especially high fever, chest pain, or shortness of breath), please see a real doctor!",
+        "Your health comes way before exams — recover first, okay? 🫂",
+      ],
+      mood: "caring",
+      quickReplies: ["Okay, resting 😊", "Just talk"],
+    };
+  }
+
+  // About Inaya (common personal questions)
+  if (/(who\s*(made|created|built)\s*(you|u)|your\s*creator|your\s*owner)/.test(cleaned)) {
+    return {
+      messages: [
+        "I was built right here for **The Cardiac Journal** — for every Cardiac Care Technology student studying hard toward their white coat! 🩺✨",
+      ],
+      mood: "happy",
+      quickReplies: ["Second Year", "Third Year", "Fun fact"],
+    };
+  }
+
+  if (/(where\s*(are|r)\s*(you|u)\s*from|where\s*do\s*(you|u)\s*live|how\s*old\s*(are|r)\s*(you|u)|your\s*age|your\s*birthday|favorite\s*(food|color|song|subject)|hobby|hobbies)/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "I live right inside the **ECG Library** (with a great view of Lead II in Red Grid mode!). ☕",
+            "Favorite color: deep crimson · Favorite drink: black coffee · Favorite hobby: hyping up future cardiology pros like you! 😊",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Fun fact", "Tell me a joke", "Quiz me"],
+        },
+        {
+          messages: [
+            "A lady never reveals her exact age… let's just say old enough to read **3rd-degree AV block** in 2 seconds flat! 😉🩺",
+            "What about you — 2nd year or 3rd year?",
+          ],
+          mood: "sassy" as InayaMood,
+          quickReplies: ["Second Year", "Third Year", "Roast me"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  // Mind-blowing real cardiology fun facts!
+  if (/(fun\s*fact|heart\s*fact|cardio\s*fact|amazing\s*fact|\bfact\b|did\s*you\s*know|something\s*cool)/.test(cleaned)) {
+    return pickNonRepeating(
+      [
+        {
+          messages: [
+            "Heart fact! 💓 Your heart beats around **100,000 times a day** and pumps roughly **7,200 liters of blood** every 24 hours — without a single sick day!",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Another fact", "Quiz me", "Sing for me"],
+        },
+        {
+          messages: [
+            "Wild fact! ⚡ The electrical signal in your **Purkinje fibers** zips at **~4 m/s** — almost 10× faster than the SA/AV node so both ventricles contract together!",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Another fact", "Animation Lab", "Normal intervals"],
+        },
+        {
+          messages: [
+            "Cute medical fact! 🫶 Couples who hold hands or hug calmly actually start **synchronizing their heart rates & breathing** — human connection is literally medicine!",
+          ],
+          mood: "happy" as InayaMood,
+          quickReplies: ["Another fact", "Tell me a joke", "Quiz me"],
+        },
+        {
+          messages: [
+            "Cool fact! 🎧 The **'lub-dub'** sound isn't the muscle squeezing — it's literally the **valve doors snapping shut** (S1 = AV valves, S2 = semilunar valves)!",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Another fact", "Heart sounds", "Quiz me"],
+        },
+        {
+          messages: [
+            "Fun fact! 🩸 Your heart generates enough pressure to squirt blood **up to 30 feet (9 meters)** — good thing your aorta handles it smoothly!",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Another fact", "Hemodynamic normals", "Roast me"],
+        },
+        {
+          messages: [
+            "Exam-saver fact! 📚 Your heart even has its **own mini brain** — the intrinsic cardiac nervous system (~40,000 neurons) — which is why a transplanted heart can beat right away!",
+          ],
+          mood: "excited" as InayaMood,
+          quickReplies: ["Another fact", "Quiz me", "Coronary territories"],
+        },
+      ],
+      recentAssistantTexts
+    );
+  }
+
+  // Festive & weekend greetings
+  if (/(happy\s*(birthday|new\s*year|diwali|eid|christmas|holi)|weekend|sunday|monday|holiday)/.test(cleaned)) {
+    return {
+      messages: [
+        "Wishing you the warmest, happiest time filled with good food, calm heartbeats, and zero exam stress! 🎉💛",
+        "Enjoy the moment — you can come back and study anytime! 😊",
+      ],
+      mood: "excited",
+      quickReplies: ["Thank you!", "Tell me a joke", "Fun fact"],
+    };
+  }
+
+  // Nice talking / appreciation
+  if (/(made\s*my\s*day|nice\s*talking|love\s*chatting|you\s*are\s*the\s*best|best\s*teacher|miss\s*me)/.test(cleaned)) {
+    return {
+      messages: [
+        "Aww stop, *you* just made mine too! 🥹💛",
+        "Always here whenever you want to laugh, vent, or ace cardiology together. ✨",
+      ],
+      mood: "caring",
+      quickReplies: ["Fun fact", "Quiz me", "Sing for me"],
     };
   }
 

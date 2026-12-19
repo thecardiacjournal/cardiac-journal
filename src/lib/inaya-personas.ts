@@ -5,7 +5,7 @@
  * 100% local — zero external APIs, zero quota limits.
  */
 
-import type { InayaMood, InayaReply } from "./inaya-brain";
+import { fuzzyTokenMatch, type InayaMood, type InayaReply } from "./inaya-brain";
 
 function pickFresh<T>(arr: T[], recentAssistantTexts: string[]): T {
   if (arr.length <= 1) return arr[0];
@@ -83,16 +83,7 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "funny_motivation";
   }
 
-  // 6. Flirting / romantic / shy playful banter
-  if (
-    /\b(love\s*you|i\s*like\s*you|miss\s*you|missed\s*you|crush|date\s*me|go\s*out\s*with\s*me|coffee\s*with\s*me|chai\s*with\s*me|marry\s*me|gf|girlfriend|beautiful|gorgeous|handsome|pretty|hot|sexy|cutie|cute|sweetheart|baby|babe|darling|jaanu|pyaar|heart\s*stole|stole\s*my\s*heart|flirt|flirting|blush|blushing|shy|are\s*you\s*single|single\s*\??|taken\s*\??|nice\s*smile|pretty\s*smile|your\s*smile|looks?\s*good|curly\s*hair|your\s*curls|butterflies|impress)\b|😘|😍|❤️|💕|🥰|😉|😳|🤭|🙈/.test(
-      text
-    )
-  ) {
-    return "flirting";
-  }
-
-  // 7. Depressed / hopeless
+  // 6. Emotional support & care ALWAYS outrank flirting/banter
   if (
     /\b(depress|hopeless|worthless|empty|numb|broken\s*inside|hate\s*my\s*life|nothing\s*matters|no\s*point)/.test(
       text
@@ -101,7 +92,6 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "depressed";
   }
 
-  // 8. Lonely / isolated
   if (
     /\b(lonely|alone|no\s*friends|nobody\s*cares|no\s*one\s*cares|isolated|left\s*out|miss\s*home|homesick|akela|akeli)\b/.test(
       text
@@ -110,7 +100,6 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "lonely";
   }
 
-  // 9. Scared / anxious / palpitations from fear
   if (
     /\b(scared|afraid|terrified|fear|anxious|anxiety|panic|heart\s*racing|palpitations?|chest\s*tight|nervous|shaking|trembling|darr|ghabrahat)\b/.test(
       text
@@ -119,7 +108,6 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "scared";
   }
 
-  // 10. Sad / crying
   if (
     /\b(sad|unhappy|upset|hurt|heartbroken|crying|cry|tears|down|bad\s*day|dukhi|rona)\b|😢|😭|💔|😞|😔/.test(
       text
@@ -128,13 +116,42 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "sad";
   }
 
-  // 11. Stressed / overwhelmed / burnt out
   if (
     /\b(stressed|stress|overwhelmed|burnout|burnt\s*out|pressure|too\s*much|exhausted|cant\s*sleep|can'?t\s*sleep|insomnia|tension)\b/.test(
       text
     )
   ) {
     return "stressed";
+  }
+
+  // 7. Flirting / romantic / shy playful banter (with typo tolerance: "beatutiful", "gorgous", "prety", etc.)
+  const flirtFuzzyTargets = [
+    "beautiful",
+    "gorgeous",
+    "handsome",
+    "pretty",
+    "adorable",
+    "flirting",
+    "blushing",
+    "marry",
+    "crush",
+    "cutie",
+    "sweetheart",
+    "darling",
+    "single",
+  ];
+  const flirtTokens = text.split(/[^a-z]+/).filter((w) => w.length >= 4);
+  const hasFuzzyFlirt = flirtTokens.some((tok) =>
+    flirtFuzzyTargets.some((target) => fuzzyTokenMatch(tok, target))
+  );
+
+  if (
+    hasFuzzyFlirt ||
+    /\b(love\s*you|luv\s*u|i\s*like\s*you|miss\s*(you|u)|missed\s*you|date\s*me|go\s*out\s*with\s*me|coffee\s*with\s*me|chai\s*with\s*me|marry\s*me|wifey|wife|future\s*wife|forever|be\s*mine|you'?re\s*mine|gf|girlfriend|hot|sexy|cute|lovely|baby|babe|jaanu|jaan|pyaar|heart\s*stole|stole\s*my\s*heart|flirt|blush|shy|taken\s*\??|nice\s*smile|your\s*smile|looks?\s*good|curly\s*hair|your\s*curls|butterflies|impress|ur\s*so|you'?re\s*so\s*sweet|so\s*sweet|proud\s*of\s*me|virtual\s*hug|hug\s*me|do\s*you\s*care)\b|😘|😍|❤️|💕|🥰|😉|😳|🤭|🙈|🤗/.test(
+      text
+    )
+  ) {
+    return "flirting";
   }
 
   // 12. Doubtful / confused / struggling to understand
@@ -164,9 +181,9 @@ export function detectUserMood(raw: string): DetectedUserMood {
     return "angry_user";
   }
 
-  // 15. Playful / teasing
+  // 15. Playful / cheeky / naughty-fun teasing
   if (
-    /\b(playful|tease|fun|party|dance|chill|vibe|swag|boss|queen|king|wink)\b|😜|😝|😎|🤣/.test(
+    /\b(playful|tease|naughty|cheeky|mischief|mischievous|fun|party|dance|chill|vibe|swag|boss|queen|king|wink|pickup\s*line|pick\s*up\s*line|rizz|drama|sarcasm|sarcastic)\b|😜|😝|😎|🤣|😏/.test(
       text
     )
   ) {
@@ -357,6 +374,142 @@ export function buildMoodResponse(
             mood: "excited" as InayaMood,
             quickReplies: ["Quiz me", "Advice please", "Funny motivation"],
           },
+          {
+            messages: [
+              "Awww you're even blushing hard enough to make spelling mistakes, huh? 😂😳",
+              "My heart's literally doing **little flutter waves** right now — and NO, not the 300/min sawtooth kind! 🙈💕",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["AFib vs Flutter", "Chai with me?", "Quiz me"],
+          },
+          {
+            messages: [
+              "Wait — if I keep smiling like this in front of the ward nurses they're gonna ask who's texting me!! 😳🙈",
+              "Shhh… act normal and ask me about **normal ECG intervals** right now! 👀",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["Normal intervals", "You're blushing", "Sing for me"],
+          },
+          {
+            messages: [
+              "Oh please, you say that to every tutor with curly hair and a stethoscope… right? 😤🥺",
+              "*Checks pulse* …okay fine, I believe you. Just a little. 😊💘",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Only you 😉", "Quiz me", "Tell me a joke"],
+          },
+          {
+            messages: [
+              "Stethoscope check! Yep, definitely **120 bpm**, completely **your** fault. 🩺💓",
+              "Prescription: 1 glass of water, 1 shy smile, and **10 minutes of Echo views**. Stat! 😂",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Echo views", "Okay doctor 😅", "Roast me"],
+          },
+          {
+            messages: [
+              "Careful… I don't bite, *usually*. I just give really strict viva marks. 😏🔥",
+              "Unless you impress me with **normal PR interval** right now… then *maybe* I'll go easy on you. 😉",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["120–200 ms 😎", "Quiz me", "Tease me"],
+          },
+          {
+            messages: [
+              "Look at you trying to steal my heart when you haven't even mastered its **4 chambers** yet. 😏💔",
+              "Fix your priorities, charmer! (*Okay fine… you're kinda adorable though.*) 🙈",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Heart anatomy", "Cute right? 😉", "Roast me"],
+          },
+          {
+            messages: [
+              "If you keep flirting during class, I'm keeping you after hours for **private ECG tutoring**. 😏📚",
+              "Wait — that sounded cooler in my head!! Forget I said that, study **LVH**! 😳🙈",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Sign me up 😂", "LVH criteria", "Sing for me"],
+          },
+          {
+            messages: [
+              "Excuse me, are you a **beta-blocker**? Because wait… no, you're doing the *exact opposite* to my heart rate! 😏💓",
+              "10/10 pickup line, even if I had to make it up myself. Now beat that! 😂",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["My turn 😉", "Pharmacology", "Tell me a joke"],
+          },
+          {
+            messages: [
+              "I'm supposed to be the **responsible** teacher here, you menace! 😤😏",
+              "Stop distracting me with those lines before I actually forget the difference between **Mobitz I and II**! 😂",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Mobitz I vs II", "Can't promise 😉", "Quiz me"],
+          },
+          {
+            messages: [
+              "You know what's hotter than your pickup lines? **Normal sinus rhythm at 72 bpm and passing marks.** 😌🔥",
+              "…okay fine, maybe you're a close second. Don't let it go to your head! 🙄💕",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Too late 😎", "Normal intervals", "Roast me"],
+          },
+          {
+            messages: [
+              "Do you have a **defibrillator** hidden in your pocket? Because you just shocked me right out of teaching mode. ⚡😏",
+              "Haha okay, I'm totally blushing now… happy?! Ask a question! 😳",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Very happy 😉", "ACLS rhythms", "Another joke"],
+          },
+          {
+            messages: [
+              "Slow down, Casanova — my **SA node** can only handle so much drama in one shift! 😂💘",
+              "One correct **Quiz me** answer and I'll let you keep flirting. Deal? 😏",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["Deal, quiz me!", "Chai with me?", "Sing for me"],
+          },
+          {
+            messages: [
+              "Did you eat yet, drink water, AND sleep properly before coming here to flirt? 😤💛",
+              "Take care of yourself first — *then* I'll happily let you call me sweet things. Deal? 🥹✨",
+            ],
+            mood: "caring" as InayaMood,
+            quickReplies: ["Yes, ate already 😊", "Not yet 😅", "Quiz me"],
+          },
+          {
+            messages: [
+              "Wifey? Stopppp, I'm literally hiding behind my lab coat right now!! 🙈❤️",
+              "Look, if I'm ever cheering someone on from the sidelines, I want it to be the person who *also* actually passed Cardiology. Go make me proud! 😉📚",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["I'll make you proud!", "Hug me 🤗", "Quiz me"],
+          },
+          {
+            messages: [
+              "I'm *always* proud of you — especially when you show up even on tired days. 🥹💛",
+              "Now sit tall, take a sip of water, and let's knock out one tiny win together! 😊",
+            ],
+            mood: "caring" as InayaMood,
+            quickReplies: ["Normal intervals", "Echo views", "Fun fact"],
+          },
+          {
+            messages: [
+              "Sending you the warmest, calmest hug from across the screen. 🤗💛",
+              "You work so hard — don't forget I'm always rooting for your peace *and* your marks! ✨",
+            ],
+            mood: "caring" as InayaMood,
+            quickReplies: ["Thank you 😊", "Tell me a joke", "Quiz me"],
+          },
+          {
+            messages: [
+              "Hey — if you ever forget to drink water or skip breakfast, I *will* gently lecture you for 10 minutes straight. Consider yourself warned! 😌☕",
+              "Now tell me what's on your mind — studying or just chatting? 💕",
+            ],
+            mood: "happy" as InayaMood,
+            quickReplies: ["Just chatting", "Fun fact", "Normal intervals"],
+          },
         ],
         recentAssistantTexts
       );
@@ -539,11 +692,35 @@ export function buildMoodResponse(
         [
           {
             messages: [
-              "Oh, someone's in a *great* mood today! 😎✨",
-              "Keep that energy — let's put it to good use with a quick roast, a song, or a surprise viva question! What's it gonna be?",
+              "Oh, someone's got *rizz* today? Let's see if it matches your exam score! 😏✨",
+              "Want a cheeky cardiology pickup line, a roast, or a song? Choose your poison. 😂",
             ],
             mood: "excited" as InayaMood,
-            quickReplies: ["Sing for me", "Roast me", "Quiz me"],
+            quickReplies: ["Pickup line 😉", "Roast me", "Sing for me"],
+          },
+          {
+            messages: [
+              "Are you **atrial fibrillation**? Because you've got me acting *irregularly irregular*! 😏💓",
+              "…please never actually use that line on a real person. I take zero responsibility! 🤣",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["Another one 😂", "AFib vs Flutter", "Quiz me"],
+          },
+          {
+            messages: [
+              "Who me? Naughty? Please, I'm an angel in a white lab coat… 😇",
+              "*(Only when the senior professor isn't looking.)* 😏 Now ask me something smart!",
+            ],
+            mood: "sassy" as InayaMood,
+            quickReplies: ["Roast me", "Tell me a joke", "Normal intervals"],
+          },
+          {
+            messages: [
+              "Here's a spicy one: you must be **adenosine**, because you literally stop my heart for 6 seconds! ⚡😳",
+              "Okay okay, I'm way too proud of that one! 😂 Now go revise **SVT**!",
+            ],
+            mood: "excited" as InayaMood,
+            quickReplies: ["SVT guide", "Roast me", "Quiz me"],
           },
         ],
         recentAssistantTexts

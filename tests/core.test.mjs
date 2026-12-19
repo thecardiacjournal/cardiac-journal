@@ -35,7 +35,9 @@ const studySearch = loadTsModule("src/lib/study-search.ts", {
   "@/content/notes": notes,
 });
 const inayaBrain = loadTsModule("src/lib/inaya-brain.ts");
-const inayaPersonas = loadTsModule("src/lib/inaya-personas.ts");
+const inayaPersonas = loadTsModule("src/lib/inaya-personas.ts", {
+  "./inaya-brain": inayaBrain,
+});
 
 test("ECG Lab catalog contains all 39 unique patterns", () => {
   const patterns = ecgData.ECG_LAB_PATTERNS;
@@ -201,6 +203,14 @@ test("Inaya AI detects moods, safety crisis, and builds persona responses", () =
   assert.equal(inayaPersonas.detectUserMood("i feel so lonely tonight"), "lonely");
   assert.equal(inayaPersonas.detectUserMood("i am scared and anxious"), "scared");
   assert.equal(inayaPersonas.detectUserMood("you are so cute"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("you are so beatutiful"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("ur gorgous"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("baby"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("wifey"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("give me a virtual hug"), "flirting");
+  assert.equal(inayaPersonas.detectUserMood("be naughty"), "playful");
+  assert.equal(inayaPersonas.detectUserMood("what is wpw"), null);
+  assert.equal(inayaPersonas.detectUserMood("normal heart rate"), null);
   assert.equal(inayaPersonas.detectUserMood("sing me a song"), "singing");
   assert.equal(inayaPersonas.detectUserMood("roast me"), "roast");
   assert.equal(inayaPersonas.detectUserMood("give me angry motivation"), "angry_motivation");
