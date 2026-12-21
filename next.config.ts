@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Hard-cap proxy body buffering at 64 KB so attackers cannot burn 10 MB per POST.
+    proxyClientMaxBodySize: "64kb",
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -48,10 +52,22 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    const immutableAssetCache = [
+      {
+        key: "Cache-Control",
+        value:
+          "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+      },
+    ];
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source:
+          "/(icon\\.svg|icon-maskable\\.svg|apple-icon|icon-192|icon-512|opengraph-image|twitter-image|manifest\\.webmanifest)",
+        headers: immutableAssetCache,
       },
     ];
   },

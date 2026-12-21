@@ -6,6 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      // Prevent crawlers from wasting serverless invocations on API endpoints.
+      disallow: ["/api/"],
     },
     sitemap: `${SITE.url}/sitemap.xml`,
   };

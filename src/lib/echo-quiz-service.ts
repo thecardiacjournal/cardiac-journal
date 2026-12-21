@@ -248,7 +248,10 @@ export async function getPublishedEchoQuizRecords(): Promise<{
   fetchedAt: string;
 }> {
   "use cache";
-  cacheLife("minutes");
+  // Balanced peak-hour profile: cuts Vercel regenerations ~15× vs 1-minute polling,
+  // while still auto-refreshing newly published rows every ~15 minutes (or instantly
+  // via POST /api/drive/sync).
+  cacheLife({ stale: 300, revalidate: 900, expire: 86_400 });
   cacheTag("echo-quiz", "sheet-data", "drive-content");
 
   const fetchedAt = new Date().toISOString();

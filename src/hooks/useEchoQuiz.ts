@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   EchoQuizAnswerResponse,
   EchoQuizListResult,
@@ -44,6 +44,8 @@ export function useEchoQuiz(initial?: EchoQuizListResult): UseEchoQuizResult {
   const [revealedAnswer, setRevealedAnswer] = useState<string | null>(null);
   const [revealing, setRevealing] = useState<boolean>(false);
   const [revealError, setRevealError] = useState<string | null>(null);
+  // Client-side cache prevents repeat POST /api/echo-quiz/answer calls on Prev/Next.
+  const answerCacheRef = useRef<Map<string, string>>(new Map());
 
   const resetReveal = useCallback(() => {
     setRevealedAnswer(null);
@@ -59,11 +61,12 @@ export function useEchoQuiz(initial?: EchoQuizListResult): UseEchoQuizResult {
 
       try {
         const url = isRefresh ? "/api/echo-quiz?refresh=1" : "/api/echo-quiz";
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(url, isRefresh ? { cache: "no-store" } : undefined);
         const data = (await res.json()) as EchoQuizListResult;
         if (!res.ok && data.error) {
           throw new Error(data.error);
         }
+        if (isRefresh) answerCacheRef.current.clear();
         setConfigured(data.configured);
         setItems(data.items ?? []);
         setCurrentIndex((prev) => {
@@ -91,7 +94,7 @@ export function useEchoQuiz(initial?: EchoQuizListResult): UseEchoQuizResult {
 
     const loadInitial = async () => {
       try {
-        const res = await fetch("/api/echo-quiz", { cache: "no-store" });
+        const res = await fetch("/api/echo-quiz");
         const data = (await res.json()) as EchoQuizListResult;
         if (!active) return;
         if (!res.ok && data.error) {
@@ -154,9 +157,16 @@ export function useEchoQuiz(initial?: EchoQuizListResult): UseEchoQuizResult {
 
   const revealAnswer = useCallback(async () => {
     if (!currentQuiz || revealing || revealedAnswer !== null) return;
+    const activeQuizId = currentQuiz.quizId;
+    const cached = answerCacheRef.current.get(activeQuizId);
+    if (cached !== undefined) {
+      setRevealedAnswer(cached);
+      setRevealError(null);
+      return;
+    }
+
     setRevealing(true);
     setRevealError(null);
-    const activeQuizId = currentQuiz.quizId;
 
     try {
       const res = await fetch("/api/echo-quiz/answer", {
@@ -171,6 +181,7 @@ export function useEchoQuiz(initial?: EchoQuizListResult): UseEchoQuizResult {
       if (!res.ok || !data.found) {
         throw new Error(data.error || "Diagnosis is not available yet.");
       }
+      answerCacheRef.current.set(activeQuizId, data.answer);
       setRevealedAnswer(data.answer);
     } catch (err) {
       setRevealError(
