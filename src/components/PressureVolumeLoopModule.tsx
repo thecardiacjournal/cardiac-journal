@@ -508,7 +508,7 @@ export function PressureVolumeLoopModule() {
                     tRef.current = mid;
                     setT(mid);
                   }}
-                  className={`border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                  className={`border px-2 py-2 text-[11px] font-semibold leading-tight transition-colors ${
                     active
                       ? "border-primary bg-primary-tint text-primary"
                       : "border-border bg-surface text-text-secondary hover:border-primary hover:text-text-primary"

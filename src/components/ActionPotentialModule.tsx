@@ -371,7 +371,7 @@ export function ActionPotentialModule() {
         <div
           role="group"
           aria-label="Action potential cell type"
-          className="inline-flex border border-border bg-background p-1"
+          className="flex w-full flex-wrap border border-border bg-background p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
         >
           {(
             [
@@ -390,7 +390,7 @@ export function ActionPotentialModule() {
                   progressRef.current = 0;
                   setProgress(0);
                 }}
-                className={`min-h-[38px] px-3.5 text-xs font-semibold transition-colors duration-150 ${
+                className={`min-h-[38px] flex-1 whitespace-nowrap px-3 text-xs font-semibold transition-colors duration-150 sm:flex-none sm:px-3.5 ${
                   active
                     ? "bg-primary-bg text-text-on-primary"
                     : "text-text-primary hover:text-primary"
@@ -707,7 +707,7 @@ export function ActionPotentialModule() {
                   progressRef.current = val;
                   setProgress(val);
                 }}
-                className="ml-auto min-w-[120px] flex-1 accent-[var(--color-primary)] sm:max-w-[180px]"
+                className="w-full min-w-[120px] flex-1 accent-[var(--color-primary)] sm:ml-auto sm:w-auto sm:max-w-[180px]"
               />
             </div>
           </div>
