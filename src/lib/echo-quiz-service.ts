@@ -95,7 +95,7 @@ async function fetchEchoLibraryRows(): Promise<{
       spreadsheetId
     )}/values/${encodedRange}?key=${encodeURIComponent(apiKey)}`;
 
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
     if (!res.ok) {
       throw new Error(
         `Unable to load Echo Library right now (HTTP ${res.status}).`

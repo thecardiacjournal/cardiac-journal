@@ -79,7 +79,7 @@ export async function fetchSheetValuesApi(
   const encodedRange = encodeURIComponent(range);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodedRange}?key=${encodeURIComponent(apiKey)}`;
 
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
   if (!res.ok) {
     throw new Error(
       `Google Sheets API returned HTTP ${res.status} for range "${range}". Verify the API key has Google Sheets API enabled and the sheet is shared as "Anyone with the link can view".`

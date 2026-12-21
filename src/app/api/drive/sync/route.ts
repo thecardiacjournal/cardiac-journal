@@ -9,7 +9,9 @@ import {
   createSingleflightCache,
   createTieredRateLimiter,
   getClientIp,
+  isValidDriveId,
   rateLimitHeaders,
+  readJsonBody,
 } from "@/lib/rate-limit";
 import {
   getQuizSheetSource,
@@ -61,9 +63,13 @@ export async function POST(request: Request) {
   }
 
   const configuredSecret = process.env.DRIVE_REVALIDATE_SECRET?.trim();
+  // Header-only auth (never accept secrets in URL query strings, which get logged).
+  const authHeader = request.headers.get("authorization")?.trim();
+  const bearerSecret = authHeader?.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7).trim()
+    : undefined;
   const providedSecret =
-    request.headers.get("x-sync-secret")?.trim() ??
-    new URL(request.url).searchParams.get("secret")?.trim();
+    request.headers.get("x-sync-secret")?.trim() || bearerSecret;
 
   if (!configuredSecret) {
     return NextResponse.json(
@@ -80,13 +86,27 @@ export async function POST(request: Request) {
   }
 
   let folderId: string | undefined;
-  try {
-    const body = (await request.json()) as { folderId?: string };
-    if (body.folderId && typeof body.folderId === "string") {
-      folderId = body.folderId.trim();
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (request.body && (!Number.isFinite(contentLength) || contentLength > 0)) {
+    const parsed = await readJsonBody<{ folderId?: unknown }>(request, 4_096);
+    if (!parsed.ok) {
+      if (parsed.status === 413) {
+        return NextResponse.json(
+          { ok: false, message: parsed.error },
+          { status: 413, headers: rateLimitHeaders(rl) }
+        );
+      }
+      // Empty/non-JSON body falls back to full content revalidation.
+    } else if (typeof parsed.data.folderId === "string" && parsed.data.folderId.trim()) {
+      const candidate = parsed.data.folderId.trim();
+      if (!isValidDriveId(candidate)) {
+        return NextResponse.json(
+          { ok: false, message: "Invalid folderId format." },
+          { status: 400, headers: rateLimitHeaders(rl) }
+        );
+      }
+      folderId = candidate;
     }
-  } catch {
-    // Empty body is fine — revalidate all Drive and Sheets content.
   }
 
   const tag = folderId ? `drive-folder-${folderId}` : "drive-content";

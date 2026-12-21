@@ -18,6 +18,7 @@ import {
   createTieredRateLimiter,
   getClientIp,
   rateLimitHeaders,
+  readJsonBody,
 } from "@/lib/rate-limit";
 import { getQuestionBank } from "@/lib/sheet-quiz";
 import { searchStudyLibrary } from "@/lib/study-search";
@@ -1131,32 +1132,32 @@ export async function POST(request: Request) {
     );
   }
 
-  let rawMessage = "";
-  let history: ChatHistoryTurn[] = [];
-  try {
-    const body = (await request.json()) as {
-      message?: string;
-      history?: unknown;
-    };
-    rawMessage = typeof body.message === "string" ? body.message.trim() : "";
-    if (Array.isArray(body.history)) {
-      history = body.history
+  const parsed = await readJsonBody<{ message?: unknown; history?: unknown }>(
+    request,
+    16_384
+  );
+  if (!parsed.ok) {
+    return NextResponse.json(
+      { error: parsed.error },
+      { status: parsed.status, headers: rateLimitHeaders(rl) }
+    );
+  }
+
+  const rawMessage =
+    typeof parsed.data.message === "string" ? parsed.data.message.trim() : "";
+  const history: ChatHistoryTurn[] = Array.isArray(parsed.data.history)
+    ? parsed.data.history
         .filter(
           (t): t is ChatHistoryTurn =>
             Boolean(t) &&
             typeof t === "object" &&
             ((t as ChatHistoryTurn).role === "user" ||
               (t as ChatHistoryTurn).role === "assistant") &&
-            typeof (t as ChatHistoryTurn).text === "string"
+            typeof (t as ChatHistoryTurn).text === "string" &&
+            (t as ChatHistoryTurn).text.length <= 800
         )
-        .slice(-10);
-    }
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request payload." },
-      { status: 400 }
-    );
-  }
+        .slice(-10)
+    : [];
 
   if (!rawMessage || rawMessage.length > 400) {
     return NextResponse.json(

@@ -5,6 +5,7 @@ import {
   createTieredRateLimiter,
   getClientIp,
   rateLimitHeaders,
+  readJsonBody,
 } from "@/lib/rate-limit";
 
 const answerLimiter = createTieredRateLimiter({
@@ -42,19 +43,18 @@ export async function POST(request: Request) {
     );
   }
 
-  let quizId = "";
-  try {
-    const body = (await request.json()) as { quizId?: unknown };
-    quizId = typeof body.quizId === "string" ? body.quizId.trim() : "";
-  } catch {
+  const parsed = await readJsonBody<{ quizId?: unknown }>(request, 4_096);
+  if (!parsed.ok) {
     return NextResponse.json(
-      { error: "Invalid request payload." },
+      { error: parsed.error },
       {
-        status: 400,
+        status: parsed.status,
         headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
       }
     );
   }
+  const quizId =
+    typeof parsed.data.quizId === "string" ? parsed.data.quizId.trim() : "";
 
   if (!quizId || quizId.length > 64) {
     return NextResponse.json(

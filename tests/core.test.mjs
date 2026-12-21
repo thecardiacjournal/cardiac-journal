@@ -40,6 +40,7 @@ const inayaPersonas = loadTsModule("src/lib/inaya-personas.ts", {
 });
 const youtubeLib = loadTsModule("src/lib/youtube.ts", {
   "next/cache": { cacheLife() {}, cacheTag() {} },
+  "./rate-limit": rateLimit,
   "./sheets": {},
 });
 const echoMedia = loadTsModule("src/lib/echo-media-helper.ts", {
@@ -384,4 +385,55 @@ test("getClientIp prefers platform-verified Vercel/Cloudflare headers", () => {
     headers: { "cf-connecting-ip": "198.51.100.7" },
   });
   assert.equal(rateLimit.getClientIp(cfReq), "198.51.100.7");
+});
+
+test("security helpers block SSRF, invalid Drive IDs, and oversized JSON bodies", async () => {
+  assert.equal(rateLimit.isValidDriveId("13fT-6YnLSQIaIInL4S3tmF6qUYXFEy8s"), true);
+  assert.equal(rateLimit.isValidDriveId("../etc/passwd"), false);
+  assert.equal(rateLimit.isValidDriveId("a"), false);
+  assert.equal(rateLimit.isValidDriveId("bad id with spaces"), false);
+
+  assert.equal(
+    rateLimit.isAllowedHttpsUrl("https://docs.google.com/spreadsheets/d/abc/export", [
+      "docs.google.com",
+    ]),
+    true
+  );
+  assert.equal(
+    rateLimit.isAllowedHttpsUrl("http://docs.google.com/spreadsheets/d/abc/export", [
+      "docs.google.com",
+    ]),
+    false
+  );
+  assert.equal(
+    rateLimit.isAllowedHttpsUrl("https://169.254.169.254/latest/meta-data", [
+      "docs.google.com",
+    ]),
+    false
+  );
+  assert.equal(
+    rateLimit.isAllowedHttpsUrl("https://evil.com/fake?docs.google.com", [
+      "docs.google.com",
+    ]),
+    false
+  );
+
+  // Oversized body blocked even without Content-Length header
+  const big = JSON.stringify({ message: "x".repeat(500) });
+  const bigReq = new Request("https://example.com/api/chat", {
+    method: "POST",
+    body: big,
+  });
+  const tooBig = await rateLimit.readJsonBody(bigReq, 128);
+  assert.equal(tooBig.ok, false);
+  assert.equal(tooBig.status, 413);
+
+  // Valid JSON body within cap succeeds
+  const okReq = new Request("https://example.com/api/chat", {
+    method: "POST",
+    body: JSON.stringify({ message: "hello" }),
+  });
+  const parsed = await rateLimit.readJsonBody(okReq, 128);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.data.message, "hello");
 });

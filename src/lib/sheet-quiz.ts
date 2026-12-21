@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { MOCK_TESTS, type QuizQuestion } from "@/content/quizzes";
+import { isAllowedHttpsUrl } from "./rate-limit";
 import {
   extractSpreadsheetId,
   fetchSheetValuesApi,
@@ -215,8 +216,8 @@ export async function getQuestionBank(): Promise<QuestionBankResult> {
         // Fallback to first sheet range if user hasn't renamed the tab to "Questions"
         rows = await fetchSheetValuesApi(spreadsheetId, "A1:Z2000", apiKey);
       }
-    } else if (csvUrl) {
-      const res = await fetch(csvUrl);
+    } else if (csvUrl && isAllowedHttpsUrl(csvUrl, ["docs.google.com"])) {
+      const res = await fetch(csvUrl, { signal: AbortSignal.timeout(8_000) });
       if (!res.ok) {
         throw new Error(
           `Google Sheet returned HTTP ${res.status}. Ensure sharing is set to "Anyone with the link can view" or published to web as CSV.`

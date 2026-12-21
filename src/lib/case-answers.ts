@@ -146,7 +146,9 @@ async function listFolderEntries(
     includeItemsFromAllDrives: "true",
   });
 
-  const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`);
+  const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`, {
+    signal: AbortSignal.timeout(8_000),
+  });
   if (!res.ok) return [];
   const data = (await res.json()) as { files?: RawDriveEntry[] };
   return data.files ?? [];
@@ -199,7 +201,9 @@ async function searchDriveGloballyForSheet(
     includeItemsFromAllDrives: "true",
   });
 
-  const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`);
+  const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`, {
+    signal: AbortSignal.timeout(8_000),
+  });
   if (!res.ok) return null;
   const data = (await res.json()) as { files?: RawDriveEntry[] };
   const match = (data.files ?? []).find((f) => matchesSheetName(f.name, patterns));
@@ -269,7 +273,7 @@ async function loadSpreadsheetRows(
   const url = tabName
     ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`
     : `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/export?format=csv`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
   if (!res.ok) {
     throw new Error(`Spreadsheet returned HTTP ${res.status}.`);
   }

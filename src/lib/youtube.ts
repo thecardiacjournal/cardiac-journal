@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { isAllowedHttpsUrl } from "./rate-limit";
 import {
   extractSpreadsheetId,
   fetchSheetValuesApi,
@@ -219,15 +220,18 @@ export async function getYouTubeVideos(options?: {
 
     if (apiKey && spreadsheetId) {
       rows = await fetchSheetValuesApi(spreadsheetId, `${tabName}!A1:Z1000`, apiKey);
-    } else if (rawSource.includes("output=csv") || rawSource.includes("tqx=out:csv")) {
-      const res = await fetch(rawSource);
+    } else if (
+      (rawSource.includes("output=csv") || rawSource.includes("tqx=out:csv")) &&
+      isAllowedHttpsUrl(rawSource, ["docs.google.com"])
+    ) {
+      const res = await fetch(rawSource, { signal: AbortSignal.timeout(8_000) });
       if (!res.ok) {
         throw new Error(`Videos CSV returned HTTP ${res.status}.`);
       }
       rows = parseCsvRows(await res.text());
     } else if (spreadsheetId) {
       const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
       if (!res.ok) {
         throw new Error(`Videos sheet tab "${tabName}" returned HTTP ${res.status}.`);
       }

@@ -181,7 +181,10 @@ async function fetchFolderChildren(
   const all: RawDriveFile[] = [];
   let pageToken: string | undefined;
 
+  const MAX_PAGES = 10;
+  let pages = 0;
   do {
+    pages += 1;
     const q = `'${folderId.replace(/'/g, "\\'")}' in parents and trashed = false`;
     const params = new URLSearchParams({
       q,
@@ -193,7 +196,9 @@ async function fetchFolderChildren(
     });
     if (pageToken) params.set("pageToken", pageToken);
 
-    const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`);
+    const res = await fetch(`${DRIVE_API_BASE}?${params.toString()}`, {
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) {
       throw new Error(`Google Drive API returned HTTP ${res.status}`);
     }
@@ -203,7 +208,7 @@ async function fetchFolderChildren(
       nextPageToken?: string;
     };
     if (data.files) all.push(...data.files);
-    pageToken = data.nextPageToken;
+    pageToken = pages < MAX_PAGES ? data.nextPageToken : undefined;
   } while (pageToken);
 
   return all;

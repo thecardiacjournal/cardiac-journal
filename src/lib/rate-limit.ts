@@ -312,3 +312,94 @@ export function getClientIp(request: Request): string {
   if (realIp) return realIp;
   return "anonymous";
 }
+
+export type ReadJsonResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; status: 400 | 413; error: string };
+
+/**
+ * Reads and parses a JSON request body while strictly enforcing `maxBytes`
+ * (protects against Content-Length spoofing and chunked-transfer memory DoS).
+ */
+export async function readJsonBody<T>(
+  request: Request,
+  maxBytes = 16_384
+): Promise<ReadJsonResult<T>> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength) {
+    const parsedLength = Number(contentLength);
+    if (Number.isFinite(parsedLength) && parsedLength > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error: "Request payload is too large.",
+      };
+    }
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) {
+    return { ok: false, status: 400, error: "Invalid request payload." };
+  }
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return {
+          ok: false,
+          status: 413,
+          error: "Request payload is too large.",
+        };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400, error: "Unable to read request body." };
+  }
+
+  if (totalBytes === 0) {
+    return { ok: false, status: 400, error: "Empty request body." };
+  }
+
+  try {
+    const merged = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(merged);
+    return { ok: true, data: JSON.parse(text) as T };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON payload." };
+  }
+}
+
+/** Validates Google Drive folder/file IDs to prevent query/cache-tag injection. */
+export function isValidDriveId(id: string): boolean {
+  return /^[a-zA-Z0-9_-]{8,128}$/.test(id);
+}
+
+/** Validates HTTPS URLs against an optional hostname allowlist (SSRF protection). */
+export function isAllowedHttpsUrl(
+  rawUrl: string,
+  allowedHosts?: readonly string[]
+): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    if (!allowedHosts || allowedHosts.length === 0) return true;
+    const host = parsed.hostname.toLowerCase();
+    return allowedHosts.some((allowed) => host === allowed.toLowerCase());
+  } catch {
+    return false;
+  }
+}

@@ -9,6 +9,7 @@ import {
   createTieredRateLimiter,
   getClientIp,
   rateLimitHeaders,
+  readJsonBody,
 } from "@/lib/rate-limit";
 
 const answerLimiter = createTieredRateLimiter({
@@ -98,26 +99,24 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: {
-    kind?: string;
-    fileId?: string;
-    fileName?: string;
-    displayName?: string;
-    selectedOptionIndex?: number;
-    items?: CaseLookupInput[];
-  };
-
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
+  const parsed = await readJsonBody<{
+    kind?: unknown;
+    fileId?: unknown;
+    fileName?: unknown;
+    displayName?: unknown;
+    selectedOptionIndex?: unknown;
+    items?: unknown;
+  }>(request, 65_536);
+  if (!parsed.ok) {
     return NextResponse.json(
-      { error: "Invalid request payload." },
+      { error: parsed.error },
       {
-        status: 400,
+        status: parsed.status,
         headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
       }
     );
   }
+  const body = parsed.data;
 
   const kind = body.kind;
   if (kind !== "ecg" && kind !== "echo") {
@@ -140,9 +139,13 @@ export async function POST(request: Request) {
       .filter(
         (it): it is CaseLookupInput =>
           Boolean(it) &&
-          typeof it.fileId === "string" &&
-          typeof it.fileName === "string" &&
-          typeof it.displayName === "string"
+          typeof it === "object" &&
+          typeof (it as CaseLookupInput).fileId === "string" &&
+          typeof (it as CaseLookupInput).fileName === "string" &&
+          typeof (it as CaseLookupInput).displayName === "string" &&
+          (it as CaseLookupInput).fileId.length <= 200 &&
+          (it as CaseLookupInput).fileName.length <= 200 &&
+          (it as CaseLookupInput).displayName.length <= 200
       )
       .slice(0, 60);
 
@@ -161,10 +164,13 @@ export async function POST(request: Request) {
   if (
     typeof body.fileId !== "string" ||
     typeof body.fileName !== "string" ||
-    typeof body.displayName !== "string"
+    typeof body.displayName !== "string" ||
+    body.fileId.length > 200 ||
+    body.fileName.length > 200 ||
+    body.displayName.length > 200
   ) {
     return NextResponse.json(
-      { error: "Missing case identifiers." },
+      { error: "Missing or invalid case identifiers." },
       {
         status: 400,
         headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
@@ -172,12 +178,20 @@ export async function POST(request: Request) {
     );
   }
 
+  const safeOptionIndex =
+    typeof body.selectedOptionIndex === "number" &&
+    Number.isInteger(body.selectedOptionIndex) &&
+    body.selectedOptionIndex >= 0 &&
+    body.selectedOptionIndex <= 20
+      ? body.selectedOptionIndex
+      : undefined;
+
   const result = buildRevealed(
     {
       fileId: body.fileId,
       fileName: body.fileName,
       displayName: body.displayName,
-      selectedOptionIndex: body.selectedOptionIndex,
+      selectedOptionIndex: safeOptionIndex,
     },
     db.records
   );
