@@ -1,8 +1,27 @@
 import { NextResponse } from "next/server";
 import { getEchoQuizAnswer } from "@/lib/echo-quiz-service";
-import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
+import {
+  createSingleflightCache,
+  createTieredRateLimiter,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 
-const answerLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
+const answerLimiter = createTieredRateLimiter({
+  burst: { limit: 15, windowMs: 10_000 },
+  sustained: { limit: 60, windowMs: 60_000 },
+  global: { limit: 10_000, windowMs: 60_000 },
+});
+
+// Coalesces concurrent reveals of the same quizId into one lookup + 60s L1 cache.
+const answerCache = createSingleflightCache<
+  Awaited<ReturnType<typeof getEchoQuizAnswer>>
+>({
+  ttlMs: 60_000,
+  maxEntries: 500,
+  shouldCache: (v) =>
+    Boolean(v && typeof v === "object" && (v as { found?: boolean }).found),
+});
 
 /**
  * Server-only diagnosis reveal endpoint for Echo Library.
@@ -17,7 +36,7 @@ export async function POST(request: Request) {
         status: 429,
         headers: {
           "Cache-Control": "no-store",
-          "Retry-After": String(rl.retryAfterSec),
+          ...rateLimitHeaders(rl),
         },
       }
     );
@@ -30,26 +49,37 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload." },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+      {
+        status: 400,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
   if (!quizId || quizId.length > 64) {
     return NextResponse.json(
       { error: "Missing or invalid quizId." },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+      {
+        status: 400,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
-  const result = await getEchoQuizAnswer(quizId);
+  const result = await answerCache.getOrLoad(quizId.toLowerCase(), () =>
+    getEchoQuizAnswer(quizId)
+  );
   if (!result.found) {
     return NextResponse.json(
       { found: false, quizId, answer: "" },
-      { status: 404, headers: { "Cache-Control": "no-store" } }
+      {
+        status: 404,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
   return NextResponse.json(result, {
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
   });
 }

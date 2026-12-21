@@ -298,3 +298,90 @@ test("Echo Library parser filters Published (case-insensitive) and strips answer
   assert.equal("answer" in pub, false);
   assert.equal(pub.quizId, "Echo001");
 });
+
+test("createTieredRateLimiter enforces burst, sustained, and global ceilings", () => {
+  const limiter = rateLimit.createTieredRateLimiter({
+    burst: { limit: 2, windowMs: 1000 },
+    sustained: { limit: 4, windowMs: 5000 },
+    global: { limit: 5, windowMs: 5000 },
+  });
+
+  assert.equal(limiter.check("a", 0).allowed, true);
+  assert.equal(limiter.check("a", 100).allowed, true);
+
+  // 3rd request inside burst window is blocked with scope=burst
+  const burstBlock = limiter.check("a", 200);
+  assert.equal(burstBlock.allowed, false);
+  assert.equal(burstBlock.scope, "burst");
+  const hdrs = rateLimit.rateLimitHeaders(burstBlock);
+  assert.equal(hdrs["X-RateLimit-Remaining"], "0");
+  assert.ok(hdrs["Retry-After"]);
+
+  // After burst expires, sustained limit still tracks client "a" (count 3, 4 allowed; 5 blocked)
+  assert.equal(limiter.check("a", 1100).allowed, true);
+  assert.equal(limiter.check("a", 1200).allowed, true);
+  const sustainedBlock = limiter.check("a", 2300);
+  assert.equal(sustainedBlock.allowed, false);
+  assert.equal(sustainedBlock.scope, "sustained");
+
+  // Client "b" gets 1 request allowed, then hits global cap of 5
+  assert.equal(limiter.check("b", 2300).allowed, true);
+  const globalBlock = limiter.check("c", 2300);
+  assert.equal(globalBlock.allowed, false);
+  assert.equal(globalBlock.scope, "global");
+});
+
+test("createGlobalCooldown allows one action per window across all callers", () => {
+  const cd = rateLimit.createGlobalCooldown(10_000);
+  assert.equal(cd.tryAcquire("echo-quiz", 1000).allowed, true);
+  const blocked = cd.tryAcquire("echo-quiz", 2000);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.retryAfterSec, 9);
+  // Independent key is unaffected
+  assert.equal(cd.tryAcquire("other-tag", 2000).allowed, true);
+  // After cooldown passes, acquires again
+  assert.equal(cd.tryAcquire("echo-quiz", 11_000).allowed, true);
+});
+
+test("createSingleflightCache coalesces concurrent callers and caches with TTL", async () => {
+  const cache = rateLimit.createSingleflightCache({ ttlMs: 5000, maxEntries: 10 });
+  let calls = 0;
+
+  const loader = async () => {
+    calls += 1;
+    await new Promise((r) => setTimeout(r, 25));
+    return { ok: true, count: calls };
+  };
+
+  // 50 concurrent callers hit the same key -> loader executes exactly ONCE
+  const results = await Promise.all(
+    Array.from({ length: 50 }, () => cache.getOrLoad("k1", loader, 1000))
+  );
+  assert.equal(calls, 1);
+  assert.ok(results.every((r) => r.count === 1));
+
+  // Subsequent hit inside TTL serves cached value
+  const hit = await cache.getOrLoad("k1", loader, 3000);
+  assert.equal(calls, 1);
+  assert.equal(hit.count, 1);
+
+  // After TTL expires, loader runs again
+  const refreshed = await cache.getOrLoad("k1", loader, 6001);
+  assert.equal(calls, 2);
+  assert.equal(refreshed.count, 2);
+});
+
+test("getClientIp prefers platform-verified Vercel/Cloudflare headers", () => {
+  const vercelReq = new Request("https://example.com/api/chat", {
+    headers: {
+      "x-vercel-forwarded-for": "203.0.113.10, 10.0.0.1",
+      "x-forwarded-for": "198.51.100.99",
+    },
+  });
+  assert.equal(rateLimit.getClientIp(vercelReq), "203.0.113.10");
+
+  const cfReq = new Request("https://example.com/api/chat", {
+    headers: { "cf-connecting-ip": "198.51.100.7" },
+  });
+  assert.equal(rateLimit.getClientIp(cfReq), "198.51.100.7");
+});

@@ -13,12 +13,30 @@ import {
   type InayaReply,
 } from "@/lib/inaya-brain";
 import { buildMoodResponse, detectUserMood } from "@/lib/inaya-personas";
-import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
+import {
+  createSingleflightCache,
+  createTieredRateLimiter,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 import { getQuestionBank } from "@/lib/sheet-quiz";
 import { searchStudyLibrary } from "@/lib/study-search";
 import { getYouTubeVideos } from "@/lib/youtube";
 
-const chatLimiter = createRateLimiter({ limit: 45, windowMs: 60_000 });
+const chatLimiter = createTieredRateLimiter({
+  burst: { limit: 12, windowMs: 10_000 },
+  sustained: { limit: 45, windowMs: 60_000 },
+  global: { limit: 15_000, windowMs: 60_000 },
+});
+
+// Coalesces concurrent identical search fan-outs across Sheets + Drive (60s L1 cache).
+const chatSearchCache = createSingleflightCache<{
+  sheetHits: RankedAnswer[];
+  driveSources: ChatSource[];
+}>({
+  ttlMs: 60_000,
+  maxEntries: 500,
+});
 
 interface ChatHistoryTurn {
   role: "user" | "assistant";
@@ -1108,7 +1126,7 @@ export async function POST(request: Request) {
       },
       {
         status: 429,
-        headers: { "Retry-After": String(rl.retryAfterSec) },
+        headers: rateLimitHeaders(rl),
       }
     );
   }
@@ -1246,10 +1264,17 @@ export async function POST(request: Request) {
   const { lowerQuery, terms } = extractTerms(rawMessage);
   const guideHits = searchGuides(lowerQuery, terms);
   const ecgLabHits = searchEcgLab(lowerQuery, terms);
-  const [sheetHits, driveSources] = await Promise.all([
-    searchAllSheets(lowerQuery, terms),
-    searchDriveFilesIfConfigured(terms),
-  ]);
+  const cacheKey = lowerQuery.slice(0, 120);
+  const { sheetHits, driveSources } = await chatSearchCache.getOrLoad(
+    cacheKey,
+    async () => {
+      const [sheets, drive] = await Promise.all([
+        searchAllSheets(lowerQuery, terms),
+        searchDriveFilesIfConfigured(terms),
+      ]);
+      return { sheetHits: sheets, driveSources: drive };
+    }
+  );
   const libraryHits = searchStudyLibrary(rawMessage, 3);
 
   const combinedAnswers = [...guideHits, ...ecgLabHits, ...sheetHits]

@@ -132,6 +132,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
+                  href="/faqs"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/disclaimer"
                   className="text-footer-muted underline-offset-4 hover:text-primary-tint hover:underline"
                 >

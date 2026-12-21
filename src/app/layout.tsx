@@ -4,6 +4,7 @@ import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StudyChatbot } from "@/components/StudyChatbot";
+import { buildOrganizationSchema, serializeJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -65,6 +66,22 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("tcj-theme");if(t==="light"||t==="dark"||t==="crimson"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}}catch(e){}})();`;
 
+const WEBSITE_JSON_LD = serializeJsonLd({
+  "@context": "https://schema.org",
+  "@graph": [
+    buildOrganizationSchema(),
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SITE.description,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE.url}/#organization` },
+    },
+  ],
+});
+
 export default function RootLayout({
   children,
 }: {
@@ -78,6 +95,10 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: WEBSITE_JSON_LD }}
+        />
       </head>
       <body className="flex min-h-full flex-col bg-background text-text-primary antialiased">
         <a href="#main-content" className="skip-link">

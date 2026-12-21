@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "Medical & Educational Disclaimer",
   description:
     "Educational purpose, clinical disclaimer, AI-generated content policy, and patient privacy notice for The Cardiac Journal.",
+  alternates: {
+    canonical: "/disclaimer",
+  },
 };
 
 export default function DisclaimerPage() {

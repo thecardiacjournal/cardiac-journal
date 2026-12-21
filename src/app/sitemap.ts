@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ai-mock-tests",
     "/animation-lab",
     "/about",
+    "/faqs",
     "/disclaimer",
   ];
 

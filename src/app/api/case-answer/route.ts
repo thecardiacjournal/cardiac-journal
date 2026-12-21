@@ -4,9 +4,28 @@ import {
   matchCaseAnswer,
   type RevealedCaseAnswer,
 } from "@/lib/case-answer-types";
-import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
+import {
+  createSingleflightCache,
+  createTieredRateLimiter,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 
-const answerLimiter = createRateLimiter({ limit: 45, windowMs: 60_000 });
+const answerLimiter = createTieredRateLimiter({
+  burst: { limit: 15, windowMs: 10_000 },
+  sustained: { limit: 45, windowMs: 60_000 },
+  global: { limit: 10_000, windowMs: 60_000 },
+});
+
+type CaseDb = Awaited<ReturnType<typeof getEcgAnswers>>;
+
+// Coalesces concurrent Sheets answer-bank reads per library kind (60s L1 cache).
+const caseDbCache = createSingleflightCache<CaseDb>({
+  ttlMs: 60_000,
+  maxEntries: 4,
+  shouldCache: (v) =>
+    Boolean(v && typeof v === "object" && (v as CaseDb).found),
+});
 
 interface CaseLookupInput {
   fileId: string;
@@ -17,7 +36,7 @@ interface CaseLookupInput {
 
 function buildRevealed(
   item: CaseLookupInput,
-  records: Awaited<ReturnType<typeof getEcgAnswers>>["records"]
+  records: CaseDb["records"]
 ): RevealedCaseAnswer {
   const matched = matchCaseAnswer(
     {
@@ -73,7 +92,7 @@ export async function POST(request: Request) {
         status: 429,
         headers: {
           "Cache-Control": "no-store",
-          "Retry-After": String(rl.retryAfterSec),
+          ...rateLimitHeaders(rl),
         },
       }
     );
@@ -93,7 +112,10 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload." },
-      { status: 400 }
+      {
+        status: 400,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
@@ -101,11 +123,16 @@ export async function POST(request: Request) {
   if (kind !== "ecg" && kind !== "echo") {
     return NextResponse.json(
       { error: "Invalid library kind." },
-      { status: 400 }
+      {
+        status: 400,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
-  const db = kind === "ecg" ? await getEcgAnswers() : await getEchoAnswers();
+  const db = await caseDbCache.getOrLoad(kind, () =>
+    kind === "ecg" ? getEcgAnswers() : getEchoAnswers()
+  );
 
   // Batch lookup (used by "Show all answers" button)
   if (Array.isArray(body.items)) {
@@ -126,7 +153,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { answers },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) } }
     );
   }
 
@@ -138,7 +165,10 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { error: "Missing case identifiers." },
-      { status: 400 }
+      {
+        status: 400,
+        headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
+      }
     );
   }
 
@@ -153,6 +183,6 @@ export async function POST(request: Request) {
   );
 
   return NextResponse.json(result, {
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) },
   });
 }
