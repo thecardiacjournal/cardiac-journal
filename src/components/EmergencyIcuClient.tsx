@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { Callout } from "@/components/Callout";
 import { PauseIcon, PlayIcon, RotateCcwIcon } from "@/components/Icons";
+import { readStudySession, updateStudySession } from "@/lib/study-session";
 
 type EmergencyTab =
   | "acls"
@@ -247,6 +248,21 @@ export function EmergencyIcuClient() {
 
   // Reversal filter
   const [revQuery, setRevQuery] = useState("");
+  // Bedside / Night-shift large-text mode (persisted in anonymous local session)
+  const [bedsideMode, setBedsideMode] = useState(false);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      setBedsideMode(readStudySession().bedsideMode);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  const toggleBedside = () => {
+    const next = !bedsideMode;
+    setBedsideMode(next);
+    updateStudySession((prev) => ({ ...prev, bedsideMode: next }));
+  };
 
   useEffect(() => {
     if (!running) return;
@@ -352,7 +368,7 @@ export function EmergencyIcuClient() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${bedsideMode ? "text-[17px] leading-relaxed" : ""}`}>
       <Callout type="caution" title="Educational & rapid-revision reference only">
         Built for resident learning, CCU/ICU exam revision, and mock codes —{" "}
         <strong>not</strong> an autonomous prescribing tool. Always verify drug
@@ -360,31 +376,45 @@ export function EmergencyIcuClient() {
         guidelines, hospital pharmacy protocols, and supervising physicians.
       </Callout>
 
-      {/* Navigation Tabs */}
-      <div
-        role="tablist"
-        aria-label="Emergency and ICU sections"
-        className="flex flex-wrap gap-2 border border-border bg-surface p-3"
-      >
-        {TABS.map((item) => {
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className={`min-h-[40px] border px-3.5 text-xs font-semibold transition-colors sm:text-sm ${
-                active
-                  ? "border-primary-bg bg-primary-bg text-text-on-primary"
-                  : "border-border bg-background text-text-primary hover:border-primary hover:text-primary"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+      {/* Navigation Tabs + Night Shift / Bedside Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-3">
+        <div
+          role="tablist"
+          aria-label="Emergency and ICU sections"
+          className="flex flex-wrap gap-2"
+        >
+          {TABS.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`min-h-[40px] border px-3.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  active
+                    ? "border-primary-bg bg-primary-bg text-text-on-primary"
+                    : "border-border bg-background text-text-primary hover:border-primary hover:text-primary"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          aria-pressed={bedsideMode}
+          onClick={toggleBedside}
+          className={`min-h-[40px] shrink-0 border px-3 text-xs font-semibold transition-colors ${
+            bedsideMode
+              ? "border-primary bg-primary-tint text-primary"
+              : "border-border bg-background text-text-secondary hover:border-primary hover:text-primary"
+          }`}
+        >
+          {bedsideMode ? "Bedside Large Text: ON" : "Bedside Large Text"}
+        </button>
       </div>
 
       {/* TAB 1: ACLS / CODE BLUE TIMER */}

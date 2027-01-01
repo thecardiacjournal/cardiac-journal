@@ -5,6 +5,8 @@ import { ButtonLink } from "@/components/Button";
 import { SectionCard } from "@/components/Card";
 import { Callout } from "@/components/Callout";
 import { CardiologyToolsStrip } from "@/components/CardiologyToolsStrip";
+import { ContinueStudyingBar } from "@/components/ContinueStudyingBar";
+import { DailyChallengeCard } from "@/components/DailyChallengeCard";
 import { EcgTickerStrip } from "@/components/EcgTickerStrip";
 import { HeroMonitor } from "@/components/HeroMonitor";
 import { ArrowRightIcon } from "@/components/Icons";
@@ -147,6 +149,18 @@ export function HomeView() {
       {/* Smooth scrolling reference ticker */}
       <EcgTickerStrip />
 
+      {/* Returning zero-login session bar */}
+      <ContinueStudyingBar />
+
+      {/* Daily Clinical Challenge */}
+      <section className="border-b border-border py-10 md:py-12">
+        <div className="page-container">
+          <Reveal>
+            <DailyChallengeCard />
+          </Reveal>
+        </div>
+      </section>
+
       {/* Primary hub navigation grid */}
       <section className="section-spacing border-b border-border">
         <div className="page-container">
@@ -194,7 +208,7 @@ export function HomeView() {
                 href="/dashboard"
                 className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 border-2 border-primary bg-primary-bg px-5 text-sm font-semibold text-text-on-primary no-underline hover:bg-primary-bg-hover"
               >
-                <span>Open All 18 Labs &amp; Dashboard</span>
+                <span>Open All 19 Labs &amp; Dashboard</span>
                 <ArrowRightIcon width={15} height={15} />
               </Link>
             </div>

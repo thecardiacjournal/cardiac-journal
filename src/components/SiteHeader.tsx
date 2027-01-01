@@ -370,7 +370,7 @@ export function SiteHeader() {
                       onNavigate={closeAll}
                       className="text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
                     >
-                      All 18 Labs &amp; Dashboard
+                      All 19 Labs &amp; Dashboard
                     </Link>
                   </div>
                   <div className="grid grid-cols-2 gap-5">
@@ -648,7 +648,7 @@ export function SiteHeader() {
                     isLabsRoute ? "text-primary" : "text-text-primary"
                   }`}
                 >
-                  <span>Labs &amp; ICU Tools (18)</span>
+                  <span>Labs &amp; ICU Tools (19)</span>
                   {mobileLabsOpen ? (
                     <MinusIcon width={18} height={18} />
                   ) : (

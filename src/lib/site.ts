@@ -145,6 +145,7 @@ export const LABS_NAV_GROUPS: readonly LabNavGroup[] = [
       { label: "Valve & Diastolic Grading", href: "/echo-grading", tag: "ASE" },
       { label: "Cath Lab Hemodynamics", href: "/cath-lab", tag: "Cath" },
       { label: "Coronary Angio Views", href: "/angiography", tag: "Views" },
+      { label: "Congenital Shunts Lab", href: "/shunts-lab", tag: "Flow" },
     ],
   },
   {

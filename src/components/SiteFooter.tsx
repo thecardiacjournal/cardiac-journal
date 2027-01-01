@@ -183,7 +183,7 @@ export function SiteFooter() {
                   href="/dashboard"
                   className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
                 >
-                  All 18 Labs &amp; Dashboard
+                  All 19 Labs &amp; Dashboard
                 </Link>
               </li>
               <li>

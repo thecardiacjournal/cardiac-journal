@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/heart-sounds",
     "/cath-lab",
     "/angiography",
+    "/shunts-lab",
     "/iabp-lab",
     "/emergency-icu",
     "/risk-scores",

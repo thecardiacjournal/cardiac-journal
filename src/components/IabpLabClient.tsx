@@ -103,59 +103,105 @@ export function IabpLabClient() {
           </Badge>
         </div>
 
-        <div className="border border-border bg-background p-3">
-          <svg
-            viewBox="0 0 500 156"
-            className="w-full"
-            role="img"
-            aria-label={`IABP arterial pressure waveform demonstrating ${info.label}`}
-          >
-            {[40, 80, 120].map((y) => (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+          <div className="relative overflow-hidden border border-border bg-background p-3 lg:col-span-9">
+            <div className="monitor-sweep-overlay">
+              <div className="monitor-sweep-bar" />
+            </div>
+            <svg
+              viewBox="0 0 500 156"
+              className="w-full"
+              role="img"
+              aria-label={`IABP arterial pressure waveform demonstrating ${info.label}`}
+            >
+              {[40, 80, 120].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  y1={y}
+                  x2="500"
+                  y2={y}
+                  stroke="var(--color-ecg-grid-minor)"
+                  strokeWidth="1"
+                />
+              ))}
               <line
-                key={y}
                 x1="0"
-                y1={y}
+                y1="118"
                 x2="500"
-                y2={y}
-                stroke="var(--color-ecg-grid-minor)"
+                y2="118"
+                stroke="var(--color-border-strong)"
+                strokeDasharray="4 4"
                 strokeWidth="1"
+                opacity="0.6"
               />
-            ))}
-            <line
-              x1="0"
-              y1="118"
-              x2="500"
-              y2="118"
-              stroke="var(--color-border-strong)"
-              strokeDasharray="4 4"
-              strokeWidth="1"
-              opacity="0.6"
-            />
-            <text
-              x="6"
-              y="112"
-              fontSize="9"
-              fill="var(--color-text-secondary)"
+              <text
+                x="6"
+                y="112"
+                fontSize="9"
+                fill="var(--color-text-secondary)"
+              >
+                Unassisted EDP
+              </text>
+              <text
+                x="184"
+                y="22"
+                textAnchor="middle"
+                fontSize="9.5"
+                fontWeight="700"
+                fill="var(--color-primary)"
+              >
+                Diastolic Aug.
+              </text>
+              <path
+                d={info.path}
+                fill="none"
+                stroke="var(--color-primary)"
+                strokeWidth="2.5"
+              />
+            </svg>
+          </div>
+
+          {/* Animated Aortic Balloon Inflation / Deflation Schematic */}
+          <div className="flex flex-col items-center justify-center border border-border bg-background p-3 lg:col-span-3">
+            <p className="overline-label mb-1 text-[10px] text-text-secondary">
+              Descending Aorta
+            </p>
+            <svg
+              viewBox="0 0 110 124"
+              className="w-full max-w-[110px]"
+              aria-label="Animated descending aorta balloon inflating in diastole and deflating in systole"
             >
-              Unassisted EDP
-            </text>
-            <text
-              x="184"
-              y="22"
-              textAnchor="middle"
-              fontSize="9.5"
-              fontWeight="700"
-              fill="var(--color-primary)"
-            >
-              Diastolic Aug.
-            </text>
-            <path
-              d={info.path}
-              fill="none"
-              stroke="var(--color-primary)"
-              strokeWidth="2.5"
-            />
-          </svg>
+              <rect
+                x="28"
+                y="8"
+                width="54"
+                height="108"
+                fill="var(--color-surface)"
+                stroke="var(--color-border-strong)"
+                strokeWidth="1.5"
+              />
+              <line
+                x1="55"
+                y1="18"
+                x2="55"
+                y2="122"
+                stroke="var(--color-text-secondary)"
+                strokeWidth="2"
+              />
+              <ellipse
+                cx="55"
+                cy="62"
+                rx="18"
+                ry="34"
+                fill="var(--color-primary)"
+                className="iabp-balloon-anim"
+              />
+            </svg>
+            <p className="mt-1 text-center text-[10px] text-text-secondary">
+              Inflates: Diastole · Deflates: Systole
+            </p>
+          </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">

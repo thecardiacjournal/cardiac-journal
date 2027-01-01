@@ -103,7 +103,10 @@ export function PacemakerLabClient() {
           ))}
         </div>
 
-        <div className="mt-5 border border-border bg-background p-3">
+        <div className="relative mt-5 overflow-hidden border border-border bg-background p-3">
+          <div className="monitor-sweep-overlay">
+            <div className="monitor-sweep-bar" />
+          </div>
           <svg
             viewBox="0 0 500 100"
             className="w-full"

@@ -250,46 +250,56 @@ export function FlashcardsClient() {
         </div>
       </div>
 
-      {/* Active Flashcard */}
+      {/* Active 3D Flipping Flashcard */}
       {card && (
         <div className="mx-auto max-w-[700px] space-y-4">
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            aria-label={flipped ? "Show question side" : "Reveal answer side"}
-            className="flex min-h-[260px] w-full flex-col items-center justify-center border border-border border-t-4 border-t-primary bg-surface p-8 text-center transition-colors hover:border-primary"
-          >
-            <div className="mb-4 flex items-center gap-2">
-              <Badge variant="neutral" uppercase>
-                {card.deck}
-              </Badge>
-              <span className="text-xs text-text-secondary">
-                Card {safeIdx + 1} of {filtered.length}
-              </span>
-            </div>
-
-            {!flipped ? (
-              <>
+          <div className="flip-scene">
+            <button
+              type="button"
+              onClick={() => setFlipped((f) => !f)}
+              aria-label={flipped ? "Show question side" : "Reveal answer side"}
+              data-flipped={flipped ? "true" : "false"}
+              className="flip-card block cursor-pointer text-center"
+            >
+              {/* FRONT FACE */}
+              <div className="flip-face absolute inset-0 flex flex-col items-center justify-center border border-border border-t-4 border-t-primary bg-surface p-7 transition-colors hover:border-primary md:p-9">
+                <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+                  <Badge variant="neutral" uppercase>
+                    {card.deck}
+                  </Badge>
+                  <span className="text-xs text-text-secondary">
+                    Card {safeIdx + 1} of {filtered.length}
+                  </span>
+                </div>
                 <p className="overline-label text-primary">Question</p>
-                <p className="mt-3 font-serif text-2xl font-bold leading-snug text-text-primary md:text-[26px]">
+                <p className="mt-3 font-serif text-xl font-bold leading-snug text-text-primary sm:text-2xl md:text-[26px]">
                   {card.front}
                 </p>
                 <p className="mt-6 text-xs text-text-secondary">
-                  Tap card or press <kbd className="border border-border bg-background px-1.5 py-0.5 font-mono">Space</kbd> to flip
+                  Tap card or press{" "}
+                  <kbd className="border border-border bg-background px-1.5 py-0.5 font-mono">
+                    Space
+                  </kbd>{" "}
+                  to flip
                 </p>
-              </>
-            ) : (
-              <div className="answer-panel-reveal">
-                <p className="overline-label text-success">Answer</p>
-                <p className="mt-3 whitespace-pre-line font-serif text-xl font-bold leading-relaxed text-text-primary md:text-2xl">
+              </div>
+
+              {/* BACK FACE */}
+              <div className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center border border-success border-t-4 border-t-success bg-surface p-7 md:p-9">
+                <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+                  <Badge variant="success" uppercase>
+                    Answer · {card.deck}
+                  </Badge>
+                </div>
+                <p className="whitespace-pre-line font-serif text-lg font-bold leading-relaxed text-text-primary sm:text-xl md:text-2xl">
                   {card.back}
                 </p>
-                <p className="mt-4 text-xs text-text-secondary">
+                <p className="mt-4 max-w-[52ch] text-xs text-text-secondary">
                   Hint / pearl: {card.hint}
                 </p>
               </div>
-            )}
-          </button>
+            </button>
+          </div>
 
           {/* SM-2 Rating Buttons */}
           {flipped ? (

@@ -961,3 +961,116 @@
     break-inside: avoid;
   }
 }
+
+/* 3D Flashcard Flip + Live Clinical Monitor Sweep + Shunt Flow Animations */
+.flip-scene {
+  perspective: 1200px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 270px;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes monitorSweepLine {
+  0% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes iabpBalloonPulse {
+  0%, 34%, 72%, 100% {
+    transform: scaleX(0.45);
+    opacity: 0.45;
+  }
+  42%, 62% {
+    transform: scaleX(1.0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes shuntFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.monitor-sweep-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.monitor-sweep-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  animation: monitorSweepLine 4.2s linear infinite;
+  will-change: transform, opacity;
+}
+
+.monitor-sweep-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+}
+
+.iabp-balloon-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iabpBalloonPulse 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.shunt-flow-stream {
+  stroke-dasharray: 8 8;
+  animation: shuntFlow 0.95s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none !important;
+  }
+  .monitor-sweep-bar,
+  .iabp-balloon-anim,
+  .shunt-flow-stream {
+    animation: none !important;
+  }
+}

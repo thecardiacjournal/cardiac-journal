@@ -3,6 +3,7 @@ import { Inter, Libre_Baskerville } from "next/font/google";
 import { BackToTop } from "@/components/BackToTop";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { SessionTracker } from "@/components/SessionTracker";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StudyChatbot } from "@/components/StudyChatbot";
@@ -108,6 +109,7 @@ export default function RootLayout({
         </a>
         <ScrollProgressBar />
         <ServiceWorkerRegister />
+        <SessionTracker />
         <SiteHeader />
         <main id="main-content" className="flex-1">
           {children}

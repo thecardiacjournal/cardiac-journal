@@ -37,7 +37,7 @@ export function LabQuickNav({ currentHref }: { currentHref: string }) {
           className="inline-flex min-h-[38px] items-center gap-1.5 border border-primary bg-primary-tint px-3.5 text-xs font-semibold text-primary no-underline hover:bg-primary-bg hover:text-text-on-primary"
         >
           <ArrowLeftIcon width={13} height={13} />
-          <span>All 18 Labs &amp; Dashboard</span>
+          <span>All 19 Labs &amp; Dashboard</span>
         </Link>
       </div>
 

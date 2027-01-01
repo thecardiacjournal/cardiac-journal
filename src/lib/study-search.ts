@@ -231,6 +231,13 @@ function buildIndex(): SearchEntry[] {
       searchText: "dashboard streak countdown bookmark pinned syllabus checklist all labs directory".toLowerCase(),
     },
     {
+      title: "Congenital Shunts & Blood-Flow Lab",
+      category: "Congenital",
+      href: "/shunts-lab",
+      snippet: "Animated 4-chamber blood flow simulator for Normal heart, ASD, VSD, PDA & Tetralogy of Fallot.",
+      searchText: "shunts asd vsd pda tof tetralogy fallot congenital cyanotic acyanotic blood flow qp qs eisenmenger".toLowerCase(),
+    },
+    {
       title: "Cardiac Emergency & ICU Pocket Guide",
       category: "Acute Care / ICU",
       href: "/emergency-icu",
