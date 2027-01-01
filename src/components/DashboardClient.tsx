@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { DailyChallengeCard } from "@/components/DailyChallengeCard";
+import { LmsTracksSection } from "@/components/LmsTracksSection";
 import { ArrowRightIcon, RotateCcwIcon } from "@/components/Icons";
 import {
   clearStudySession,
@@ -262,6 +263,9 @@ export function DashboardClient() {
 
       {/* Daily Clinical Challenge */}
       <DailyChallengeCard />
+
+      {/* Guided LMS Learning Tracks, Certificates & JSON Backup */}
+      <LmsTracksSection />
 
       {/* Recently Visited + Syllabus + Bookmarks */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
