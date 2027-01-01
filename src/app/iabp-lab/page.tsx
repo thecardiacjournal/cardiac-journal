@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IabpLabClient } from "@/components/IabpLabClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "IABP Timing Error Simulator",
@@ -23,6 +24,7 @@ export default function IabpLabPage() {
         </p>
       </header>
       <IabpLabClient />
+      <LabQuickNav currentHref="/iabp-lab" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EchoWindowsClient } from "@/components/EchoWindowsClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function EchoWindowsPage() {
       </header>
 
       <EchoWindowsClient />
+      <LabQuickNav currentHref="/echo-windows" />
     </div>
   );
 }

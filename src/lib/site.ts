@@ -105,3 +105,59 @@ export const PRIMARY_NAV = [
   { label: "Animation Lab", href: "/animation-lab" },
   { label: "About", href: "/about" },
 ] as const;
+
+export interface LabNavItem {
+  label: string;
+  href: string;
+  tag: string;
+}
+
+export interface LabNavGroup {
+  heading: string;
+  items: LabNavItem[];
+}
+
+export const LABS_NAV_GROUPS: readonly LabNavGroup[] = [
+  {
+    heading: "Emergency & ICU",
+    items: [
+      { label: "Emergency & ICU Guide", href: "/emergency-icu", tag: "ACLS" },
+      { label: "Clinical Risk Scores", href: "/risk-scores", tag: "Scores" },
+      { label: "ABG & Acid–Base Lab", href: "/abg-lab", tag: "ICU" },
+      { label: "IABP Timing Lab", href: "/iabp-lab", tag: "MCS" },
+      { label: "OSCE Case Trainer", href: "/osce", tag: "Cases" },
+    ],
+  },
+  {
+    heading: "ECG & Electrophysiology",
+    items: [
+      { label: "ECG Lab (39 Rhythms)", href: "/ecg-lab", tag: "Live" },
+      { label: "ECG Axis & Territory", href: "/ecg-axis", tag: "Wheel" },
+      { label: "ECG Lead Placement", href: "/lead-placement", tag: "Leads" },
+      { label: "Pacemaker & ICD Lab", href: "/pacemaker-lab", tag: "EP" },
+    ],
+  },
+  {
+    heading: "Echo, Audio & Cath Lab",
+    items: [
+      { label: "Heart Sounds & Murmurs", href: "/heart-sounds", tag: "Audio" },
+      { label: "Echo Windows Trainer", href: "/echo-windows", tag: "TTE" },
+      { label: "Valve & Diastolic Grading", href: "/echo-grading", tag: "ASE" },
+      { label: "Cath Lab Hemodynamics", href: "/cath-lab", tag: "Cath" },
+      { label: "Coronary Angio Views", href: "/angiography", tag: "Views" },
+    ],
+  },
+  {
+    heading: "Tools & Active Recall",
+    items: [
+      { label: "Calculators Suite", href: "/calculators", tag: "Math" },
+      { label: "Cardiology Drugs", href: "/drugs", tag: "Pharm" },
+      { label: "Flashcards (SM-2)", href: "/flashcards", tag: "Recall" },
+      { label: "Study Dashboard", href: "/dashboard", tag: "Hub" },
+    ],
+  },
+] as const;
+
+export const ALL_LAB_PATHS: readonly string[] = LABS_NAV_GROUPS.flatMap((g) =>
+  g.items.map((item) => item.href)
+);

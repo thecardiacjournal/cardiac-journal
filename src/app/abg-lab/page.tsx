@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AbgLabClient } from "@/components/AbgLabClient";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "ABG & Acid–Base Interpreter",
@@ -22,6 +23,7 @@ export default function AbgLabPage() {
         </p>
       </header>
       <AbgLabClient />
+      <LabQuickNav currentHref="/abg-lab" />
     </div>
   );
 }

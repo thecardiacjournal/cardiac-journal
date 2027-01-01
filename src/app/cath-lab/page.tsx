@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CathLabClient } from "@/components/CathLabClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function CathLabPage() {
       </header>
 
       <CathLabClient />
+      <LabQuickNav currentHref="/cath-lab" />
     </div>
   );
 }

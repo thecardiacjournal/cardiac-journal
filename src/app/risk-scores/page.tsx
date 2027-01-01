@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { RiskScoresClient } from "@/components/RiskScoresClient";
 import { SITE } from "@/lib/site";
 
@@ -31,6 +32,7 @@ export default function RiskScoresPage() {
         </p>
       </header>
       <RiskScoresClient />
+      <LabQuickNav currentHref="/risk-scores" />
     </div>
   );
 }

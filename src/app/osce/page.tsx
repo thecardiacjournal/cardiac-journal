@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { OsceClient } from "@/components/OsceClient";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function OscePage() {
         </p>
       </header>
       <OsceClient />
+      <LabQuickNav currentHref="/osce" />
     </div>
   );
 }

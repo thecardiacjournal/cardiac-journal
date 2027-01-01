@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EchoGradingClient } from "@/components/EchoGradingClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "Valve Severity & Diastolic Grading Wizard",
@@ -22,6 +23,7 @@ export default function EchoGradingPage() {
         </p>
       </header>
       <EchoGradingClient />
+      <LabQuickNav currentHref="/echo-grading" />
     </div>
   );
 }

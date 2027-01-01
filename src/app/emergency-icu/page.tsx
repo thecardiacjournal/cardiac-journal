@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmergencyIcuClient } from "@/components/EmergencyIcuClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default function EmergencyIcuPage() {
       </header>
 
       <EmergencyIcuClient />
+      <LabQuickNav currentHref="/emergency-icu" />
     </div>
   );
 }

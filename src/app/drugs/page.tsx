@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DrugsClient } from "@/components/DrugsClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "Cardiology Drug Pocket Reference",
@@ -22,6 +23,7 @@ export default function DrugsPage() {
         </p>
       </header>
       <DrugsClient />
+      <LabQuickNav currentHref="/drugs" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AxisTerritoryClient } from "@/components/AxisTerritoryClient";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function EcgAxisPage() {
       </header>
 
       <AxisTerritoryClient />
+      <LabQuickNav currentHref="/ecg-axis" />
     </div>
   );
 }

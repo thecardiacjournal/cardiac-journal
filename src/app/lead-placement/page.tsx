@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { LeadPlacementClient } from "@/components/LeadPlacementClient";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function LeadPlacementPage() {
         </p>
       </header>
       <LeadPlacementClient />
+      <LabQuickNav currentHref="/lead-placement" />
     </div>
   );
 }

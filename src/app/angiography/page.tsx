@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AngiographyClient } from "@/components/AngiographyClient";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "Coronary Angiography Views Trainer",
@@ -22,6 +23,7 @@ export default function AngiographyPage() {
         </p>
       </header>
       <AngiographyClient />
+      <LabQuickNav currentHref="/angiography" />
     </div>
   );
 }

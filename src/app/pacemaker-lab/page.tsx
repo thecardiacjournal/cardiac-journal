@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { PacemakerLabClient } from "@/components/PacemakerLabClient";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function PacemakerLabPage() {
         </p>
       </header>
       <PacemakerLabClient />
+      <LabQuickNav currentHref="/pacemaker-lab" />
     </div>
   );
 }

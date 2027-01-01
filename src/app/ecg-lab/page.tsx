@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Callout } from "@/components/Callout";
 import { EcgLabClient } from "@/components/EcgLabClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 
 export const metadata: Metadata = {
   title: "ECG Lab",
@@ -38,6 +39,8 @@ export default function EcgLabPage() {
         interval measurement practice, and exam revision — not real patient
         recordings or clinical diagnosis guidance.
       </Callout>
+
+      <LabQuickNav currentHref="/ecg-lab" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { MurmurLabClient } from "@/components/MurmurLabClient";
 import { SITE } from "@/lib/site";
 
@@ -42,6 +43,7 @@ export default function HeartSoundsPage() {
       </header>
 
       <MurmurLabClient />
+      <LabQuickNav currentHref="/heart-sounds" />
     </div>
   );
 }

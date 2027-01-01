@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FlashcardsClient } from "@/components/FlashcardsClient";
+import { LabQuickNav } from "@/components/LabQuickNav";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function FlashcardsPage() {
       </header>
 
       <FlashcardsClient />
+      <LabQuickNav currentHref="/flashcards" />
     </div>
   );
 }

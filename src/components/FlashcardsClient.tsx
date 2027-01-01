@@ -318,7 +318,7 @@ export function FlashcardsClient() {
               ))}
             </div>
           ) : (
-            <div className="flex justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() =>

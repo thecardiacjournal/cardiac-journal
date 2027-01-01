@@ -179,6 +179,92 @@ export function HomeView() {
         </div>
       </section>
 
+      {/* Clinical Labs, Emergency & ICU Showcase */}
+      <section className="section-spacing border-b border-border bg-surface">
+        <div className="page-container">
+          <Reveal>
+            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="overline-label text-primary">
+                  Interactive labs · Offline ready
+                </p>
+                <h2 className="mt-2">Emergency, ICU &amp; Clinical Trainers</h2>
+              </div>
+              <Link
+                href="/dashboard"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 border-2 border-primary bg-primary-bg px-5 text-sm font-semibold text-text-on-primary no-underline hover:bg-primary-bg-hover"
+              >
+                <span>Open All 18 Labs &amp; Dashboard</span>
+                <ArrowRightIcon width={15} height={15} />
+              </Link>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                overline: "Acute Care · CCU",
+                title: "Emergency & ICU Guide",
+                href: "/emergency-icu",
+                description:
+                  "Mock Code Blue timer, 5 H's & 5 T's, tachy/brady flows, STEMI targets, vasopressor infusion calculator & reversals.",
+                ctaLabel: "Open Emergency Guide",
+              },
+              {
+                overline: "Stratification",
+                title: "Clinical Risk Scores",
+                href: "/risk-scores",
+                description:
+                  "Instant CHA₂DS₂-VASc, HAS-BLED, TIMI, Wells PE, Killip, NYHA & SCAI shock grading.",
+                ctaLabel: "Calculate Scores",
+              },
+              {
+                overline: "ICU Lab",
+                title: "ABG & Acid–Base Interpreter",
+                href: "/abg-lab",
+                description:
+                  "Primary disorder, Anion Gap, Winter's formula & compensation check with bedside presets.",
+                ctaLabel: "Interpret ABG",
+              },
+              {
+                overline: "Auscultation",
+                title: "Heart Sounds & Murmur Lab",
+                href: "/heart-sounds",
+                description:
+                  "Real-time Web Audio synthesis for S1/S2, S3/S4, AS, MR, MS, AR & PDA with phonocardiogram.",
+                ctaLabel: "Listen Live",
+              },
+              {
+                overline: "Formula Lab",
+                title: "Calculators Suite",
+                href: "/calculators",
+                description:
+                  "HR, QTc (Bazett/Fridericia), MAP, Fick CO, SVR, PVR, Qp:Qs, EF, AVA, BSA & LAVI.",
+                ctaLabel: "Open Calculators",
+              },
+              {
+                overline: "Active Recall",
+                title: "Flashcards (SM-2)",
+                href: "/flashcards",
+                description:
+                  "Spaced-repetition viva deck saved privately in your browser — zero account required.",
+                ctaLabel: "Start Flashcards",
+              },
+            ].map((lab, idx) => (
+              <Reveal key={lab.href} delayMs={idx * 50} className="h-full">
+                <SectionCard
+                  href={lab.href}
+                  overline={lab.overline}
+                  title={lab.title}
+                  description={lab.description}
+                  ctaLabel={lab.ctaLabel}
+                />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Interactive bedside tools & clinical references */}
       <Reveal>
         <CardiologyToolsStrip />
@@ -250,25 +336,38 @@ export function HomeView() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="border border-border border-l-4 border-l-primary bg-surface p-6 md:p-8 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="overline-label text-primary">The next chapter</p>
-                <Badge variant="neutral" uppercase>
-                  In development
+                <p className="overline-label text-primary">Now live</p>
+                <Badge variant="success" uppercase>
+                  Live interactive labs
                 </Badge>
               </div>
-              <h2 className="mt-3">Cath Lab Case Studies</h2>
+              <h2 className="mt-3">Cath Lab Hemodynamics &amp; Angiography</h2>
               <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-text-secondary">
-                An upcoming clinical learning space focused on cardiac
-                catheterization laboratory cases, procedural understanding,
-                hemodynamic pressure waveforms, and cardiovascular case-based
-                revision.
+                Explore interactive RA → Ao catheter pullback waveforms,
+                coronary angiography gantry views (including Spider View), and
+                IABP timing error simulations — all 100% free and offline-ready.
               </p>
-              <Link
-                href="/cardiology-notes/third-year/advance"
-                className="prose-link mt-5 inline-flex items-center gap-1.5 text-sm font-semibold"
-              >
-                <span>Read Advance Cath Lab preparation notes</span>
-                <ArrowRightIcon width={15} height={15} />
-              </Link>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link
+                  href="/cath-lab"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 border border-primary bg-primary-tint px-4 text-sm font-semibold text-primary no-underline hover:bg-primary-bg hover:text-text-on-primary"
+                >
+                  <span>Cath Lab Trainer</span>
+                  <ArrowRightIcon width={14} height={14} />
+                </Link>
+                <Link
+                  href="/angiography"
+                  className="inline-flex min-h-[40px] items-center border border-border bg-background px-4 text-sm font-semibold text-text-primary no-underline hover:border-primary hover:text-primary"
+                >
+                  Angiography Views
+                </Link>
+                <Link
+                  href="/iabp-lab"
+                  className="inline-flex min-h-[40px] items-center border border-border bg-background px-4 text-sm font-semibold text-text-primary no-underline hover:border-primary hover:text-primary"
+                >
+                  IABP Timing Lab
+                </Link>
+              </div>
             </div>
 
             <div className="flex flex-col justify-between gap-6 lg:col-span-5">
