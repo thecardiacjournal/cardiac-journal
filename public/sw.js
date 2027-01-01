@@ -2,10 +2,20 @@
  * Caches core study pages and static assets for zero-signal revision.
  * Strictly NEVER caches /api/* so answers and security stay server-controlled.
  */
-const CACHE_NAME = "tcj-offline-v2";
+const CACHE_NAME = "tcj-offline-v3";
 const PRECACHE_ROUTES = [
   "/",
+  "/dashboard",
   "/emergency-icu",
+  "/risk-scores",
+  "/abg-lab",
+  "/pacemaker-lab",
+  "/angiography",
+  "/echo-grading",
+  "/drugs",
+  "/lead-placement",
+  "/iabp-lab",
+  "/osce",
   "/ecg-lab",
   "/calculators",
   "/flashcards",
