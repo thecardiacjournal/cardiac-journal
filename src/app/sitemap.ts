@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/echo-windows",
     "/heart-sounds",
     "/cath-lab",
+    "/emergency-icu",
     "/calculators",
     "/flashcards",
     "/ai-mock-tests",

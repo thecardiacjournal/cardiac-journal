@@ -464,6 +464,7 @@ export default function AboutPage() {
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {[
+                { label: "Emergency & ICU", href: "/emergency-icu" },
                 { label: "Cath Lab Trainer", href: "/cath-lab" },
                 { label: "Heart Sounds Lab", href: "/heart-sounds" },
                 { label: "Calculators", href: "/calculators" },

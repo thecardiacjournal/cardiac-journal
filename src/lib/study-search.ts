@@ -18,6 +18,12 @@ interface SearchEntry {
 
 export const QUICK_SEARCH_LINKS: readonly Omit<StudySourceHit, "score">[] = [
   {
+    title: "Emergency & ICU Guide (ACLS & Infusions)",
+    category: "Acute Care",
+    href: "/emergency-icu",
+    snippet: "Code Blue timer, tachy/brady, STEMI targets, vasopressor calculator & reversals.",
+  },
+  {
     title: "Cardiology Notes (7 Subjects)",
     category: "Notes",
     href: "/cardiology-notes",
@@ -147,6 +153,15 @@ function buildIndex(): SearchEntry[] {
       href: "/ai-mock-tests",
       snippet: "Randomized MCQ mock tests with instant explanations and score breakdowns.",
       searchText: "mock test mcq quiz exam practice timer".toLowerCase(),
+    },
+    {
+      title: "Cardiac Emergency & ICU Pocket Guide",
+      category: "Acute Care / ICU",
+      href: "/emergency-icu",
+      snippet:
+        "ACLS Code Blue timer, 5 H's & 5 T's, tachy/brady pathways, STEMI door-to-wire targets, weight-based vasopressor calculator, reversals, and shock hemodynamics.",
+      searchText:
+        "emergency icu ccu acls code blue cpr timer epinephrine norepinephrine levophed dobutamine dopamine vasopressin nitroglycerin infusion calculator mcg kg min stemi fibrinolysis hyperkalemia torsades mgso4 heparin protamine warfarin digoxin shock wellens de winter 5 h 5 t post rosc".toLowerCase(),
     },
     {
       title: "Heart Sounds & Murmur Lab",

@@ -172,6 +172,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
+                  href="/emergency-icu"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Emergency &amp; ICU Guide
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/about"
                   className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
                 >
