@@ -105,6 +105,38 @@ export function SiteFooter() {
                   Animation Lab
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/heart-sounds"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Heart Sounds Lab
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/cath-lab"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Cath Lab Trainer
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/ecg-axis"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  ECG Axis &amp; Territory
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/echo-windows"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Echo Windows
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -120,6 +152,22 @@ export function SiteFooter() {
                   className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
                 >
                   AI Mock Tests
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/flashcards"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Flashcards (SM-2)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/calculators"
+                  className="text-footer-text underline-offset-4 hover:text-primary-tint hover:underline"
+                >
+                  Calculators Suite
                 </Link>
               </li>
               <li>

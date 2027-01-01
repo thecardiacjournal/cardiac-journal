@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import type { BankQuestion, QuestionBankResult } from "@/lib/sheet-quiz";
+import { SITE } from "@/lib/site";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Callout } from "./Callout";
@@ -442,8 +443,19 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
                 className="w-full border border-border bg-surface p-3 text-sm text-text-primary focus:border-border-strong"
               />
               <div className="mt-3 flex flex-wrap gap-3">
+                <a
+                  href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(
+                    `Question error report: ${question.id} (${question.subject})`
+                  )}&body=${encodeURIComponent(
+                    `Question ID: ${question.id}\nYear: ${question.year}\nSubject: ${question.subject}\nTopic: ${question.topic}\n\nQuestion:\n${question.question}\n\nIssue description:\n${reportNote.trim() || "(describe issue here)"}`
+                  )}`}
+                  onClick={submitReport}
+                  className="inline-flex min-h-[44px] items-center justify-center border-2 border-primary bg-primary-bg px-5 py-2.5 text-sm font-semibold text-text-on-primary no-underline transition-colors hover:bg-primary-bg-hover"
+                >
+                  Send report via email
+                </a>
                 <Button variant="secondary" onClick={submitReport}>
-                  Submit report
+                  Mark noted locally
                 </Button>
                 <Button
                   variant="tertiary"
@@ -453,7 +465,8 @@ export function MockTestClient({ bank }: { bank: QuestionBankResult }) {
                 </Button>
               </div>
               <p className="mt-2 text-xs text-text-secondary">
-                Reports stay in this browser session.
+                Opens your email app prefilled with this question — no account or
+                database required.
               </p>
             </div>
           )}

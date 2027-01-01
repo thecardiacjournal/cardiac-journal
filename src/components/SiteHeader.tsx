@@ -17,6 +17,7 @@ import {
   SITE,
 } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
+import { GlobalSearchModal } from "./GlobalSearchModal";
 import {
   ChevronDownIcon,
   CloseIcon,
@@ -344,8 +345,9 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        {/* Right controls: Theme toggle + Mobile menu trigger */}
+        {/* Right controls: Search + Theme toggle + Mobile menu trigger */}
         <div className="flex shrink-0 items-center gap-2">
+          <GlobalSearchModal />
           <ThemeToggle />
 
           <button

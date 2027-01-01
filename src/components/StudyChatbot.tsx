@@ -281,7 +281,7 @@ export function StudyChatbot() {
     : [...messages].reverse().find((m) => m.role === "assistant")?.mood ?? "happy";
 
   return (
-    <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
+    <div className="no-print fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       {open && (
         <section
           role="dialog"

@@ -145,6 +145,30 @@ export async function GET(request: Request) {
     );
   }
 
+  const configuredSecret = process.env.DRIVE_REVALIDATE_SECRET?.trim();
+  const authHeader = request.headers.get("authorization")?.trim();
+  const bearerSecret = authHeader?.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7).trim()
+    : undefined;
+  const providedSecret =
+    request.headers.get("x-sync-secret")?.trim() || bearerSecret;
+
+  const isAuthorized = Boolean(
+    configuredSecret && verifySecret(providedSecret, configuredSecret)
+  );
+
+  // Public health checks never leak internal configuration flags or record counts.
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { status: "ready" },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
+  }
+
   const payload = await statusCache.getOrLoad("status", async () => {
     const [ecg, echo, echoQuiz] = await Promise.all([
       getEcgAnswers(),
@@ -164,14 +188,14 @@ export async function GET(request: Request) {
       echoAnswerCount: echo.records.length,
       echoQuizSheetFound: echoQuiz.configured && !echoQuiz.error,
       echoQuizPublishedCount: echoQuiz.totalPublished,
-      syncSecretConfigured: Boolean(process.env.DRIVE_REVALIDATE_SECRET?.trim()),
+      syncSecretConfigured: true,
     };
   });
 
   return NextResponse.json(payload, {
     headers: {
-      // Edge CDN absorbs repeated health checks without touching Google APIs.
-      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      "Cache-Control": "no-store",
+      ...rateLimitHeaders(rl),
     },
   });
 }

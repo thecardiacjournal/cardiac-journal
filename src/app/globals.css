@@ -918,3 +918,46 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Clean exam-ready print / Save-as-PDF styles */
+@media print {
+  header,
+  footer,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .page-container {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.78em;
+    color: #555555;
+    word-break: break-all;
+  }
+
+  section,
+  article,
+  table {
+    break-inside: avoid;
+  }
+}

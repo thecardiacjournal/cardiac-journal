@@ -448,20 +448,38 @@ export default function AboutPage() {
             className="scroll-mt-24 border border-border border-l-4 border-l-primary bg-surface p-6 md:p-8"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="overline-label text-primary">05 · Roadmap</p>
-              <Badge variant="neutral" uppercase>
-                In development
+              <p className="overline-label text-primary">05 · New labs</p>
+              <Badge variant="success" uppercase>
+                Now live
               </Badge>
             </div>
             <h2 className="mt-2">
-              Coming to the Journal: Cath Lab Case Studies
+              Cath Lab Hemodynamics &amp; Clinical Trainers
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">
-              An upcoming clinical module dedicated to catheterization
-              laboratory workflows, intracardiac pressure waveforms,
-              hemodynamic calculations, and coronary angiographic anatomy for
-              Third Year students and trainees.
+              Explore our newest interactive modules: RA→Ao catheter pullback
+              waveforms, synthesized heart sounds &amp; murmurs, 12-lead ECG
+              axis &amp; STEMI territory mapping, echo acoustic windows, a full
+              formula calculator suite, and offline SM-2 flashcards.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { label: "Cath Lab Trainer", href: "/cath-lab" },
+                { label: "Heart Sounds Lab", href: "/heart-sounds" },
+                { label: "Calculators", href: "/calculators" },
+                { label: "Axis & Territory", href: "/ecg-axis" },
+                { label: "Echo Windows", href: "/echo-windows" },
+                { label: "Flashcards", href: "/flashcards" },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-[36px] items-center border border-border bg-background px-3 text-xs font-semibold text-text-primary no-underline hover:border-primary hover:text-primary"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           </section>
 
           {/* Featured FAQs Preview */}

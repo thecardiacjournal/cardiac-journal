@@ -16,6 +16,45 @@ interface SearchEntry {
   searchText: string;
 }
 
+export const QUICK_SEARCH_LINKS: readonly Omit<StudySourceHit, "score">[] = [
+  {
+    title: "Cardiology Notes (7 Subjects)",
+    category: "Notes",
+    href: "/cardiology-notes",
+    snippet: "Second Year and Third Year B.Sc. CCT syllabus notes, slides, and PYQs.",
+  },
+  {
+    title: "ECG Lab (39 Live Rhythms)",
+    category: "Simulator",
+    href: "/ecg-lab",
+    snippet: "Dual-channel live oscilloscope with calipers, hypertrophy, and block patterns.",
+  },
+  {
+    title: "Echo Library & Quiz",
+    category: "Imaging",
+    href: "/echo-library",
+    snippet: "Echocardiography cases with on-demand diagnosis reveal.",
+  },
+  {
+    title: "Action Potential & Drug Targets",
+    category: "Animation Lab",
+    href: "/animation-lab#action-potential",
+    snippet: "Interactive Phases 0–4 vs. SA Node pacemaker with Vaughan Williams overlays.",
+  },
+  {
+    title: "LV Pressure–Volume Loop",
+    category: "Animation Lab",
+    href: "/animation-lab#pv-loop",
+    snippet: "Preload, afterload, contractility, and HFrEF hemodynamic simulator.",
+  },
+  {
+    title: "AI Mock Tests",
+    category: "Practice",
+    href: "/ai-mock-tests",
+    snippet: "Timed randomized MCQ practice with score breakdowns and explanations.",
+  },
+];
+
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "what", "how", "why", "when", "where", "who",
   "are", "is", "was", "were", "can", "you", "your", "tell", "about", "find",
@@ -38,6 +77,20 @@ function buildIndex(): SearchEntry[] {
 
   entries.push(
     {
+      title: "Second Year Exam Preparation (PYQs)",
+      category: "Exam Prep",
+      href: "/cardiology-notes/second-year-exam-preparation",
+      snippet: "Previous year questions and most repeated topics across all four Second Year subjects.",
+      searchText: "second 2nd year exam preparation pyq previous year questions repeated important".toLowerCase(),
+    },
+    {
+      title: "Third Year Exam Preparation (PYQs)",
+      category: "Exam Prep",
+      href: "/cardiology-notes/third-year-exam-preparation",
+      snippet: "High-yield examination questions covering Advance, Applied, and Clinical cardiology papers.",
+      searchText: "third 3rd year exam preparation pyq advance applied clinical previous year questions".toLowerCase(),
+    },
+    {
       title: "ECG Lab",
       category: "Interactive Simulator",
       href: "/ecg-lab",
@@ -51,28 +104,112 @@ function buildIndex(): SearchEntry[] {
       category: "Diagnostics",
       href: "/ecg-library",
       snippet: "Anonymized electrocardiogram (ECG) cases and reference strips.",
-      searchText: "ecg electrocardiogram rhythm strip library".toLowerCase(),
+      searchText: "ecg electrocardiogram rhythm strip library cases reveal".toLowerCase(),
     },
     {
       title: "Echo Library",
       category: "Cardiac Imaging",
       href: "/echo-library",
-      snippet: "Echocardiography still frames, views, and upcoming video loops.",
-      searchText: "echo echocardiography video loop doppler library".toLowerCase(),
+      snippet: "Echocardiography still frames, views, and interactive video quiz cases.",
+      searchText: "echo echocardiography video loop doppler library quiz valve".toLowerCase(),
     },
     {
       title: "Animation Lab",
       category: "Visual Learning",
       href: "/animation-lab",
       snippet: "Interactive 3D cardiac cycle simulation with valves, ECG sync, and S1/S2 sounds.",
-      searchText: "animation video lecture learning lab 3d cardiac cycle heart valves".toLowerCase(),
+      searchText: "animation video lecture learning lab 3d cardiac cycle heart valves wiggers".toLowerCase(),
+    },
+    {
+      title: "Cardiac Conduction System",
+      category: "Animation Lab",
+      href: "/animation-lab#conduction-system",
+      snippet: "Animated impulse propagation from SA node to Purkinje fibers synchronized to Lead II ECG.",
+      searchText: "conduction system sa node av node bundle his purkinje bachmann p wave pr segment qrs".toLowerCase(),
+    },
+    {
+      title: "Cardiac Action Potential & Drug Targets",
+      category: "Animation Lab",
+      href: "/animation-lab#action-potential",
+      snippet: "Ventricular Phases 0–4 vs. SA nodal pacemaker curves with Vaughan Williams drug overlays.",
+      searchText: "action potential phase 0 1 2 3 4 plateau pacemaker funny current vaughan williams class i ii iii iv erp rrp antiarrhythmic sodium potassium calcium".toLowerCase(),
+    },
+    {
+      title: "LV Pressure–Volume Loop & Hemodynamics",
+      category: "Animation Lab",
+      href: "/animation-lab#pv-loop",
+      snippet: "Interactive PV loop showing preload, afterload, contractility, HFrEF, EDV, ESV, SV, and EF.",
+      searchText: "pressure volume loop pv loop preload afterload contractility espvr edv esv sv ef ejection fraction frank starling hfref heart failure hemodynamics".toLowerCase(),
     },
     {
       title: "AI Mock Tests",
       category: "Practice",
       href: "/ai-mock-tests",
       snippet: "Randomized MCQ mock tests with instant explanations and score breakdowns.",
-      searchText: "mock test mcq quiz exam practice".toLowerCase(),
+      searchText: "mock test mcq quiz exam practice timer".toLowerCase(),
+    },
+    {
+      title: "Heart Sounds & Murmur Lab",
+      category: "Interactive Lab",
+      href: "/heart-sounds",
+      snippet: "Live Web Audio synthesizer for S1/S2, S3, S4, AS, MR, MS, AR, and PDA with phonocardiogram.",
+      searchText: "heart sounds murmur audio auscultation phonocardiogram s1 s2 s3 s4 gallop aortic stenosis mitral regurgitation mitral stenosis aortic regurgitation pda".toLowerCase(),
+    },
+    {
+      title: "Cath Lab Hemodynamics Trainer",
+      category: "Interactive Lab",
+      href: "/cath-lab",
+      snippet: "Interactive RA → RV → PA → PCWP → LV → Aorta pullback pressure tracings and valve gradients.",
+      searchText: "cath lab hemodynamics catheterization pullback ra rv pa pcwp lv aorta tamponade constrictive square root sign aortic stenosis mitral stenosis pulmonary hypertension".toLowerCase(),
+    },
+    {
+      title: "Cardiology Calculators Suite",
+      category: "Formula Lab",
+      href: "/calculators",
+      snippet: "Instant calculators for HR, QTc (Bazett/Fridericia), MAP, CO, Fick CO, SVR, PVR, Qp:Qs, EF, AVA, BSA, and LAVI.",
+      searchText: "calculator calculators formula hr qtc bazett fridericia map co fick svr pvr qp qs ef ava continuity bsa lavi mosteller".toLowerCase(),
+    },
+    {
+      title: "12-Lead ECG Axis & Territory Wheel",
+      category: "Interactive Lab",
+      href: "/ecg-axis",
+      snippet: "Hexaxial QRS axis wheel (Normal, LAD, RAD, Extreme) and STEMI coronary artery territory localizer.",
+      searchText: "ecg axis wheel hexaxial lad rad extreme northwest stemi territory coronary lad lcx rca posterior reciprocal".toLowerCase(),
+    },
+    {
+      title: "Echo Probe & Acoustic Window Trainer",
+      category: "Interactive Lab",
+      href: "/echo-windows",
+      snippet: "Chest schematic guide for PLAX, PSAX, A4C, A2C, Subcostal, and Suprasternal echo views.",
+      searchText: "echo windows probe position plax psax a4c a2c subcostal suprasternal marker dot doppler tte".toLowerCase(),
+    },
+    {
+      title: "Spaced-Repetition Flashcards (SM-2)",
+      category: "Active Recall",
+      href: "/flashcards",
+      snippet: "Offline SM-2 flashcards covering ECG criteria, Echo normals, Cath pressures, Pharmacology antidotes, and Cardiac Cycle.",
+      searchText: "flashcards flashcard active recall sm2 spaced repetition viva memorize antidote sokolow tapse".toLowerCase(),
+    },
+    {
+      title: "Frequently Asked Questions (FAQs)",
+      category: "Help",
+      href: "/faqs",
+      snippet: "Answers about syllabus coverage, free access, ECG & Echo libraries, AI Mock Tests, and privacy.",
+      searchText: "faq faqs frequently asked questions help free login privacy contact disclaimer".toLowerCase(),
+    },
+    {
+      title: "About The Cardiac Journal",
+      category: "About",
+      href: "/about",
+      snippet: "Mission, syllabus overview, editorial standards, roadmap, and contact details.",
+      searchText: "about mission contact editorial standards cath lab roadmap".toLowerCase(),
+    },
+    {
+      title: "Medical & Educational Disclaimer",
+      category: "Policy",
+      href: "/disclaimer",
+      snippet: "Educational purpose, AI-generated label policy, patient privacy, and clinical caution notice.",
+      searchText: "disclaimer policy medical legal privacy ai generated".toLowerCase(),
     }
   );
 

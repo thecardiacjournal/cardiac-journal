@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Libre_Baskerville } from "next/font/google";
+import { BackToTop } from "@/components/BackToTop";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StudyChatbot } from "@/components/StudyChatbot";
@@ -105,11 +107,13 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ScrollProgressBar />
+        <ServiceWorkerRegister />
         <SiteHeader />
         <main id="main-content" className="flex-1">
           {children}
         </main>
         <SiteFooter />
+        <BackToTop />
         <StudyChatbot />
       </body>
     </html>
